@@ -9,6 +9,7 @@
 <link rel="manifest" href='data:application/manifest+json,{"name":"Barber Panel","short_name":"Barber","start_url":"./","display":"standalone","background_color":"%230a0a0a","theme_color":"%23c9a961","orientation":"portrait"}'>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lzeulzoztkpljvqjdxak.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -22,9 +23,9 @@
   --accent:#c9a961; --accent-hover:#d4b975; --accent-soft:rgba(201,169,97,.15);
   --accent-glow:rgba(201,169,97,.4);
   --border:#262626; --danger:#e74c3c; --success:#2ecc71;
-  --shadow:0 8px 32px rgba(0,0,0,.5);
-  --shadow-lg:0 20px 60px rgba(0,0,0,.6);
-  --shadow-glow:0 0 40px rgba(201,169,97,.15);
+  --shadow:0 8px 28px rgba(0,0,0,.45);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.55);
+  --shadow-glow:0 0 36px rgba(201,169,97,.15);
   --skeleton-base:#1a1a1a; --skeleton-shine:#2a2a2a;
 }
 :root[data-theme="light"]{
@@ -33,28 +34,54 @@
   --accent:#8b6914; --accent-hover:#a67c1a; --accent-soft:rgba(139,105,20,.1);
   --accent-glow:rgba(139,105,20,.3);
   --border:#e5dfd3; --danger:#c0392b; --success:#27ae60;
-  --shadow:0 8px 32px rgba(0,0,0,.08);
-  --shadow-lg:0 20px 60px rgba(0,0,0,.12);
-  --shadow-glow:0 0 40px rgba(139,105,20,.1);
+  --shadow:0 8px 28px rgba(0,0,0,.08);
+  --shadow-lg:0 20px 50px rgba(0,0,0,.12);
+  --shadow-glow:0 0 36px rgba(139,105,20,.1);
   --skeleton-base:#ece7dc; --skeleton-shine:#f5f1e8;
 }
 
-/* Cubic-bezier reutilizables — curvas suaves y modernas */
+/* Curvas ágiles de alta respuesta */
 :root{
-  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
-  --ease-smooth: cubic-bezier(.4, 0, .2, 1);
+  --ease-spring: cubic-bezier(.22, 1, .36, 1);
+  --ease-smooth: cubic-bezier(.25, .1, .25, 1);
   --ease-out: cubic-bezier(.16, 1, .3, 1);
   --ease-in-out: cubic-bezier(.65, 0, .35, 1);
 }
 
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%}
+/* ============================================================
+   RESET + OPTIMIZACIÓN TÁCTIL (SIN CUADRO AZUL NI RETRASO)
+   ============================================================ */
+*,*::before,*::after{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+  -webkit-tap-highlight-color:transparent !important;
+  -webkit-touch-callout:none;
+}
+html,body{
+  height:100%;
+  touch-action:manipulation;
+  overscroll-behavior-y:none;
+}
 body{
   font-family:'Inter',sans-serif;
   background:var(--bg); color:var(--text);
   -webkit-font-smoothing:antialiased;
-  transition:background .4s var(--ease-smooth), color .4s var(--ease-smooth);
+  -moz-osx-font-smoothing:grayscale;
+  transition:background .25s var(--ease-smooth), color .25s var(--ease-smooth);
   overflow-x:hidden;
+}
+button,a,.card,.activity-card,.cal-day,.nav-btn,.icon-btn,.toast{
+  -webkit-tap-highlight-color:transparent !important;
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+}
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+.card:focus,
+.cal-day:focus{
+  outline:none;
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
@@ -62,12 +89,14 @@ input,textarea,select{
   width:100%; padding:13px 16px;
   background:var(--surface-2); color:var(--text);
   border:1px solid var(--border); border-radius:12px;
-  outline:none; transition:border-color .25s var(--ease-smooth),background .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth);
+  outline:none;
+  user-select:text; -webkit-user-select:text;
+  transition:border-color .18s var(--ease-smooth),background .18s var(--ease-smooth),box-shadow .18s var(--ease-smooth);
 }
 input:focus,textarea:focus,select:focus{
   border-color:var(--accent);
   background:var(--surface);
-  box-shadow:0 0 0 4px var(--accent-soft);
+  box-shadow:0 0 0 3px var(--accent-soft);
 }
 textarea{resize:vertical;min-height:60px}
 select{
@@ -82,7 +111,7 @@ select{
 .font-body{font-family:'Inter',sans-serif}
 
 /* ============================================================
-   ICONS — sistema de iconos SVG (Lucide/Feather style)
+   ICONS — sistema de iconos SVG
    ============================================================ */
 .i{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;line-height:0}
 .i svg{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -93,71 +122,65 @@ select{
 .activity-type .i{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
 
 /* ============================================================
-   SPLASH SCREEN — pantalla de carga inicial real
+   SPLASH SCREEN — rápido y ligero
    ============================================================ */
 .splash{
   position:fixed; inset:0; z-index:1000;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   background:var(--bg);
   background-image:radial-gradient(ellipse at top, var(--accent-soft), transparent 70%);
-  transition:opacity .6s var(--ease-smooth), visibility .6s;
+  transition:opacity .28s var(--ease-smooth), visibility .28s;
+  will-change:opacity;
 }
 .splash.hidden{opacity:0; visibility:hidden; pointer-events:none}
 .splash-brand{
   display:flex; flex-direction:column; align-items:center; gap:16px;
-  animation:splashBrandIn .8s var(--ease-spring) both;
+  animation:splashBrandIn .45s var(--ease-spring) both;
 }
 .splash-logo{
-  width:96px; height:96px; border-radius:28px;
+  width:92px; height:92px; border-radius:26px;
   background:linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
   display:grid; place-items:center;
-  font-size:48px; color:var(--bg);
-  box-shadow:0 20px 60px var(--accent-glow), inset 0 -8px 20px rgba(0,0,0,.2);
-  animation:logoPulse 2s var(--ease-in-out) infinite;
+  font-size:46px; color:var(--bg);
+  box-shadow:0 18px 48px var(--accent-glow), inset 0 -6px 16px rgba(0,0,0,.2);
 }
 .splash-title{
   font-family:'Bebas Neue',sans-serif;
   font-size:36px; letter-spacing:.08em;
   color:var(--text);
+  text-align:center;
 }
 .splash-subtitle{
   font-family:'Playfair Display',serif;
   font-style:italic; font-size:14px;
   color:var(--text-muted);
-  margin-top:-8px;
+  margin-top:-4px;
+  text-align:center;
 }
 .splash-loader{
-  margin-top:32px; width:180px; height:3px;
+  margin-top:28px; width:160px; height:3px;
   background:var(--surface-2); border-radius:99px; overflow:hidden;
   position:relative;
 }
 .splash-loader::after{
-  content:''; position:absolute; left:0; top:0; height:100%; width:40%;
+  content:''; position:absolute; left:0; top:0; height:100%; width:45%;
   background:linear-gradient(90deg, transparent, var(--accent), transparent);
   border-radius:99px;
-  animation:loaderSweep 1.4s var(--ease-in-out) infinite;
+  animation:loaderSweep 1s var(--ease-in-out) infinite;
+  will-change:transform;
 }
 .splash-status{
-  margin-top:16px; font-size:12px; color:var(--text-muted);
+  margin-top:14px; font-size:12px; color:var(--text-muted);
   letter-spacing:.05em; text-transform:uppercase;
-  animation:statusPulse 1.8s var(--ease-in-out) infinite;
 }
 
 @keyframes splashBrandIn{
-  from{opacity:0; transform:translateY(20px) scale(.95)}
-  to{opacity:1; transform:translateY(0) scale(1)}
-}
-@keyframes logoPulse{
-  0%,100%{transform:scale(1); box-shadow:0 20px 60px var(--accent-glow), inset 0 -8px 20px rgba(0,0,0,.2)}
-  50%{transform:scale(1.04); box-shadow:0 25px 80px var(--accent-glow), inset 0 -8px 20px rgba(0,0,0,.2)}
+  from{opacity:0; transform:translate3d(0,14px,0) scale(.96)}
+  to{opacity:1; transform:translate3d(0,0,0) scale(1)}
 }
 @keyframes loaderSweep{
-  0%{left:-40%}
-  100%{left:100%}
-}
-@keyframes statusPulse{
-  0%,100%{opacity:.5}
-  50%{opacity:1}
+  0%{transform:translateX(-100%)}
+  100%{transform:translateX(260%)}
 }
 
 /* ============================================================
@@ -167,14 +190,14 @@ select{
   min-height:100dvh; display:grid; place-items:center;
   padding:24px; padding-top:env(safe-area-inset-top);
   background:radial-gradient(ellipse at top, var(--accent-soft), transparent 60%), var(--bg);
-  animation:fadeIn .5s var(--ease-smooth) both;
+  animation:fadeIn .25s var(--ease-smooth) both;
 }
 .auth-card{
-  width:100%; max-width:400px; padding:44px 28px 32px;
+  width:100%; max-width:400px; padding:42px 28px 32px;
   background:var(--surface); border:1px solid var(--border);
   border-radius:28px; box-shadow:var(--shadow-lg);
   text-align:center;
-  animation:fadeUpSpring .6s var(--ease-spring) both;
+  animation:fadeUpSpring .38s var(--ease-spring) both;
   position:relative; overflow:hidden;
 }
 .auth-card::before{
@@ -188,7 +211,6 @@ select{
   display:grid; place-items:center;
   font-size:36px; color:var(--bg);
   box-shadow:0 12px 32px var(--accent-glow);
-  animation:logoFloat 3s var(--ease-in-out) infinite;
 }
 .auth-card h1{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.06em;margin-bottom:4px}
 .auth-subtitle{font-family:'Playfair Display',serif;font-style:italic;color:var(--text-muted);margin-bottom:32px;font-size:15px}
@@ -199,10 +221,9 @@ select{
   background:var(--accent-soft); color:var(--accent);
   border:1px solid var(--accent); font-weight:600;
   display:flex;align-items:center;justify-content:center;gap:10px;
-  transition:background .25s var(--ease-smooth),transform .15s var(--ease-smooth),color .25s;
+  transition:background .18s var(--ease-smooth),transform .12s var(--ease-smooth),color .18s;
   position:relative; overflow:hidden;
 }
-.btn-fingerprint:hover{background:var(--accent);color:var(--bg)}
 .btn-fingerprint:active{transform:scale(.97)}
 .fingerprint-icon{font-size:20px}
 
@@ -213,16 +234,16 @@ select{
   min-height:100dvh; display:flex; flex-direction:column;
   padding-top:env(safe-area-inset-top);
   padding-bottom:env(safe-area-inset-bottom);
-  animation:fadeIn .4s var(--ease-smooth) both;
+  animation:fadeIn .22s var(--ease-smooth) both;
 }
 .topbar{
   position:sticky; top:0; z-index:30;
   display:flex; align-items:center; justify-content:space-between;
   padding:14px 20px;
-  background:color-mix(in srgb, var(--bg) 85%, transparent);
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
   border-bottom:1px solid var(--border);
-  backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
 }
 .brand{display:flex;align-items:center;gap:12px}
 .brand-icon{
@@ -238,18 +259,17 @@ select{
   width:40px;height:40px;border-radius:12px;
   background:var(--surface); border:1px solid var(--border);
   display:grid;place-items:center;font-size:18px;
-  transition:background .25s var(--ease-smooth),border-color .25s var(--ease-smooth),transform .15s var(--ease-smooth);
+  transition:background .16s var(--ease-smooth),border-color .16s var(--ease-smooth),transform .12s var(--ease-smooth);
 }
-.icon-btn:hover{background:var(--surface-hover);border-color:var(--accent);transform:translateY(-1px)}
-.icon-btn:active{transform:scale(.95)}
+.icon-btn:active{transform:scale(.92)}
 
 main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;width:100%}
-.view{display:none;opacity:0;transform:translateY(8px)}
-.view.active{display:block;animation:viewIn .4s var(--ease-out) both}
+.view{display:none}
+.view.active{display:block;animation:viewIn .2s var(--ease-out) both}
 
 @keyframes viewIn{
-  from{opacity:0; transform:translateY(12px)}
-  to{opacity:1; transform:translateY(0)}
+  from{opacity:0; transform:translate3d(0,6px,0)}
+  to{opacity:1; transform:translate3d(0,0,0)}
 }
 
 .view-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}
@@ -263,36 +283,34 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   padding:14px 20px;border-radius:14px;
   background:linear-gradient(135deg, var(--accent), var(--accent-hover));
   color:var(--bg);font-weight:600;font-size:15px;
-  transition:transform .15s var(--ease-spring),box-shadow .25s var(--ease-smooth),opacity .25s;
+  transition:transform .12s var(--ease-spring),box-shadow .18s var(--ease-smooth),opacity .18s;
   box-shadow:0 4px 16px var(--accent-glow);
   position:relative; overflow:hidden;
 }
-.btn-primary:hover{box-shadow:0 8px 24px var(--accent-glow);transform:translateY(-1px)}
-.btn-primary:active{transform:scale(.97)}
+.btn-primary:active{transform:scale(.96)}
 .btn-primary.btn-sm{padding:10px 16px;font-size:13px;border-radius:11px;box-shadow:0 2px 8px var(--accent-glow)}
 .btn-primary:disabled{opacity:.6;cursor:not-allowed;transform:none}
 .btn-secondary{
   padding:12px 18px;border-radius:12px;
   background:var(--surface-2);border:1px solid var(--border);
   font-weight:500;font-size:14px;
-  transition:background .25s var(--ease-smooth),transform .15s var(--ease-smooth);
+  transition:background .16s var(--ease-smooth),transform .12s var(--ease-smooth);
 }
-.btn-secondary:hover{background:var(--surface-hover)}
-.btn-secondary:active{transform:scale(.97)}
+.btn-secondary.btn-sm{padding:8px 16px;font-size:13px;border-radius:10px}
+.btn-secondary:active{transform:scale(.96)}
 .btn-danger{
   padding:12px 18px;border-radius:12px;
   background:rgba(231,76,60,.15);color:var(--danger);
   border:1px solid var(--danger);font-weight:500;font-size:14px;
-  transition:background .25s var(--ease-smooth),transform .15s var(--ease-smooth);
+  transition:background .16s var(--ease-smooth),transform .12s var(--ease-smooth);
 }
-.btn-danger:hover{background:var(--danger);color:var(--bg)}
-.btn-danger:active{transform:scale(.97)}
+.btn-danger:active{transform:scale(.96)}
 
 /* Spinner inside button */
 .btn-spinner{
   width:16px; height:16px; border-radius:50%;
   border:2px solid currentColor; border-top-color:transparent;
-  animation:spin .7s linear infinite;
+  animation:spin .65s linear infinite;
   display:inline-block; vertical-align:middle;
   margin-right:8px;
 }
@@ -312,18 +330,12 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .card{
   background:var(--surface); border:1px solid var(--border);
   border-radius:18px; padding:16px; cursor:pointer;
-  transition:border-color .25s var(--ease-smooth),transform .15s var(--ease-spring),background .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth);
-  animation:cardIn .35s var(--ease-spring) both;
+  transition:border-color .18s var(--ease-smooth),transform .12s var(--ease-spring),background .18s var(--ease-smooth);
   display:flex; align-items:center; gap:14px;
   position:relative; overflow:hidden;
+  contain:content;
 }
-.card:hover{
-  border-color:var(--accent);
-  background:var(--surface-2);
-  box-shadow:var(--shadow);
-  transform:translateY(-2px);
-}
-.card:active{transform:scale(.99)}
+.card:active{transform:scale(.98);background:var(--surface-2)}
 .card-main{flex:1;min-width:0}
 .card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px}
 .card-desc{font-size:13px;color:var(--text-muted);margin-bottom:8px;line-height:1.4}
@@ -331,44 +343,25 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .card-meta .price{color:var(--accent);font-weight:600;font-size:15px}
 .card-topic{font-size:12px;color:var(--text-muted);margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* Stagger animation for cards */
-.list .card:nth-child(1){animation-delay:.02s}
-.list .card:nth-child(2){animation-delay:.06s}
-.list .card:nth-child(3){animation-delay:.10s}
-.list .card:nth-child(4){animation-delay:.14s}
-.list .card:nth-child(5){animation-delay:.18s}
-.list .card:nth-child(6){animation-delay:.22s}
-.list .card:nth-child(7){animation-delay:.26s}
-.list .card:nth-child(8){animation-delay:.30s}
-
-@keyframes cardIn{
-  from{opacity:0; transform:translateY(10px)}
-  to{opacity:1; transform:translateY(0)}
-}
-
 .client-avatar{
   flex-shrink:0;width:48px;height:48px;border-radius:14px;
-  background:linear-gradient(135deg, var(--accent-soft), var(--accent-soft));
+  background:var(--accent-soft);
   color:var(--accent);
   display:grid;place-items:center;
   font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.02em;
   border:1px solid var(--accent-soft);
-  transition:transform .2s var(--ease-spring);
 }
-.card:hover .client-avatar{transform:scale(1.05)}
 .client-avatar.large{width:84px;height:84px;border-radius:22px;font-size:34px;border:2px solid var(--accent)}
 .loyalty-badge{
   flex-shrink:0;width:42px;height:42px;border-radius:13px;
   display:grid;place-items:center;font-size:20px;border:1px solid var(--border);
-  transition:transform .2s var(--ease-spring);
 }
-.card:hover .loyalty-badge{transform:scale(1.08)}
 .loyalty-badge.bronze{background:rgba(205,127,50,.15)}
 .loyalty-badge.silver{background:rgba(192,192,192,.15)}
 .loyalty-badge.gold{background:rgba(255,215,0,.15);box-shadow:0 0 12px rgba(255,215,0,.2)}
 
 /* ============================================================
-   SKELETON LOADERS — placeholders durante carga real
+   SKELETON LOADERS
    ============================================================ */
 .skeleton-list{display:flex;flex-direction:column;gap:12px}
 .skeleton-card{
@@ -378,15 +371,14 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 }
 .skeleton-avatar{
   flex-shrink:0; width:48px; height:48px; border-radius:14px;
-  background:var(--skeleton-base);
   background:linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
   background-size:200% 100%;
-  animation:shimmer 1.4s linear infinite;
+  animation:shimmer 1.2s linear infinite;
 }
 .skeleton-line{
   background:linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
   background-size:200% 100%;
-  animation:shimmer 1.4s linear infinite;
+  animation:shimmer 1.2s linear infinite;
   border-radius:6px; height:12px;
 }
 .skeleton-line.title{height:16px; width:60%; margin-bottom:6px}
@@ -395,7 +387,7 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   flex-shrink:0; width:42px; height:42px; border-radius:13px;
   background:linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
   background-size:200% 100%;
-  animation:shimmer 1.4s linear infinite;
+  animation:shimmer 1.2s linear infinite;
 }
 .skeleton-main{flex:1}
 @keyframes shimmer{
@@ -404,9 +396,9 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 }
 
 /* Empty state */
-.empty-state{text-align:center;padding:80px 20px;color:var(--text-muted);animation:fadeUp .4s var(--ease-smooth) both}
+.empty-state{text-align:center;padding:70px 20px;color:var(--text-muted);animation:fadeUp .25s var(--ease-smooth) both}
 .empty-icon{font-size:56px;opacity:.25;margin-bottom:14px;display:block}
-.empty-state p{font-size:14px;letter-spacing:.02em}
+.empty-state p{font-size:14px;letter-spacing:.02em;margin-top:10px}
 
 /* ============================================================
    BOTTOM NAV
@@ -417,34 +409,34 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   background:color-mix(in srgb, var(--surface) 92%, transparent);
   border-top:1px solid var(--border);
   padding-bottom:env(safe-area-inset-bottom);
-  backdrop-filter:blur(20px) saturate(180%);
-  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
 }
 .nav-btn{
   flex:1;padding:12px 8px;
   display:flex;flex-direction:column;align-items:center;gap:4px;
   color:var(--text-muted);font-size:11px;font-weight:500;
-  transition:color .25s var(--ease-smooth);
+  transition:color .16s var(--ease-smooth);
   position:relative;
 }
 .nav-btn::before{
-  content:''; position:absolute; top:0; left:50%; transform:translateX(-50%);
+  content:''; position:absolute; top:0; left:50%;
   width:24px; height:2px; border-radius:99px;
   background:var(--accent);
   opacity:0; transform:translateX(-50%) scaleX(0);
-  transition:opacity .25s var(--ease-smooth),transform .25s var(--ease-spring);
+  transition:opacity .18s var(--ease-smooth),transform .18s var(--ease-spring);
 }
 .nav-btn.active{color:var(--accent)}
 .nav-btn.active::before{opacity:1; transform:translateX(-50%) scaleX(1)}
 .nav-icon{
   font-size:22px;
-  transition:transform .25s var(--ease-spring);
+  transition:transform .18s var(--ease-spring);
 }
-.nav-btn.active .nav-icon{transform:translateY(-2px) scale(1.1)}
-.nav-btn:active .nav-icon{transform:scale(.92)}
+.nav-btn.active .nav-icon{transform:translate3d(0,-2px,0) scale(1.08)}
+.nav-btn:active .nav-icon{transform:scale(.9)}
 
 /* ============================================================
-   CALENDAR — vista de mes con actividades
+   CALENDAR
    ============================================================ */
 .calendar{
   background:var(--surface); border:1px solid var(--border);
@@ -472,39 +464,33 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 }
 .calendar-grid{
   display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+  transition:opacity .16s var(--ease-smooth), transform .16s var(--ease-out);
 }
 .cal-day{
   aspect-ratio:1/1; border-radius:11px; padding:4px;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
   gap:3px; cursor:pointer; position:relative;
-  transition:background .2s var(--ease-smooth), transform .15s var(--ease-spring), color .2s;
+  transition:background .14s var(--ease-smooth), transform .1s var(--ease-spring), color .14s;
   border:1px solid transparent;
-  animation:calDayIn .3s var(--ease-out) both;
 }
-.cal-day:hover{ background:var(--surface-2); transform:scale(1.06); }
-.cal-day.outside{ opacity:.3; cursor:default; }
-.cal-day.outside:hover{ background:transparent; transform:none; }
+.cal-day:active:not(.outside){ transform:scale(.92); }
+.cal-day.outside{ opacity:.3; cursor:default; pointer-events:none; }
 .cal-day.today{ border-color:var(--accent); }
 .cal-day.selected{ background:linear-gradient(135deg, var(--accent), var(--accent-hover)); color:var(--bg); box-shadow:0 4px 14px var(--accent-glow); }
-.cal-day.selected .cal-dots span{ background:var(--bg); }
+.cal-day.selected .cal-dots span{ background:var(--bg) !important; }
 .cal-day-num{ font-size:14px; font-weight:500; line-height:1 }
 .cal-dots{ display:flex; gap:3px; height:4px; align-items:center; }
-.cal-dots span{ width:4px; height:4px; border-radius:50%; background:var(--accent); transition:background .2s; }
+.cal-dots span{ width:4px; height:4px; border-radius:50%; background:var(--accent); }
 .cal-dots span.type-pending{ background:#f59e0b; }
 .cal-dots span.type-confirmed{ background:var(--accent); }
 .cal-dots span.type-completed{ background:var(--success); }
 .cal-dots span.type-cancelled{ background:var(--danger); }
-.cal-day.selected .cal-dots span{ background:var(--bg) !important; }
-
-@keyframes calDayIn{
-  from{opacity:0; transform:scale(.85)}
-  to{opacity:1; transform:scale(1)}
-}
 
 .day-activities{ margin-top:4px; }
 .day-activities-title{
   font-family:'Playfair Display',serif; font-size:18px;
   font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+  text-transform:capitalize;
 }
 .day-activities-title .day-count{
   font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
@@ -516,11 +502,10 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   background:var(--surface); border:1px solid var(--border);
   border-radius:16px; padding:14px; cursor:pointer;
   display:flex; align-items:flex-start; gap:12px;
-  transition:border-color .25s var(--ease-smooth), transform .15s var(--ease-spring), background .25s var(--ease-smooth), box-shadow .25s var(--ease-smooth);
-  animation:cardIn .35s var(--ease-spring) both;
+  transition:border-color .18s var(--ease-smooth), transform .12s var(--ease-spring), background .18s var(--ease-smooth);
+  contain:content;
 }
-.activity-card:hover{ border-color:var(--accent); background:var(--surface-2); transform:translateY(-2px); box-shadow:var(--shadow); }
-.activity-card:active{ transform:scale(.99) }
+.activity-card:active{ transform:scale(.98); background:var(--surface-2); }
 .activity-time{
   flex-shrink:0; background:var(--accent-soft); color:var(--accent);
   padding:7px 10px; border-radius:11px; font-size:12px; font-weight:600;
@@ -539,26 +524,14 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .activity-type.completed{ background:rgba(46,204,113,.15); color:var(--success); }
 .activity-type.cancelled{ background:rgba(231,76,60,.15); color:var(--danger); text-decoration:line-through; }
 
-/* Stagger animation for activity cards */
-.day-activities .activity-card:nth-child(1){animation-delay:.02s}
-.day-activities .activity-card:nth-child(2){animation-delay:.06s}
-.day-activities .activity-card:nth-child(3){animation-delay:.10s}
-.day-activities .activity-card:nth-child(4){animation-delay:.14s}
-.day-activities .activity-card:nth-child(5){animation-delay:.18s}
-.day-activities .activity-card:nth-child(6){animation-delay:.22s}
-
 /* Calendar skeleton */
-.cal-skeleton-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-skeleton-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; grid-column:1 / -1; }
 .cal-skeleton-cell{
   aspect-ratio:1/1; border-radius:11px;
   background:linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
   background-size:200% 100%;
-  animation:shimmer 1.4s linear infinite;
+  animation:shimmer 1.2s linear infinite;
 }
-
-/* Detail activity rows */
-.detail-row.activity-row{ padding:8px 0; border-bottom:1px dashed var(--border); }
-.detail-row.activity-row:last-child{ border-bottom:none }
 
 /* ============================================================
    MODALS
@@ -566,10 +539,10 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .modal{
   position:fixed;inset:0;z-index:100;
   background:rgba(0,0,0,.65);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
   display:flex;align-items:flex-end;justify-content:center;
-  animation:fadeIn .25s var(--ease-smooth);
+  animation:fadeIn .18s var(--ease-smooth);
 }
 .modal.hidden{display:none!important}
 .modal-content{
@@ -577,9 +550,11 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   background:var(--surface);
   border-radius:28px 28px 0 0;
   padding:24px;overflow-y:auto;
-  animation:slideUp .35s var(--ease-spring);
+  -webkit-overflow-scrolling:touch;
+  animation:slideUp .24s var(--ease-spring);
   padding-bottom:calc(24px + env(safe-area-inset-bottom));
   box-shadow:var(--shadow-lg);
+  will-change:transform;
 }
 @media (min-width:600px){
   .modal{align-items:center}
@@ -588,7 +563,7 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:22px}
 .modal-header h3{font-size:24px}
 form label{display:block;margin-bottom:16px;font-size:13px;color:var(--text-muted);font-weight:500}
-form label input,form label textarea{margin-top:8px}
+form label input,form label textarea,form label select{margin-top:8px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
 /* ============================================================
@@ -603,13 +578,10 @@ form label input,form label textarea{margin-top:8px}
 }
 .detail-section h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:10px;font-weight:700}
 .detail-section p{font-size:14px;line-height:1.6;color:var(--text)}
-.detail-row{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
 .loyalty-card{
   display:flex;align-items:center;gap:16px;padding:20px;
   border-radius:18px;margin-bottom:12px;border:1px solid var(--border);
-  transition:transform .2s var(--ease-spring);
 }
-.loyalty-card:hover{transform:translateY(-1px)}
 .loyalty-card.bronze{background:rgba(205,127,50,.08);border-color:rgba(205,127,50,.35)}
 .loyalty-card.silver{background:rgba(192,192,192,.08);border-color:rgba(192,192,192,.35)}
 .loyalty-card.gold{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.35);box-shadow:0 0 24px rgba(255,215,0,.12)}
@@ -617,91 +589,74 @@ form label input,form label textarea{margin-top:8px}
 .loyalty-info h3{font-size:20px;margin-bottom:4px}
 .loyalty-info p{font-size:13px;color:var(--text-muted)}
 .detail-actions{display:flex;gap:10px;margin-top:22px}
-.detail-actions button{flex:1}
+.detail-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center}
 
 /* ============================================================
-   TOAST — rediseño elegante
+   TOAST
    ============================================================ */
 .toast{
   position:fixed; bottom:96px; left:50%;
-  transform:translateX(-50%) translateY(0);
+  transform:translate3d(-50%,0,0);
   background:color-mix(in srgb, var(--surface) 96%, transparent);
   color:var(--text);
   padding:0;
   border-radius:18px;
   border:1px solid var(--border);
-  box-shadow:
-    0 1px 0 rgba(255,255,255,.04) inset,
-    0 10px 40px rgba(0,0,0,.5),
-    0 24px 60px rgba(0,0,0,.35);
-  backdrop-filter:blur(24px) saturate(180%);
-  -webkit-backdrop-filter:blur(24px) saturate(180%);
+  box-shadow:0 10px 36px rgba(0,0,0,.45);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
   font-size:14px; font-weight:500; z-index:200;
-  animation:toastIn .45s var(--ease-spring);
+  animation:toastIn .32s var(--ease-spring);
   display:flex; align-items:stretch;
-  max-width:min(90vw, 420px); min-width:0;
+  max-width:min(90vw, 420px); min-width:260px;
   overflow:hidden; cursor:pointer;
-  transition:transform .25s var(--ease-spring), box-shadow .25s var(--ease-smooth);
 }
-.toast:hover{ transform:translateX(-50%) translateY(-3px); box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 14px 48px rgba(0,0,0,.55), 0 28px 72px rgba(0,0,0,.4); }
-.toast.hidden{ animation:toastOut .3s var(--ease-smooth) forwards }
-.toast:active{ transform:translateX(-50%) scale(.98) }
+.toast:active{ transform:translate3d(-50%,0,0) scale(.98) }
 
-/* Barra lateral de color (acento por tipo) */
 .toast-accent{
   flex-shrink:0; width:4px; align-self:stretch;
   background:var(--accent);
-  transition:background .25s;
 }
 .toast.success .toast-accent{ background:var(--success) }
 .toast.error .toast-accent{ background:var(--danger) }
 .toast.info .toast-accent{ background:var(--accent) }
 
-/* Ícono en círculo con fondo suave */
 .toast-icon-wrap{
   flex-shrink:0; align-self:center;
-  width:38px; height:38px; border-radius:50%;
+  width:36px; height:36px; border-radius:50%;
   display:grid; place-items:center;
-  margin:0 14px 0 12px;
+  margin:0 12px;
   background:var(--accent-soft); color:var(--accent);
-  transition:background .25s, color .25s, transform .3s var(--ease-spring);
-  animation:toastIconPop .55s var(--ease-spring) both;
 }
 .toast.success .toast-icon-wrap{ background:rgba(46,204,113,.15); color:var(--success) }
 .toast.error .toast-icon-wrap{ background:rgba(231,76,60,.15); color:var(--danger) }
 .toast .toast-icon-wrap .i{ width:18px; height:18px }
 
-/* Cuerpo del toast (texto) */
 .toast-body{
-  flex:1; min-width:0; padding:14px 0 14px 0;
+  flex:1; min-width:0; padding:13px 0;
   display:flex; flex-direction:column; gap:2px;
   justify-content:center;
 }
 .toast-title{
   font-size:14px; font-weight:600; color:var(--text);
-  letter-spacing:-.005em; line-height:1.25;
+  line-height:1.25;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
 .toast-subtitle{
   font-size:12.5px; font-weight:500; color:var(--text-muted);
-  letter-spacing:.005em; line-height:1.3;
+  line-height:1.3;
   overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
 }
-
-/* Botón de cerrar */
 .toast-close{
-  flex-shrink:0; align-self:flex-start;
-  margin:10px 8px 0 0;
-  width:24px; height:24px; border-radius:50%;
+  flex-shrink:0; align-self:center;
+  margin:0 10px 0 8px;
+  width:26px; height:26px; border-radius:50%;
   display:grid; place-items:center;
   color:var(--text-muted); background:transparent;
-  transition:background .2s, color .2s, transform .15s var(--ease-spring);
 }
-.toast-close:hover{ background:var(--surface-2); color:var(--text); }
 .toast-close:active{ transform:scale(.85); }
 .toast-close .i{ width:14px; height:14px; }
 
-/* Barra de progreso inferior */
 .toast-progress{
   position:absolute; bottom:0; left:4px; right:0; height:2px;
   background:var(--accent); opacity:.35;
@@ -710,74 +665,69 @@ form label input,form label textarea{margin-top:8px}
 }
 .toast.success .toast-progress{ background:var(--success) }
 .toast.error .toast-progress{ background:var(--danger) }
-.toast:hover .toast-progress{ animation-play-state:paused }
-
-/* Padding interno — el body y el icono son el contenido real */
-.toast-content{
-  display:flex; align-items:stretch; flex:1; min-width:0;
-}
 .toast-inner{ display:flex; align-items:stretch; flex:1; min-width:0; }
 
-@keyframes toastIconPop{
-  0%{ transform:scale(.4) rotate(-90deg); opacity:0; }
-  60%{ transform:scale(1.15) rotate(8deg); opacity:1; }
-  100%{ transform:scale(1) rotate(0); }
-}
 @keyframes toastProgress{
   from{ transform:scaleX(1); }
   to{ transform:scaleX(0); }
 }
 
 /* ============================================================
-   FULLSCREEN LOADING OVERLAY — para operaciones críticas
+   FULLSCREEN LOADING OVERLAY
    ============================================================ */
 .fullscreen-loader{
   position:fixed; inset:0; z-index:500;
-  background:rgba(10,10,10,.7);
-  backdrop-filter:blur(8px);
-  -webkit-backdrop-filter:blur(8px);
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
-  animation:fadeIn .25s var(--ease-smooth);
+  background:rgba(10,10,10,.68);
+  backdrop-filter:blur(6px);
+  -webkit-backdrop-filter:blur(6px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+  animation:fadeIn .16s var(--ease-smooth);
 }
 .fullscreen-loader.hidden{display:none}
 .fl-spinner{
-  width:48px; height:48px; border-radius:50%;
+  width:44px; height:44px; border-radius:50%;
   border:3px solid var(--surface-2);
   border-top-color:var(--accent);
-  animation:spin .8s linear infinite;
+  animation:spin .7s linear infinite;
 }
 .fl-text{font-size:14px; color:var(--text-muted); letter-spacing:.04em}
+
+/* ============================================================
+   HOVER SOLO EN DISPOSITIVOS CON PUNTERO REAL (EVITA STUCK HOVER EN TÁCTIL)
+   ============================================================ */
+@media (hover: hover) and (pointer: fine){
+  .btn-fingerprint:hover{background:var(--accent);color:var(--bg)}
+  .icon-btn:hover{background:var(--surface-hover);border-color:var(--accent);transform:translateY(-1px)}
+  .btn-primary:hover{box-shadow:0 8px 24px var(--accent-glow);transform:translateY(-1px)}
+  .btn-secondary:hover{background:var(--surface-hover)}
+  .btn-danger:hover{background:var(--danger);color:var(--bg)}
+  .card:hover{border-color:var(--accent);background:var(--surface-2);box-shadow:var(--shadow);transform:translateY(-2px)}
+  .cal-day:hover:not(.outside):not(.selected){background:var(--surface-2)}
+  .activity-card:hover{border-color:var(--accent);background:var(--surface-2);transform:translateY(-2px);box-shadow:var(--shadow)}
+  .toast:hover .toast-progress{animation-play-state:paused}
+  .toast-close:hover{background:var(--surface-2);color:var(--text)}
+}
 
 /* ============================================================
    KEYFRAMES
    ============================================================ */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
 @keyframes fadeUpSpring{
-  from{opacity:0; transform:translateY(20px) scale(.96)}
-  to{opacity:1; transform:translateY(0) scale(1)}
+  from{opacity:0; transform:translate3d(0,16px,0) scale(.97)}
+  to{opacity:1; transform:translate3d(0,0,0) scale(1)}
 }
-@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes slideUp{from{transform:translate3d(0,100%,0)}to{transform:translate3d(0,0,0)}}
 @keyframes toastIn{
-  0%{ opacity:0; transform:translateX(-50%) translateY(40px) scale(.85); }
-  60%{ opacity:1; transform:translateX(-50%) translateY(-4px) scale(1.02); }
-  100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
-}
-@keyframes toastOut{
-  to{ opacity:0; transform:translateX(-50%) translateY(20px) scale(.92); }
-}
-@keyframes logoFloat{
-  0%,100%{transform:translateY(0)}
-  50%{transform:translateY(-6px)}
+  0%{ opacity:0; transform:translate3d(-50%,28px,0) scale(.92); }
+  100%{ opacity:1; transform:translate3d(-50%,0,0) scale(1); }
 }
 
 /* Scrollbar */
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
-::-webkit-scrollbar-thumb:hover{background:var(--text-muted)}
 
-/* Reduce motion */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
     animation-duration:.01ms!important;
@@ -794,14 +744,14 @@ form label input,form label textarea{margin-top:8px}
      ============================================================ -->
 <section id="splashScreen" class="splash">
   <div class="splash-brand">
-    <div class="splash-logo"><span class="i" data-i="scissors" data-size="48"></span></div>
+    <div class="splash-logo"><span class="i" data-i="scissors" data-size="46"></span></div>
     <div>
       <div class="splash-title">Barber Panel</div>
       <div class="splash-subtitle">Tu barbería, organizada</div>
     </div>
   </div>
   <div class="splash-loader"></div>
-  <div class="splash-status" id="splashStatus">Inicializando…</div>
+  <div class="splash-status" id="splashStatus">Verificando sesión…</div>
 </section>
 
 <!-- ============================================================
@@ -1036,7 +986,7 @@ if (typeof window.supabase === 'undefined') {
   document.body.innerHTML = `
     <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
       <h1>⚠️ CDN de Supabase no cargado</h1>
-      <p>Verifica que en &lt;head&gt; exista (antes de tu script):</p>
+      <p>Verifica tu conexión a internet o que en &lt;head&gt; exista:</p>
       <pre style="background:#1c1c1c;padding:12px;border-radius:8px;overflow:auto">&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;</pre>
     </div>`;
   throw new Error('Supabase CDN no cargado');
@@ -1047,17 +997,16 @@ if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('TU-PROYECTO')
     <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
       <h1>⚠️ Falta configurar credenciales</h1>
       <p>Cambia <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en el archivo HTML.</p>
-      <p>Las encuentras en Supabase → Settings → API.</p>
     </div>`;
   throw new Error('Credenciales Supabase no configuradas');
 }
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-console.log('✅ Supabase client listo:', !!sb, '| auth:', !!sb.auth);
 
 const state = {
   user: null, profile: null,
   services: [], clients: [], appointments: [],
+  servicesMap: new Map(), clientsMap: new Map(),
   currentView: 'services', searchQuery: '',
   loadingServices: false, loadingClients: false, loadingAppointments: false,
   calendarYear: new Date().getFullYear(),
@@ -1070,7 +1019,7 @@ const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* ==========================================================
-   ICONS — sistema de iconos SVG (Lucide/Feather style)
+   ICONS — sistema de iconos SVG
    ========================================================== */
 const ICONS = {
   scissors: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
@@ -1103,22 +1052,24 @@ const ICONS = {
   inbox: '<svg viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
   user: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
 };
-function renderIcons(){
-  document.querySelectorAll('[data-i]').forEach(el => {
+
+function renderIcons(root = document){
+  root.querySelectorAll('[data-i]').forEach(el => {
     const name = el.dataset.i;
     const size = el.dataset.size ? parseInt(el.dataset.size) : 20;
-    el.className = (el.className || '') + ' i';
+    el.classList.add('i');
     el.style.width = size + 'px';
     el.style.height = size + 'px';
     el.innerHTML = ICONS[name] || ICONS.info;
+    el.removeAttribute('data-i');
   });
 }
-function icon(name, size = 20){
-  return `<span class="i" style="width:${size}px;height:${size}px">${ICONS[name] || ICONS.info}</span>`;
+function icon(name, size = 20, extraStyle = ''){
+  return `<span class="i" style="width:${size}px;height:${size}px;${extraStyle}">${ICONS[name] || ICONS.info}</span>`;
 }
 
 /* ==========================================================
-   LOADING HELPERS — spinners reales
+   LOADING & UI HELPERS
    ========================================================== */
 function showFullscreenLoader(text='Procesando…'){
   $('#fullscreenLoaderText').textContent = text;
@@ -1162,17 +1113,16 @@ function showToast(msg, type='info', subtitle=''){
   t.innerHTML = `
     <div class="toast-accent"></div>
     <div class="toast-inner">
-      <div class="toast-icon-wrap"><span class="i" data-i="${iconN}"></span></div>
+      <div class="toast-icon-wrap">${icon(iconN, 18)}</div>
       <div class="toast-body">
         <div class="toast-title">${esc(msg)}</div>
         ${subtitle ? `<div class="toast-subtitle">${esc(subtitle)}</div>` : ''}
       </div>
-      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar"><span class="i" data-i="x"></span></button>
+      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar">${icon('x', 14)}</button>
     </div>
     <div class="toast-progress"></div>
   `;
   t.className = 'toast ' + type;
-  renderIcons();
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => t.classList.add('hidden'), 3200);
 }
@@ -1208,51 +1158,36 @@ function updateThemeIcon(){
 }
 
 /* ==========================================================
-   SPLASH SCREEN — secuencia de carga real
+   SPLASH & AUTH — ARRANQUE INSTANTÁNEO SIN ESPERA ARTIFICIAL
    ========================================================== */
-async function runSplashSequence(){
-  const statusEl = $('#splashStatus');
-  const steps = [
-    {msg:'Inicializando…', delay:400},
-    {msg:'Conectando servicio…', delay:500},
-    {msg:'Verificando sesión…', delay:400}
-  ];
-  for(const s of steps){
-    statusEl.textContent = s.msg;
-    await new Promise(r => setTimeout(r, s.delay));
-  }
-}
 function hideSplash(){
   const splash = $('#splashScreen');
+  if(!splash || splash.classList.contains('hidden')) return;
   splash.classList.add('hidden');
-  setTimeout(() => splash.style.display='none', 600);
+  setTimeout(() => splash.style.display='none', 300);
 }
 
-/* ==========================================================
-   AUTH
-   ========================================================== */
 async function checkSession(){
   try {
     const { data:{ session } } = await sb.auth.getSession();
     if(session){
       state.user = session.user;
-      await loadProfile();
-      hideSplash();
+      loadProfile(); // No bloquea la entrada a la interfaz
       enterApp();
-    } else {
       hideSplash();
+    } else {
       showLogin();
+      hideSplash();
     }
   } catch(err){
     console.error(err);
-    hideSplash();
     showLogin();
+    hideSplash();
   }
 }
 async function loadProfile(){
   const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).single();
-  if(error) console.error('loadProfile:', error);
-  state.profile = data;
+  if(!error) state.profile = data;
 }
 async function loginWithPassword(email, password){
   const btn = $('#loginSubmitBtn');
@@ -1261,7 +1196,7 @@ async function loginWithPassword(email, password){
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if(error){ showToast('Error: ' + error.message, 'error'); return; }
     state.user = data.user;
-    await loadProfile();
+    loadProfile();
     enterApp();
     requestNotificationPermission();
     showToast('Bienvenido', 'success');
@@ -1293,34 +1228,30 @@ function showLogin(){
 function enterApp(){
   $('#loginScreen').classList.add('hidden');
   $('#appScreen').classList.remove('hidden');
-  loadServices();
-  loadClients();
-  loadAppointments();
+  // Carga simultánea paralela
+  Promise.all([loadServices(), loadClients(), loadAppointments()]).then(() => {
+    renderDayAppointments();
+  });
   subscribeAppointments();
   checkFingerprintAvailable();
 }
 
 /* ==========================================================
    REALTIME — suscripción a cambios en appointments
-   Se actualiza en vivo cuando un cliente reserva desde el portal
    ========================================================== */
 let apptChannel = null;
 let realtimeDebounce = null;
 let knownApptIds = new Set();
 
 function subscribeAppointments(){
-  // Limpia suscripción previa por si acaso
   unsubscribeAppointments();
-  // Registra IDs actuales para detectar “nuevos”
   knownApptIds = new Set(state.appointments.map(a => a.id));
   try {
     apptChannel = sb.channel('public:appointments')
       .on('postgres_changes',
           { event:'*', schema:'public', table:'appointments', filter:`barbershop_id=eq.${BARBERSHOP_ID}` },
           handleApptChange)
-      .subscribe(status => {
-        console.log('Realtime appointments:', status);
-      });
+      .subscribe();
   } catch(err){
     console.warn('Realtime no disponible:', err.message);
   }
@@ -1333,7 +1264,7 @@ function unsubscribeAppointments(){
   if(realtimeDebounce){ clearTimeout(realtimeDebounce); realtimeDebounce = null; }
 }
 function handleApptChange(payload){
-  const eventType = payload.eventType; // INSERT | UPDATE | DELETE
+  const eventType = payload.eventType;
   const record = payload.new || payload.old;
   if(!record) return;
   const id = record.id;
@@ -1342,22 +1273,18 @@ function handleApptChange(payload){
     knownApptIds.add(id);
     showNewReservationToast(record);
   }
-  // Re-fetch con debounce para evitar múltiples llamadas si llegan varias filas
   if(realtimeDebounce) clearTimeout(realtimeDebounce);
   realtimeDebounce = setTimeout(async () => {
     await loadAppointments();
-    // También recarga clientes si la reserva creó un cliente nuevo
     if(wasNew){ await loadClients(); }
-    // Reabre el detalle si estaba abierto (para ver el nuevo estado)
     const detailOpen = !$('#appointmentDetailModal').classList.contains('hidden');
     if(detailOpen){
-      // Solo si la reserva abierta cambió
       const openId = $('#appointmentDetailModal').dataset.apptId;
       if(openId && openId === id){
         openAppointmentDetail(id);
       }
     }
-  }, 250);
+  }, 220);
 }
 function showNewReservationToast(record){
   const name = record.client_name || 'Nuevo cliente';
@@ -1367,24 +1294,21 @@ function showNewReservationToast(record){
   t.innerHTML = `
     <div class="toast-accent"></div>
     <div class="toast-inner">
-      <div class="toast-icon-wrap"><span class="i" data-i="bell"></span></div>
+      <div class="toast-icon-wrap">${icon('bell', 18)}</div>
       <div class="toast-body">
         <div class="toast-title">Nueva reserva · ${esc(name)}</div>
         <div class="toast-subtitle">${esc(date)} · ${esc(time)}</div>
       </div>
-      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar"><span class="i" data-i="x"></span></button>
+      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar">${icon('x', 14)}</button>
     </div>
     <div class="toast-progress" style="animation-duration:5s"></div>
   `;
   t.className = 'toast success';
-  renderIcons();
-  // Limpia timeout previo del toast
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => t.classList.add('hidden'), 5000);
-  // Notificación del sistema si el usuario lo permite
   if('Notification' in window && Notification.permission === 'granted'){
     try {
-      new Notification('Nueva reserva · ' + name, { body: `${date} · ${time}`, icon: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath fill=\'%23c9a961\' d=\'M12 2L2 7l10 5 10-5-10-5z\'/%3E%3C/svg%3E' });
+      new Notification('Nueva reserva · ' + name, { body: `${date} · ${time}` });
     } catch(e){}
   }
 }
@@ -1471,7 +1395,7 @@ async function loginWithFingerprint(){
       const { data:{ session } } = await sb.auth.getSession();
       if(session){
         state.user = session.user;
-        await loadProfile();
+        loadProfile();
         enterApp();
         requestNotificationPermission();
         showToast('Huella verificada','success');
@@ -1496,10 +1420,9 @@ function switchView(view){
   state.currentView = view;
   $$('.view').forEach(v => v.classList.remove('active'));
   $$('.nav-btn').forEach(b => b.classList.remove('active'));
-  // Re-trigger animation
-  const viewEl = $('#'+view+'View');
-  viewEl.classList.add('active');
+  $('#'+view+'View').classList.add('active');
   $(`.nav-btn[data-view="${view}"]`).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
 /* ==========================================================
@@ -1509,13 +1432,16 @@ async function loadServices(){
   if(state.loadingServices) return;
   state.loadingServices = true;
   const list = $('#servicesList');
-  $('#servicesCount').textContent = 'Cargando…';
-  renderSkeletons(list, 4, 'service');
+  if(!state.services.length){
+    $('#servicesCount').textContent = 'Cargando…';
+    renderSkeletons(list, 4, 'service');
+  }
   try {
     const { data, error } = await sb.from('services')
       .select('*').eq('barbershop_id', BARBERSHOP_ID).order('name');
     if(error){ showToast('Error cargando servicios','error'); console.error(error); return; }
     state.services = data || [];
+    state.servicesMap = new Map(state.services.map(s => [s.id, s]));
     renderServices();
   } finally {
     state.loadingServices = false;
@@ -1525,8 +1451,7 @@ function renderServices(){
   const list = $('#servicesList');
   $('#servicesCount').textContent = `${state.services.length} ${state.services.length===1 ? 'servicio' : 'servicios'}`;
   if(!state.services.length){
-    list.innerHTML = `<div class="empty-state"><span class="i" data-i="scissors" data-size="56" style="opacity:.25"></span><p>No hay servicios aún</p></div>`;
-    renderIcons();
+    list.innerHTML = `<div class="empty-state">${icon('scissors', 56, 'opacity:.25')}<p>No hay servicios aún</p></div>`;
     return;
   }
   list.innerHTML = state.services.map(s => `
@@ -1546,7 +1471,7 @@ function openServiceModal(id=null){
   const isEdit = !!id;
   $('#serviceModalTitle').textContent = isEdit ? 'Editar Servicio' : 'Nuevo Servicio';
   if(isEdit){
-    const s = state.services.find(x => x.id===id);
+    const s = state.servicesMap.get(id);
     if(!s) return;
     $('#serviceId').value = s.id;
     $('#serviceName').value = s.name;
@@ -1587,28 +1512,35 @@ async function saveService(e){
 }
 
 /* ==========================================================
-   CLIENTES
+   CLIENTES — CON FILTRADO LOCAL INSTANTÁNEO (0ms)
    ========================================================== */
 async function loadClients(){
   if(state.loadingClients) return;
   state.loadingClients = true;
   const list = $('#clientsList');
-  $('#clientsCount').textContent = 'Cargando…';
-  renderSkeletons(list, 5, 'client');
+  if(!state.clients.length){
+    $('#clientsCount').textContent = 'Cargando…';
+    renderSkeletons(list, 5, 'client');
+  }
   try {
-    let q = sb.from('clients').select('*')
+    const { data, error } = await sb.from('clients').select('*')
       .eq('barbershop_id', BARBERSHOP_ID)
       .order('created_at', { ascending:false });
-    if(state.searchQuery){
-      q = q.or(`first_name.ilike.%${state.searchQuery}%,last_name.ilike.%${state.searchQuery}%,phone.ilike.%${state.searchQuery}%`);
-    }
-    const { data, error } = await q;
     if(error){ showToast('Error cargando clientes','error'); console.error(error); return; }
     state.clients = data || [];
+    state.clientsMap = new Map(state.clients.map(c => [c.id, c]));
     renderClients();
   } finally {
     state.loadingClients = false;
   }
+}
+function getFilteredClients(){
+  const q = state.searchQuery.toLowerCase();
+  if(!q) return state.clients;
+  return state.clients.filter(c => {
+    const full = `${c.first_name || ''} ${c.last_name || ''} ${c.phone || ''}`.toLowerCase();
+    return full.includes(q);
+  });
 }
 function getLevel(visits){
   if(visits >= 25) return { label:'Oro',   cls:'gold',   icon:'crown' };
@@ -1617,13 +1549,13 @@ function getLevel(visits){
 }
 function renderClients(){
   const list = $('#clientsList');
-  $('#clientsCount').textContent = `${state.clients.length} ${state.clients.length===1 ? 'cliente' : 'clientes'}`;
-  if(!state.clients.length){
-    list.innerHTML = `<div class="empty-state"><span class="i" data-i="users" data-size="56" style="opacity:.25"></span><p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
-    renderIcons();
+  const filtered = getFilteredClients();
+  $('#clientsCount').textContent = `${filtered.length} ${filtered.length===1 ? 'cliente' : 'clientes'}`;
+  if(!filtered.length){
+    list.innerHTML = `<div class="empty-state">${icon('users', 56, 'opacity:.25')}<p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
     return;
   }
-  list.innerHTML = state.clients.map(c => {
+  list.innerHTML = filtered.map(c => {
     const lvl = getLevel(c.loyalty_visits);
     const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
     const bday = c.birthdate ? formatBirthday(c.birthdate) : '';
@@ -1645,8 +1577,7 @@ function renderClients(){
 }
 function formatBirthday(d){
   const dt = new Date(d + 'T00:00:00');
-  const now = new Date();
-  const age = now.getFullYear() - dt.getFullYear();
+  const age = calcAge(d);
   return `${dt.toLocaleDateString('es',{day:'numeric',month:'short'})} (${age} años)`;
 }
 function formatDate(d){
@@ -1668,7 +1599,7 @@ function openClientModal(id=null){
   const isEdit = !!id;
   $('#clientModalTitle').textContent = isEdit ? 'Editar Cliente' : 'Nuevo Cliente';
   if(isEdit){
-    const c = state.clients.find(x => x.id===id);
+    const c = state.clientsMap.get(id);
     if(!c) return;
     $('#clientId').value = c.id;
     $('#clientFirstName').value = c.first_name;
@@ -1711,7 +1642,7 @@ async function saveClient(e){
   }
 }
 function openClientDetail(id){
-  const c = state.clients.find(x => x.id===id);
+  const c = state.clientsMap.get(id);
   if(!c) return;
   const lvl = getLevel(c.loyalty_visits);
   const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
@@ -1759,7 +1690,7 @@ async function deleteClient(id){
 }
 
 /* ==========================================================
-   CALENDARIO DE RESERVAS — tabla appointments
+   CALENDARIO DE RESERVAS
    ========================================================== */
 const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
@@ -1776,7 +1707,6 @@ function pad2(n){ return String(n).padStart(2,'0'); }
 function ymd(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
 function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
 
-/* Storage abstraction: Supabase (appointments) first, localStorage fallback */
 async function apptsFetch(){
   if(state.appointmentsUseLocalStorage){
     return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
@@ -1837,12 +1767,10 @@ async function apptDelete(id){
 async function loadAppointments(){
   if(state.loadingAppointments) return;
   state.loadingAppointments = true;
-  // Mostrar skeleton inmediatamente
-  renderCalendar();
+  if(!state.appointments.length) renderCalendar();
   try {
     state.appointments = await apptsFetch();
     if(!state.selectedDate){ state.selectedDate = ymd(new Date()); }
-    // IMPORTANTE: apagar el flag ANTES de renderizar
     state.loadingAppointments = false;
     renderCalendar();
     renderDayAppointments();
@@ -1856,7 +1784,8 @@ async function loadAppointments(){
 
 function updateCalendarCount(){
   const total = state.appointments.length;
-  const upcoming = state.appointments.filter(a => a.appointment_date >= ymd(new Date()) && a.status !== 'cancelled').length;
+  const todayStr = ymd(new Date());
+  const upcoming = state.appointments.filter(a => a.appointment_date >= todayStr && a.status !== 'cancelled').length;
   if(!total){
     $('#calendarCount').textContent = 'Sin reservas aún';
     return;
@@ -1869,19 +1798,17 @@ function renderCalendar(){
   const y = state.calendarYear, m = state.calendarMonth;
   $('#calendarMonthLabel').textContent = `${MONTH_NAMES[m]} ${y}`;
 
-  const firstDay = new Date(y, m, 1);
-  const startWeekday = (firstDay.getDay() + 6) % 7; // L=0 ... D=6
-  const daysInMonth = new Date(y, m+1, 0).getDate();
-  const daysInPrev = new Date(y, m, 0).getDate();
-  const todayStr = ymd(new Date());
-
-  // Skeleton while loading
-  if(state.loadingAppointments){
+  if(state.loadingAppointments && !state.appointments.length){
     grid.innerHTML = `<div class="cal-skeleton-grid">${'<div class="cal-skeleton-cell"></div>'.repeat(35)}</div>`;
     return;
   }
 
-  // Group appointments per date (for status dots)
+  const firstDay = new Date(y, m, 1);
+  const startWeekday = (firstDay.getDay() + 6) % 7;
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const daysInPrev = new Date(y, m, 0).getDate();
+  const todayStr = ymd(new Date());
+
   const statusByDate = {};
   for(const a of state.appointments){
     const d = a.appointment_date;
@@ -1889,24 +1816,23 @@ function renderCalendar(){
     statusByDate[d].push(a.status || 'pending');
   }
 
+  const priority = { cancelled: 0, pending: 1, confirmed: 2, completed: 3 };
   let html = '';
+
   for(let i = startWeekday - 1; i >= 0; i--){
-    const d = daysInPrev - i;
-    html += `<div class="cal-day outside"><span class="cal-day-num">${d}</span></div>`;
+    html += `<div class="cal-day outside"><span class="cal-day-num">${daysInPrev - i}</span></div>`;
   }
   for(let d = 1; d <= daysInMonth; d++){
     const dateStr = `${y}-${pad2(m+1)}-${pad2(d)}`;
     const isToday = dateStr === todayStr;
     const isSelected = dateStr === state.selectedDate;
     const statuses = statusByDate[dateStr];
-    // Priority: cancelled < pending < confirmed < completed (most visible wins)
-    const priority = { cancelled: 0, pending: 1, confirmed: 2, completed: 3 };
     const dots = statuses
       ? [...new Set(statuses)].slice(0,3)
           .sort((a,b) => (priority[b]||0) - (priority[a]||0))
           .map(s => `<span class="type-${s}"></span>`).join('')
       : '';
-    html += `<div class="cal-day${isToday?' today':''}${isSelected?' selected':''}" onclick="selectDate('${dateStr}')">
+    html += `<div class="cal-day${isToday?' today':''}${isSelected?' selected':''}" data-date="${dateStr}">
       <span class="cal-day-num">${d}</span>
       ${statuses ? `<div class="cal-dots">${dots}</div>` : ''}
     </div>`;
@@ -1923,16 +1849,7 @@ function changeMonth(delta){
   state.calendarMonth += delta;
   if(state.calendarMonth < 0){ state.calendarMonth = 11; state.calendarYear--; }
   if(state.calendarMonth > 11){ state.calendarMonth = 0; state.calendarYear++; }
-  const grid = $('#calendarGrid');
-  grid.style.opacity = '0';
-  grid.style.transform = `translateX(${delta > 0 ? 12 : -12}px)`;
-  setTimeout(() => {
-    renderCalendar();
-    grid.style.transition = 'opacity .35s var(--ease-smooth), transform .35s var(--ease-spring)';
-    grid.style.opacity = '1';
-    grid.style.transform = 'translateX(0)';
-    setTimeout(() => { grid.style.transition = ''; grid.style.transform = ''; }, 400);
-  }, 120);
+  renderCalendar();
 }
 
 function goToToday(){
@@ -1945,13 +1862,22 @@ function goToToday(){
 }
 
 function selectDate(dateStr){
-  state.selectedDate = dateStr;
+  if(state.selectedDate === dateStr) return;
   const [yy, mm] = dateStr.split('-').map(Number);
-  if(yy !== state.calendarYear || (mm-1) !== state.calendarMonth){
+  const monthChanged = yy !== state.calendarYear || (mm-1) !== state.calendarMonth;
+  state.selectedDate = dateStr;
+
+  if(monthChanged){
     state.calendarYear = yy;
     state.calendarMonth = mm - 1;
+    renderCalendar();
+  } else {
+    // Actualización quirúrgica sin reconstruir los 35 nodos del calendario
+    const prev = $('#calendarGrid .cal-day.selected');
+    if(prev) prev.classList.remove('selected');
+    const next = $(`#calendarGrid .cal-day[data-date="${dateStr}"]`);
+    if(next) next.classList.add('selected');
   }
-  renderCalendar();
   renderDayAppointments();
 }
 
@@ -1960,8 +1886,7 @@ function renderDayAppointments(){
   const title = $('#dayActivitiesTitle');
   if(!state.selectedDate){
     title.innerHTML = 'Selecciona un día';
-    list.innerHTML = `<div class="empty-state"><span class="i" data-i="calendar" data-size="56" style="opacity:.25"></span><p>Toca un día del calendario</p></div>`;
-    renderIcons();
+    list.innerHTML = `<div class="empty-state">${icon('calendar', 56, 'opacity:.25')}<p>Toca un día del calendario</p></div>`;
     return;
   }
   const dateObj = parseYmd(state.selectedDate);
@@ -1973,15 +1898,14 @@ function renderDayAppointments(){
   title.innerHTML = `${esc(label)} <span class="day-count">${dayAppts.length}</span>`;
 
   if(!dayAppts.length){
-    list.innerHTML = `<div class="empty-state"><span class="i" data-i="inbox" data-size="56" style="opacity:.25"></span><p>Sin reservas este día</p></div>`;
-    renderIcons();
+    list.innerHTML = `<div class="empty-state">${icon('inbox', 56, 'opacity:.25')}<p>Sin reservas este día</p></div>`;
     return;
   }
   list.innerHTML = dayAppts.map(a => {
     const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
     const time = a.appointment_time ? formatTime(a.appointment_time) : '—';
-    const svc = a.service_id ? (state.services.find(s => s.id === a.service_id) || null) : null;
-    const client = a.client_id ? (state.clients.find(c => c.id === a.client_id) || null) : null;
+    const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+    const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
     const clientName = client
       ? [client.first_name, client.last_name].filter(Boolean).join(' ')
       : (a.client_name || 'Cliente');
@@ -1995,7 +1919,6 @@ function renderDayAppointments(){
       </div>
     </div>`;
   }).join('');
-  renderIcons();
 }
 
 function formatTime(t){
@@ -2005,37 +1928,29 @@ function formatTime(t){
 
 function populateApptClientSelect(selectedId){
   const sel = $('#apptClient');
-  const opts = '<option value="">— Cliente ocasional —</option>' +
-    state.clients
-      .sort((a,b) => (a.first_name||'').localeCompare(b.first_name||''))
-      .map(c => {
-        const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
-        return `<option value="${c.id}" ${c.id===selectedId?'selected':''}>${esc(name)}${c.phone ? ' · '+esc(c.phone) : ''}</option>`;
-      }).join('');
-  sel.innerHTML = opts;
+  const sorted = [...state.clients].sort((a,b) => (a.first_name||'').localeCompare(b.first_name||''));
+  sel.innerHTML = '<option value="">— Cliente ocasional —</option>' +
+    sorted.map(c => {
+      const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
+      return `<option value="${c.id}" ${c.id===selectedId?'selected':''}>${esc(name)}${c.phone ? ' · '+esc(c.phone) : ''}</option>`;
+    }).join('');
 }
 function populateApptServiceSelect(selectedId){
   const sel = $('#apptService');
-  const opts = '<option value="">— Ninguno —</option>' +
-    state.services
-      .sort((a,b) => (a.name||'').localeCompare(b.name||''))
-      .map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} · $${Number(s.price).toFixed(2)} · ${s.duration_minutes}min</option>`)
-      .join('');
-  sel.innerHTML = opts;
+  const sorted = [...state.services].sort((a,b) => (a.name||'').localeCompare(b.name||''));
+  sel.innerHTML = '<option value="">— Ninguno —</option>' +
+    sorted.map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} · $${Number(s.price).toFixed(2)} · ${s.duration_minutes}min</option>`)
+    .join('');
 }
 
 function openAppointmentModal(id=null, presetDate=null){
   const isEdit = !!id;
   $('#appointmentModalTitle').textContent = isEdit ? 'Editar Reserva' : 'Nueva Reserva';
-  populateApptClientSelect('');
-  populateApptServiceSelect('');
   if(isEdit){
     const a = state.appointments.find(x => x.id === id);
     if(!a) return;
     $('#appointmentId').value = a.id;
-    $('#apptClient').value = a.client_id || '';
     populateApptClientSelect(a.client_id || '');
-    $('#apptService').value = a.service_id || '';
     populateApptServiceSelect(a.service_id || '');
     $('#apptDate').value = a.appointment_date;
     $('#apptTime').value = a.appointment_time || '';
@@ -2061,7 +1976,7 @@ async function saveAppointment(e){
   const btn = $('#appointmentSubmitBtn');
   const clientId = $('#apptClient').value || null;
   const serviceId = $('#apptService').value || null;
-  const svc = serviceId ? state.services.find(s => s.id === serviceId) : null;
+  const svc = serviceId ? state.servicesMap.get(serviceId) : null;
   const payload = {
     barbershop_id: BARBERSHOP_ID,
     client_id: clientId,
@@ -2100,7 +2015,6 @@ async function changeAppointmentStatus(id, newStatus){
     await apptUpdate(id, { status: newStatus });
     showToast('Reserva marcada como ' + (STATUS_TYPES[newStatus]?.label || newStatus), 'success');
     await loadAppointments();
-    // Reopen detail modal with fresh data
     openAppointmentDetail(id);
   } catch(err){
     console.error(err);
@@ -2116,16 +2030,15 @@ function openAppointmentDetail(id){
   const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
   const dateObj = parseYmd(a.appointment_date);
   const dateLabel = dateObj.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
-  const svc = a.service_id ? (state.services.find(s => s.id === a.service_id) || null) : null;
-  const client = a.client_id ? (state.clients.find(c => c.id === a.client_id) || null) : null;
+  const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+  const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
   const clientName = client
     ? [client.first_name, client.last_name].filter(Boolean).join(' ')
     : (a.client_name || 'Cliente ocasional');
 
-  // Status action buttons — show the OTHER statuses you can switch to
   const otherStatuses = Object.entries(STATUS_TYPES)
     .filter(([k]) => k !== a.status)
-    .map(([k, v]) => `<button class="btn-secondary" style="flex:0 0 auto;padding:8px 12px;font-size:12px" onclick="changeAppointmentStatus('${a.id}','${k}')">${icon(v.icon, 13)}<span style="margin-left:5px">${v.label}</span></button>`)
+    .map(([k, v]) => `<button class="btn-secondary" style="flex:0 0 auto;padding:8px 12px;font-size:12px;display:inline-flex;align-items:center" onclick="changeAppointmentStatus('${a.id}','${k}')">${icon(v.icon, 13)}<span style="margin-left:5px">${v.label}</span></button>`)
     .join('');
 
   $('#appointmentDetailBody').innerHTML = `
@@ -2150,7 +2063,6 @@ function openAppointmentDetail(id){
       <button class="btn-danger" onclick="deleteAppointment('${a.id}')">${icon('trash', 16)}<span style="margin-left:6px">Eliminar</span></button>
     </div>
   `;
-  renderIcons();
   $('#appointmentDetailModal').dataset.apptId = id;
   $('#appointmentDetailModal').classList.remove('hidden');
 }
@@ -2185,11 +2097,16 @@ function bindEvents(){
   $('#logoutBtn').addEventListener('click', logout);
   $$('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
 
-  let t;
+  // Búsqueda local inmediata (sin esperar red)
   $('#clientSearch').addEventListener('input', e => {
-    clearTimeout(t);
     state.searchQuery = e.target.value.trim();
-    t = setTimeout(loadClients, 300);
+    renderClients();
+  });
+
+  // Delegación de clics para el calendario (más ligero y veloz)
+  $('#calendarGrid').addEventListener('click', e => {
+    const dayEl = e.target.closest('.cal-day[data-date]');
+    if(dayEl) selectDate(dayEl.dataset.date);
   });
 
   $('#serviceForm').addEventListener('submit', saveService);
@@ -2204,12 +2121,11 @@ function bindEvents(){
 /* ==========================================================
    INIT
    ========================================================== */
-async function init(){
+function init(){
   initTheme();
   renderIcons();
   bindEvents();
-  await runSplashSequence();
-  await checkSession();
+  checkSession();
 }
 
 init();
