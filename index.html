@@ -620,22 +620,113 @@ form label input,form label textarea{margin-top:8px}
 .detail-actions button{flex:1}
 
 /* ============================================================
-   TOAST
+   TOAST — rediseño elegante
    ============================================================ */
 .toast{
-  position:fixed; bottom:96px; left:50%; transform:translateX(-50%);
-  background:var(--surface); color:var(--text);
-  padding:14px 22px; border-radius:14px;
-  border:1px solid var(--border); box-shadow:var(--shadow-lg);
+  position:fixed; bottom:96px; left:50%;
+  transform:translateX(-50%) translateY(0);
+  background:color-mix(in srgb, var(--surface) 96%, transparent);
+  color:var(--text);
+  padding:0;
+  border-radius:18px;
+  border:1px solid var(--border);
+  box-shadow:
+    0 1px 0 rgba(255,255,255,.04) inset,
+    0 10px 40px rgba(0,0,0,.5),
+    0 24px 60px rgba(0,0,0,.35);
+  backdrop-filter:blur(24px) saturate(180%);
+  -webkit-backdrop-filter:blur(24px) saturate(180%);
   font-size:14px; font-weight:500; z-index:200;
-  animation:toastIn .35s var(--ease-spring);
-  display:flex; align-items:center; gap:10px;
-  max-width:90vw;
+  animation:toastIn .45s var(--ease-spring);
+  display:flex; align-items:stretch;
+  max-width:min(90vw, 420px); min-width:0;
+  overflow:hidden; cursor:pointer;
+  transition:transform .25s var(--ease-spring), box-shadow .25s var(--ease-smooth);
 }
-.toast.hidden{animation:toastOut .3s var(--ease-smooth) forwards}
-.toast.success{border-color:var(--success);color:var(--success)}
-.toast.error{border-color:var(--danger);color:var(--danger)}
-.toast-icon{font-size:18px}
+.toast:hover{ transform:translateX(-50%) translateY(-3px); box-shadow:0 1px 0 rgba(255,255,255,.04) inset, 0 14px 48px rgba(0,0,0,.55), 0 28px 72px rgba(0,0,0,.4); }
+.toast.hidden{ animation:toastOut .3s var(--ease-smooth) forwards }
+.toast:active{ transform:translateX(-50%) scale(.98) }
+
+/* Barra lateral de color (acento por tipo) */
+.toast-accent{
+  flex-shrink:0; width:4px; align-self:stretch;
+  background:var(--accent);
+  transition:background .25s;
+}
+.toast.success .toast-accent{ background:var(--success) }
+.toast.error .toast-accent{ background:var(--danger) }
+.toast.info .toast-accent{ background:var(--accent) }
+
+/* Ícono en círculo con fondo suave */
+.toast-icon-wrap{
+  flex-shrink:0; align-self:center;
+  width:38px; height:38px; border-radius:50%;
+  display:grid; place-items:center;
+  margin:0 14px 0 12px;
+  background:var(--accent-soft); color:var(--accent);
+  transition:background .25s, color .25s, transform .3s var(--ease-spring);
+  animation:toastIconPop .55s var(--ease-spring) both;
+}
+.toast.success .toast-icon-wrap{ background:rgba(46,204,113,.15); color:var(--success) }
+.toast.error .toast-icon-wrap{ background:rgba(231,76,60,.15); color:var(--danger) }
+.toast .toast-icon-wrap .i{ width:18px; height:18px }
+
+/* Cuerpo del toast (texto) */
+.toast-body{
+  flex:1; min-width:0; padding:14px 0 14px 0;
+  display:flex; flex-direction:column; gap:2px;
+  justify-content:center;
+}
+.toast-title{
+  font-size:14px; font-weight:600; color:var(--text);
+  letter-spacing:-.005em; line-height:1.25;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.toast-subtitle{
+  font-size:12.5px; font-weight:500; color:var(--text-muted);
+  letter-spacing:.005em; line-height:1.3;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+
+/* Botón de cerrar */
+.toast-close{
+  flex-shrink:0; align-self:flex-start;
+  margin:10px 8px 0 0;
+  width:24px; height:24px; border-radius:50%;
+  display:grid; place-items:center;
+  color:var(--text-muted); background:transparent;
+  transition:background .2s, color .2s, transform .15s var(--ease-spring);
+}
+.toast-close:hover{ background:var(--surface-2); color:var(--text); }
+.toast-close:active{ transform:scale(.85); }
+.toast-close .i{ width:14px; height:14px; }
+
+/* Barra de progreso inferior */
+.toast-progress{
+  position:absolute; bottom:0; left:4px; right:0; height:2px;
+  background:var(--accent); opacity:.35;
+  transform-origin:left center;
+  animation:toastProgress 3.2s linear forwards;
+}
+.toast.success .toast-progress{ background:var(--success) }
+.toast.error .toast-progress{ background:var(--danger) }
+.toast:hover .toast-progress{ animation-play-state:paused }
+
+/* Padding interno — el body y el icono son el contenido real */
+.toast-content{
+  display:flex; align-items:stretch; flex:1; min-width:0;
+}
+.toast-inner{ display:flex; align-items:stretch; flex:1; min-width:0; }
+
+@keyframes toastIconPop{
+  0%{ transform:scale(.4) rotate(-90deg); opacity:0; }
+  60%{ transform:scale(1.15) rotate(8deg); opacity:1; }
+  100%{ transform:scale(1) rotate(0); }
+}
+@keyframes toastProgress{
+  from{ transform:scaleX(1); }
+  to{ transform:scaleX(0); }
+}
 
 /* ============================================================
    FULLSCREEN LOADING OVERLAY — para operaciones críticas
@@ -668,11 +759,12 @@ form label input,form label textarea{margin-top:8px}
 }
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 @keyframes toastIn{
-  from{opacity:0; transform:translateX(-50%) translateY(20px) scale(.9)}
-  to{opacity:1; transform:translateX(-50%) translateY(0) scale(1)}
+  0%{ opacity:0; transform:translateX(-50%) translateY(40px) scale(.85); }
+  60%{ opacity:1; transform:translateX(-50%) translateY(-4px) scale(1.02); }
+  100%{ opacity:1; transform:translateX(-50%) translateY(0) scale(1); }
 }
 @keyframes toastOut{
-  to{opacity:0; transform:translateX(-50%) translateY(20px) scale(.95)}
+  to{ opacity:0; transform:translateX(-50%) translateY(20px) scale(.92); }
 }
 @keyframes logoFloat{
   0%,100%{transform:translateY(0)}
@@ -1064,13 +1156,30 @@ function renderSkeletons(container, count=5, type='client'){
   container.innerHTML = `<div class="skeleton-list">${card.repeat(count)}</div>`;
 }
 
-function showToast(msg, type='info'){
+function showToast(msg, type='info', subtitle=''){
   const t = $('#toast');
   const iconN = type==='success' ? 'check' : type==='error' ? 'alert' : 'info';
-  t.innerHTML = `${icon(iconN, 18)}<span>${esc(msg)}</span>`;
+  t.innerHTML = `
+    <div class="toast-accent"></div>
+    <div class="toast-inner">
+      <div class="toast-icon-wrap"><span class="i" data-i="${iconN}"></span></div>
+      <div class="toast-body">
+        <div class="toast-title">${esc(msg)}</div>
+        ${subtitle ? `<div class="toast-subtitle">${esc(subtitle)}</div>` : ''}
+      </div>
+      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar"><span class="i" data-i="x"></span></button>
+    </div>
+    <div class="toast-progress"></div>
+  `;
   t.className = 'toast ' + type;
+  renderIcons();
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+function hideToastNow(){
+  const t = $('#toast');
+  clearTimeout(showToast._t);
+  t.classList.add('hidden');
 }
 function esc(s){
   if(s==null) return '';
@@ -1255,7 +1364,18 @@ function showNewReservationToast(record){
   const date = record.appointment_date ? formatDateLabel(record.appointment_date) : '';
   const time = record.appointment_time ? formatTime(record.appointment_time) : '';
   const t = $('#toast');
-  t.innerHTML = `<span class="i" data-i="bell" data-size="18" style="color:var(--accent)"></span><span><strong>Nueva reserva</strong> · ${esc(name)} · ${esc(date)} ${esc(time)}</span>`;
+  t.innerHTML = `
+    <div class="toast-accent"></div>
+    <div class="toast-inner">
+      <div class="toast-icon-wrap"><span class="i" data-i="bell"></span></div>
+      <div class="toast-body">
+        <div class="toast-title">Nueva reserva · ${esc(name)}</div>
+        <div class="toast-subtitle">${esc(date)} · ${esc(time)}</div>
+      </div>
+      <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar"><span class="i" data-i="x"></span></button>
+    </div>
+    <div class="toast-progress" style="animation-duration:5s"></div>
+  `;
   t.className = 'toast success';
   renderIcons();
   // Limpia timeout previo del toast
@@ -1717,17 +1837,20 @@ async function apptDelete(id){
 async function loadAppointments(){
   if(state.loadingAppointments) return;
   state.loadingAppointments = true;
+  // Mostrar skeleton inmediatamente
+  renderCalendar();
   try {
     state.appointments = await apptsFetch();
     if(!state.selectedDate){ state.selectedDate = ymd(new Date()); }
+    // IMPORTANTE: apagar el flag ANTES de renderizar
+    state.loadingAppointments = false;
     renderCalendar();
     renderDayAppointments();
     updateCalendarCount();
   } catch(err){
+    state.loadingAppointments = false;
     console.error('loadAppointments:', err);
     showToast('Error cargando reservas','error');
-  } finally {
-    state.loadingAppointments = false;
   }
 }
 
