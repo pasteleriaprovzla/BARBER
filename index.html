@@ -1154,6 +1154,7 @@ async function loginWithPassword(email, password){
     state.user = data.user;
     await loadProfile();
     enterApp();
+    requestNotificationPermission();
     showToast('Bienvenido', 'success');
   } catch(err){
     showToast('Error inesperado', 'error');
@@ -1165,6 +1166,7 @@ async function loginWithPassword(email, password){
 async function logout(){
   showFullscreenLoader('Cerrando sesión…');
   try {
+    unsubscribeAppointments();
     await sb.auth.signOut();
     state.user = null; state.profile = null;
     $('#appScreen').classList.add('hidden');
@@ -1185,7 +1187,96 @@ function enterApp(){
   loadServices();
   loadClients();
   loadAppointments();
+  subscribeAppointments();
   checkFingerprintAvailable();
+}
+
+/* ==========================================================
+   REALTIME — suscripción a cambios en appointments
+   Se actualiza en vivo cuando un cliente reserva desde el portal
+   ========================================================== */
+let apptChannel = null;
+let realtimeDebounce = null;
+let knownApptIds = new Set();
+
+function subscribeAppointments(){
+  // Limpia suscripción previa por si acaso
+  unsubscribeAppointments();
+  // Registra IDs actuales para detectar “nuevos”
+  knownApptIds = new Set(state.appointments.map(a => a.id));
+  try {
+    apptChannel = sb.channel('public:appointments')
+      .on('postgres_changes',
+          { event:'*', schema:'public', table:'appointments', filter:`barbershop_id=eq.${BARBERSHOP_ID}` },
+          handleApptChange)
+      .subscribe(status => {
+        console.log('Realtime appointments:', status);
+      });
+  } catch(err){
+    console.warn('Realtime no disponible:', err.message);
+  }
+}
+function unsubscribeAppointments(){
+  if(apptChannel){
+    try { sb.removeChannel(apptChannel); } catch(e){}
+    apptChannel = null;
+  }
+  if(realtimeDebounce){ clearTimeout(realtimeDebounce); realtimeDebounce = null; }
+}
+function handleApptChange(payload){
+  const eventType = payload.eventType; // INSERT | UPDATE | DELETE
+  const record = payload.new || payload.old;
+  if(!record) return;
+  const id = record.id;
+  const wasNew = eventType === 'INSERT' && !knownApptIds.has(id);
+  if(wasNew){
+    knownApptIds.add(id);
+    showNewReservationToast(record);
+  }
+  // Re-fetch con debounce para evitar múltiples llamadas si llegan varias filas
+  if(realtimeDebounce) clearTimeout(realtimeDebounce);
+  realtimeDebounce = setTimeout(async () => {
+    await loadAppointments();
+    // También recarga clientes si la reserva creó un cliente nuevo
+    if(wasNew){ await loadClients(); }
+    // Reabre el detalle si estaba abierto (para ver el nuevo estado)
+    const detailOpen = !$('#appointmentDetailModal').classList.contains('hidden');
+    if(detailOpen){
+      // Solo si la reserva abierta cambió
+      const openId = $('#appointmentDetailModal').dataset.apptId;
+      if(openId && openId === id){
+        openAppointmentDetail(id);
+      }
+    }
+  }, 250);
+}
+function showNewReservationToast(record){
+  const name = record.client_name || 'Nuevo cliente';
+  const date = record.appointment_date ? formatDateLabel(record.appointment_date) : '';
+  const time = record.appointment_time ? formatTime(record.appointment_time) : '';
+  const t = $('#toast');
+  t.innerHTML = `<span class="i" data-i="bell" data-size="18" style="color:var(--accent)"></span><span><strong>Nueva reserva</strong> · ${esc(name)} · ${esc(date)} ${esc(time)}</span>`;
+  t.className = 'toast success';
+  renderIcons();
+  // Limpia timeout previo del toast
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.add('hidden'), 5000);
+  // Notificación del sistema si el usuario lo permite
+  if('Notification' in window && Notification.permission === 'granted'){
+    try {
+      new Notification('Nueva reserva · ' + name, { body: `${date} · ${time}`, icon: 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\'%3E%3Cpath fill=\'%23c9a961\' d=\'M12 2L2 7l10 5 10-5-10-5z\'/%3E%3C/svg%3E' });
+    } catch(e){}
+  }
+}
+function formatDateLabel(ds){
+  try { return parseYmd(ds).toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' }); }
+  catch(e){ return ds; }
+}
+async function requestNotificationPermission(){
+  if(!('Notification' in window)) return;
+  if(Notification.permission === 'default'){
+    try { await Notification.requestPermission(); } catch(e){}
+  }
 }
 
 /* ===== Huella (WebAuthn) ===== */
@@ -1262,6 +1353,7 @@ async function loginWithFingerprint(){
         state.user = session.user;
         await loadProfile();
         enterApp();
+        requestNotificationPermission();
         showToast('Huella verificada','success');
       } else {
         showToast('Sesión expirada. Ingresa tu contraseña.','error');
@@ -1936,6 +2028,7 @@ function openAppointmentDetail(id){
     </div>
   `;
   renderIcons();
+  $('#appointmentDetailModal').dataset.apptId = id;
   $('#appointmentDetailModal').classList.remove('hidden');
 }
 
