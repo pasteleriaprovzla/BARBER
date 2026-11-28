@@ -520,6 +520,73 @@ input:focus,textarea:focus{
 }
 @keyframes toastOut{ to{opacity:0; transform:translateX(-50%) translateY(20px)} }
 
+/* ============================================================
+   COUNTRY PICKER — selector de país para telefono
+   ============================================================ */
+.phone-field{
+  position:relative;
+  display:flex; align-items:stretch;
+  background:var(--surface-2);
+  border:1px solid var(--border);
+  border-radius:14px;
+  transition:border-color .25s var(--ease-smooth), background .25s var(--ease-smooth), box-shadow .25s var(--ease-smooth);
+}
+.phone-field:focus-within{
+  border-color:var(--accent);
+  background:var(--surface);
+  box-shadow:0 0 0 4px var(--accent-soft);
+}
+
+.country-select{
+  appearance:none; -webkit-appearance:none;
+  background:transparent; border:none; outline:none;
+  padding:0 30px 0 14px; cursor:pointer;
+  font-size:16px; color:var(--text);
+  display:flex; align-items:center; gap:4px;
+  border-right:1px solid var(--border);
+  transition:background .2s;
+  flex-shrink:0;
+}
+.country-select:hover{ background:var(--surface-2); border-radius:14px 0 0 14px; }
+.country-select option{ background:var(--surface); color:var(--text); padding:10px; }
+/* Use a wrapper to show flag + chevron */
+.country-display{
+  display:flex; align-items:center; gap:6px;
+  pointer-events:none;
+}
+.country-flag{
+  font-size:20px; line-height:1;
+  filter:saturate(.95);
+}
+.country-code{
+  font-size:13px; font-weight:600; color:var(--text-muted);
+  letter-spacing:.01em;
+}
+.country-chev{
+  width:14px; height:14px; color:var(--text-muted);
+  margin-left:2px;
+  transition:transform .25s var(--ease-spring);
+}
+.country-select-wrap:focus-within .country-chev{ transform:rotate(180deg); }
+
+.phone-input{
+  flex:1; min-width:0;
+  border:none !important; background:transparent !important; box-shadow:none !important;
+  padding:14px 16px;
+  border-radius:0 14px 14px 0;
+  font-size:16px;
+}
+.phone-input::placeholder{ color:var(--text-muted); opacity:.6; }
+.phone-input:focus{ border:none !important; box-shadow:none !important; background:transparent !important; }
+
+/* Hint text */
+.phone-hint{
+  font-size:12px; color:var(--text-muted);
+  margin-top:8px; padding-left:4px;
+  letter-spacing:.01em;
+}
+.phone-example{ color:var(--accent); font-weight:500; }
+
 /* Scrollbar */
 ::-webkit-scrollbar{width:8px;height:8px}
 ::-webkit-scrollbar-track{background:transparent}
@@ -658,7 +725,15 @@ input:focus,textarea:focus{
   <div class="step">
     <h2 class="step-title">¿A qué número te llamamos?</h2>
     <p class="step-subtitle">Te contactaremos para confirmar la cita</p>
-    <input type="tel" id="fPhone" placeholder="+591 700 00000" autocomplete="tel">
+    <div class="phone-field">
+      <span class="country-display" id="countryDisplay">
+        <span class="country-flag" id="countryFlag">🇧🇴</span>
+        <span class="country-code" id="countryCode">+591</span>
+      </span>
+      <select class="country-select" id="countrySelect" aria-label="País"></select>
+      <input type="tel" id="fPhone" class="phone-input" placeholder="700 12345" autocomplete="tel" inputmode="numeric">
+    </div>
+    <p class="phone-hint">Ejemplo: <span class="phone-example" id="phoneExample">700 12345</span></p>
     <div class="summary" id="summary"></div>
     <button class="cta" onclick="confirmBooking()" id="confirmBtn">
       <span class="i" data-i="check"></span>
@@ -748,6 +823,7 @@ const state = {
   bookedTimes: [],
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
+  country: null, // se inicializa en initCountrySelect()
   booking: {
     name: '',
     phone: '',
@@ -758,6 +834,32 @@ const state = {
     time: ''
   }
 };
+
+/* ==========================================================
+   CATÁLOGO DE PAÍSES LATINOAMERICANOS
+   (ordenados alfabéticamente)
+   ========================================================== */
+const COUNTRIES = [
+  { code:'ar', name:'Argentina',         prefix:'54',  flag:'🇦🇷', example:'11 1234-5678',  digits:10 },
+  { code:'bo', name:'Bolivia',            prefix:'591', flag:'🇧🇴', example:'700 12345',     digits:8  },
+  { code:'cl', name:'Chile',              prefix:'56',  flag:'🇨🇱', example:'9 1234 5678',   digits:9  },
+  { code:'co', name:'Colombia',           prefix:'57',  flag:'🇨🇴', example:'300 1234567',   digits:10 },
+  { code:'cr', name:'Costa Rica',         prefix:'506', flag:'🇨🇷', example:'6123 4567',     digits:8  },
+  { code:'cu', name:'Cuba',               prefix:'53',  flag:'🇨🇺', example:'5 123 4567',    digits:8  },
+  { code:'do', name:'República Dominicana', prefix:'1', flag:'🇩🇴', example:'809 123 4567', digits:10 },
+  { code:'ec', name:'Ecuador',            prefix:'593', flag:'🇪🇨', example:'99 123 4567',   digits:9  },
+  { code:'sv', name:'El Salvador',        prefix:'503', flag:'🇸🇻', example:'7012 3456',     digits:8  },
+  { code:'gt', name:'Guatemala',          prefix:'502', flag:'🇬🇹', example:'5123 4567',     digits:8  },
+  { code:'hn', name:'Honduras',           prefix:'504', flag:'🇭🇳', example:'9123 4567',     digits:8  },
+  { code:'mx', name:'México',             prefix:'52',  flag:'🇲🇽', example:'55 1234 5678',  digits:10 },
+  { code:'ni', name:'Nicaragua',          prefix:'505', flag:'🇳🇮', example:'8123 4567',     digits:8  },
+  { code:'pa', name:'Panamá',             prefix:'507', flag:'🇵🇦', example:'6123 4567',     digits:8  },
+  { code:'py', name:'Paraguay',           prefix:'595', flag:'🇵🇾', example:'981 234 567',  digits:9  },
+  { code:'pe', name:'Perú',               prefix:'51',  flag:'🇵🇪', example:'912 345 678',  digits:9  },
+  { code:'pr', name:'Puerto Rico',        prefix:'1',   flag:'🇵🇷', example:'787 123 4567', digits:10 },
+  { code:'uy', name:'Uruguay',            prefix:'598', flag:'🇺🇾', example:'91 234 567',   digits:8  },
+  { code:'ve', name:'Venezuela',          prefix:'58',  flag:'🇻🇪', example:'412 123 4567',  digits:10 }
+];
 
 const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
@@ -1012,8 +1114,81 @@ function pickTime(t){
 /* ==========================================================
    STEP 5 — Phone + Summary + Confirm
    ========================================================== */
+
+/* Detecta el país del cliente por IP (one-shot) */
+async function detectCountry(){
+  try {
+    const res = await fetch('https://ipapi.co/json/', { cache:'no-store' });
+    if(!res.ok) return null;
+    const data = await res.json();
+    if(data && data.country_code){
+      const code = data.country_code.toLowerCase();
+      return COUNTRIES.find(c => c.code === code) || null;
+    }
+  } catch(e){ /* offline o bloqueado — ignora */ }
+  return null;
+}
+
+function initCountrySelect(){
+  const sel = $('#countrySelect');
+  // Llena el select
+  sel.innerHTML = COUNTRIES.map(c =>
+    `<option value="${c.code}" data-prefix="${c.prefix}">${c.flag} ${c.name} (+${c.prefix})</option>`
+  ).join('');
+  // Bolivia por defecto (como en el original)
+  state.country = COUNTRIES.find(c => c.code === 'bo') || COUNTRIES[0];
+  sel.value = state.country.code;
+  updateCountryDisplay();
+  // Evento change
+  sel.addEventListener('change', () => {
+    const code = sel.value;
+    state.country = COUNTRIES.find(c => c.code === code) || COUNTRIES[0];
+    updateCountryDisplay();
+    sanitizePhoneInput();
+    onPhoneInput();
+  });
+  // Intenta detectar el país por IP (no bloquea el render)
+  detectCountry().then(c => {
+    if(c){
+      state.country = c;
+      sel.value = c.code;
+      updateCountryDisplay();
+      sanitizePhoneInput();
+    }
+  });
+}
+function updateCountryDisplay(){
+  if(!state.country) return;
+  $('#countryFlag').textContent = state.country.flag;
+  $('#countryCode').textContent = '+' + state.country.prefix;
+  $('#phoneExample').textContent = state.country.example;
+  $('#fPhone').placeholder = state.country.example;
+}
+function sanitizePhoneInput(){
+  // Solo dígitos, máx según país
+  const input = $('#fPhone');
+  let v = input.value.replace(/\D/g, '');
+  if(state.country && v.length > state.country.digits){
+    v = v.slice(0, state.country.digits);
+  }
+  input.value = v;
+}
 function onPhoneInput(){
-  state.booking.phone = $('#fPhone').value.trim();
+  sanitizePhoneInput();
+  const local = $('#fPhone').value.trim();
+  const prefix = state.country ? state.country.prefix : '';
+  state.booking.phone = local ? `+${prefix}${local}` : '';
+  // Refrescar resumen si está visible
+  if(!$('#summary').classList.contains('hidden') && $('#summary').innerHTML){
+    renderSummary();
+  }
+}
+function getFormattedPhone(){
+  // Para mostrar en el resumen: +prefijo + número local formateado
+  const local = $('#fPhone').value.trim();
+  if(!local) return '';
+  const prefix = state.country ? '+' + state.country.prefix : '';
+  return `${prefix} ${local}`;
 }
 function renderSummary(){
   const s = state.booking;
@@ -1042,6 +1217,11 @@ function renderSummary(){
       <span class="skey">Hora</span>
       <span class="sval">${timeLabel}</span>
     </div>
+    ${s.phone ? `<div class="summary-row">
+      <span class="i" data-i="phone"></span>
+      <span class="skey">Teléfono</span>
+      <span class="sval">${esc(getFormattedPhone())}</span>
+    </div>` : ''}
     ${svc ? `<div class="summary-row">
       <span class="i" data-i="info"></span>
       <span class="skey">Total</span>
@@ -1179,6 +1359,14 @@ function restart(){
   $$('.slot').forEach(s => s.classList.remove('selected'));
   $$('.screen').forEach(s => s.classList.remove('active','prev'));
   $('#s0').classList.add('active');
+  $('#summary').innerHTML = '';
+  // Restaura Bolivia como país por defecto
+  const sel = $('#countrySelect');
+  if(sel){
+    state.country = COUNTRIES.find(c => c.code === 'bo') || COUNTRIES[0];
+    sel.value = state.country.code;
+    updateCountryDisplay();
+  }
   updateProgress();
 }
 
@@ -1217,6 +1405,7 @@ function bindEvents(){
    ========================================================== */
 async function init(){
   renderIcons();
+  initCountrySelect();
   bindEvents();
   updateProgress();
   loadBarbershop();
