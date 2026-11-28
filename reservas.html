@@ -992,13 +992,14 @@ async function renderTimeSlots(){
 }
 async function loadBookedTimes(dateStr){
   try {
-    const { data, error } = await sb.from('activities')
-      .select('activity_time')
+    // Lee reservas confirmadas/pendientes (las canceladas no bloquean horario)
+    const { data, error } = await sb.from('appointments')
+      .select('appointment_time')
       .eq('barbershop_id', BARBERSHOP_ID)
-      .eq('activity_date', dateStr)
-      .eq('type', 'cita');
+      .eq('appointment_date', dateStr)
+      .neq('status', 'cancelled');
     if(error) return [];
-    return (data || []).map(a => a.activity_time).filter(Boolean);
+    return (data || []).map(a => a.appointment_time).filter(Boolean);
   } catch(e){
     return [];
   }
@@ -1051,7 +1052,7 @@ function renderSummary(){
 }
 
 /* ==========================================================
-   CONFIRM BOOKING — guarda en tabla activities (type=cita)
+   CONFIRM BOOKING — guarda en tabla appointments (status=pending)
    ========================================================== */
 async function confirmBooking(){
   const s = state.booking;
@@ -1088,23 +1089,27 @@ async function confirmBooking(){
       }
     }
 
-    // 2. Guardar cita en activities (tabla del calendario admin)
+    // 2. Guardar reserva en tabla appointments (alineada al esquema del usuario)
     const svc = state.services.find(x => x.id === s.serviceId);
     const payload = {
       barbershop_id: BARBERSHOP_ID,
-      title: `Cita: ${svc ? svc.name : 'Servicio'} — ${s.name.split(/\s+/)[0]}`,
-      description: `Reserva online · ${s.name}${s.phone ? ` · ${s.phone}` : ''}`,
-      activity_date: s.date,
-      activity_time: s.time,
-      type: 'cita',
-      client_id: clientId
+      client_id: clientId,
+      service_id: s.serviceId,
+      appointment_date: s.date,
+      appointment_time: s.time,
+      duration_minutes: svc ? svc.duration_minutes : 30,
+      price: svc ? Number(svc.price) : 0,
+      status: 'pending',
+      notes: `Reserva online`,
+      client_name: s.name,
+      client_phone: s.phone || null
     };
 
-    const { error: actErr } = await sb.from('activities').insert(payload);
-    if(actErr){
-      // Fallback: guardar en localStorage del navegador (lo verá el admin si su panel también hace fallback)
-      console.warn('activities table no disponible:', actErr.message);
-      const key = `barber_activities_${BARBERSHOP_ID}`;
+    const { error: apptErr } = await sb.from('appointments').insert(payload);
+    if(apptErr){
+      // Fallback: guardar en localStorage del navegador
+      console.warn('appointments table no disponible:', apptErr.message);
+      const key = `barber_appointments_${BARBERSHOP_ID}`;
       const list = JSON.parse(localStorage.getItem(key) || '[]');
       list.push({ id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() });
       localStorage.setItem(key, JSON.stringify(list));
