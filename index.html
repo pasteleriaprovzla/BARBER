@@ -58,22 +58,39 @@ body{
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
-input,textarea{
+input,textarea,select{
   width:100%; padding:13px 16px;
   background:var(--surface-2); color:var(--text);
   border:1px solid var(--border); border-radius:12px;
   outline:none; transition:border-color .25s var(--ease-smooth),background .25s var(--ease-smooth),box-shadow .25s var(--ease-smooth);
 }
-input:focus,textarea:focus{
+input:focus,textarea:focus,select:focus{
   border-color:var(--accent);
   background:var(--surface);
   box-shadow:0 0 0 4px var(--accent-soft);
 }
 textarea{resize:vertical;min-height:60px}
+select{
+  -webkit-appearance:none; appearance:none; cursor:pointer;
+  background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%238a8578' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center;
+  padding-right:38px;
+}
 .hidden{display:none!important}
 .font-title{font-family:'Bebas Neue',sans-serif;letter-spacing:.03em;line-height:1}
 .font-subtitle{font-family:'Playfair Display',serif;font-weight:700}
 .font-body{font-family:'Inter',sans-serif}
+
+/* ============================================================
+   ICONS — sistema de iconos SVG (Lucide/Feather style)
+   ============================================================ */
+.i{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;line-height:0}
+.i svg{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.icon-row{display:inline-flex;align-items:center;gap:6px;vertical-align:middle}
+.icon-row .i{width:16px;height:16px;opacity:.85}
+.detail-row{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.detail-row > .i{width:16px;height:16px;color:var(--accent);flex-shrink:0}
+.activity-type .i{width:13px;height:13px;margin-right:4px;vertical-align:-2px}
 
 /* ============================================================
    SPLASH SCREEN — pantalla de carga inicial real
@@ -286,10 +303,7 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
    ============================================================ */
 .search-bar{margin-bottom:18px;position:relative}
 .search-bar input{padding:14px 18px 14px 46px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
-.search-bar::before{
-  content:'🔍'; position:absolute; left:16px; top:50%; transform:translateY(-50%);
-  font-size:16px; opacity:.6; pointer-events:none;
-}
+.search-bar .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--text-muted);opacity:.6;pointer-events:none}
 
 /* ============================================================
    LIST + CARDS
@@ -428,6 +442,123 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 }
 .nav-btn.active .nav-icon{transform:translateY(-2px) scale(1.1)}
 .nav-btn:active .nav-icon{transform:scale(.92)}
+
+/* ============================================================
+   CALENDAR — vista de mes con actividades
+   ============================================================ */
+.calendar{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:20px; padding:18px; margin-bottom:22px;
+  box-shadow:var(--shadow);
+}
+.calendar-header{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:14px; gap:8px;
+}
+.calendar-title{
+  font-family:'Playfair Display',serif; font-size:19px; font-weight:700;
+  flex:1; text-align:center; letter-spacing:-.01em;
+}
+.calendar-today{
+  display:flex; justify-content:center; margin-bottom:14px;
+}
+.calendar-weekdays{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+  margin-bottom:6px;
+}
+.calendar-weekdays span{
+  text-align:center; font-size:11px; color:var(--text-muted);
+  font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+}
+.calendar-grid{
+  display:grid; grid-template-columns:repeat(7,1fr); gap:4px;
+}
+.cal-day{
+  aspect-ratio:1/1; border-radius:11px; padding:4px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:3px; cursor:pointer; position:relative;
+  transition:background .2s var(--ease-smooth), transform .15s var(--ease-spring), color .2s;
+  border:1px solid transparent;
+  animation:calDayIn .3s var(--ease-out) both;
+}
+.cal-day:hover{ background:var(--surface-2); transform:scale(1.06); }
+.cal-day.outside{ opacity:.3; cursor:default; }
+.cal-day.outside:hover{ background:transparent; transform:none; }
+.cal-day.today{ border-color:var(--accent); }
+.cal-day.selected{ background:linear-gradient(135deg, var(--accent), var(--accent-hover)); color:var(--bg); box-shadow:0 4px 14px var(--accent-glow); }
+.cal-day.selected .cal-dots span{ background:var(--bg); }
+.cal-day-num{ font-size:14px; font-weight:500; line-height:1 }
+.cal-dots{ display:flex; gap:3px; height:4px; align-items:center; }
+.cal-dots span{ width:4px; height:4px; border-radius:50%; background:var(--accent); transition:background .2s; }
+.cal-dots span.type-pending{ background:#f59e0b; }
+.cal-dots span.type-confirmed{ background:var(--accent); }
+.cal-dots span.type-completed{ background:var(--success); }
+.cal-dots span.type-cancelled{ background:var(--danger); }
+.cal-day.selected .cal-dots span{ background:var(--bg) !important; }
+
+@keyframes calDayIn{
+  from{opacity:0; transform:scale(.85)}
+  to{opacity:1; transform:scale(1)}
+}
+
+.day-activities{ margin-top:4px; }
+.day-activities-title{
+  font-family:'Playfair Display',serif; font-size:18px;
+  font-weight:700; margin-bottom:14px; display:flex; align-items:center; gap:8px;
+}
+.day-activities-title .day-count{
+  font-family:'Inter',sans-serif; font-size:12px; font-weight:600;
+  background:var(--accent-soft); color:var(--accent);
+  padding:3px 10px; border-radius:99px; letter-spacing:.02em;
+}
+
+.activity-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px; cursor:pointer;
+  display:flex; align-items:flex-start; gap:12px;
+  transition:border-color .25s var(--ease-smooth), transform .15s var(--ease-spring), background .25s var(--ease-smooth), box-shadow .25s var(--ease-smooth);
+  animation:cardIn .35s var(--ease-spring) both;
+}
+.activity-card:hover{ border-color:var(--accent); background:var(--surface-2); transform:translateY(-2px); box-shadow:var(--shadow); }
+.activity-card:active{ transform:scale(.99) }
+.activity-time{
+  flex-shrink:0; background:var(--accent-soft); color:var(--accent);
+  padding:7px 10px; border-radius:11px; font-size:12px; font-weight:600;
+  min-width:62px; text-align:center; line-height:1.2;
+}
+.activity-time.no-time{ opacity:.5; }
+.activity-main{ flex:1; min-width:0; }
+.activity-title{ font-family:'Playfair Display',serif; font-weight:700; font-size:16px; margin-bottom:4px; }
+.activity-desc{ font-size:13px; color:var(--text-muted); margin-bottom:8px; line-height:1.4; }
+.activity-type{
+  display:inline-block; padding:3px 9px; border-radius:99px;
+  font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.05em;
+}
+.activity-type.pending{ background:rgba(245,158,11,.15); color:#f59e0b; }
+.activity-type.confirmed{ background:rgba(201,169,97,.15); color:var(--accent); }
+.activity-type.completed{ background:rgba(46,204,113,.15); color:var(--success); }
+.activity-type.cancelled{ background:rgba(231,76,60,.15); color:var(--danger); text-decoration:line-through; }
+
+/* Stagger animation for activity cards */
+.day-activities .activity-card:nth-child(1){animation-delay:.02s}
+.day-activities .activity-card:nth-child(2){animation-delay:.06s}
+.day-activities .activity-card:nth-child(3){animation-delay:.10s}
+.day-activities .activity-card:nth-child(4){animation-delay:.14s}
+.day-activities .activity-card:nth-child(5){animation-delay:.18s}
+.day-activities .activity-card:nth-child(6){animation-delay:.22s}
+
+/* Calendar skeleton */
+.cal-skeleton-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+.cal-skeleton-cell{
+  aspect-ratio:1/1; border-radius:11px;
+  background:linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size:200% 100%;
+  animation:shimmer 1.4s linear infinite;
+}
+
+/* Detail activity rows */
+.detail-row.activity-row{ padding:8px 0; border-bottom:1px dashed var(--border); }
+.detail-row.activity-row:last-child{ border-bottom:none }
 
 /* ============================================================
    MODALS
@@ -571,7 +702,7 @@ form label input,form label textarea{margin-top:8px}
      ============================================================ -->
 <section id="splashScreen" class="splash">
   <div class="splash-brand">
-    <div class="splash-logo">✂</div>
+    <div class="splash-logo"><span class="i" data-i="scissors" data-size="48"></span></div>
     <div>
       <div class="splash-title">Barber Panel</div>
       <div class="splash-subtitle">Tu barbería, organizada</div>
@@ -586,7 +717,7 @@ form label input,form label textarea{margin-top:8px}
      ============================================================ -->
 <section id="loginScreen" class="auth-screen hidden">
   <div class="auth-card">
-    <div class="auth-logo">✂</div>
+    <div class="auth-logo"><span class="i" data-i="scissors" data-size="36"></span></div>
     <h1>Barber Panel</h1>
     <p class="auth-subtitle">Tu barbería, organizada</p>
     <form id="loginForm">
@@ -595,7 +726,7 @@ form label input,form label textarea{margin-top:8px}
       <button type="submit" class="btn-primary" id="loginSubmitBtn">Ingresar</button>
     </form>
     <button id="fingerprintBtn" class="btn-fingerprint hidden">
-      <span class="fingerprint-icon">👆</span>
+      <span class="fingerprint-icon"><span class="i" data-i="fingerprint" data-size="20"></span></span>
       <span>Ingresar con huella</span>
     </button>
     <p class="auth-hint">Demo: ospinoarnel@gmail.com / Barber2024!</p>
@@ -608,13 +739,13 @@ form label input,form label textarea{margin-top:8px}
 <section id="appScreen" class="app hidden">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-icon">✂</span>
+      <span class="brand-icon"><span class="i" data-i="scissors" data-size="18"></span></span>
       <h1>Barber Panel</h1>
     </div>
     <div class="topbar-actions">
-      <button id="fingerprintToggle" class="icon-btn hidden" title="Activar huella">👆</button>
-      <button id="themeToggle" class="icon-btn" title="Tema">☀</button>
-      <button id="logoutBtn" class="icon-btn" title="Salir">↪</button>
+      <button id="fingerprintToggle" class="icon-btn hidden" title="Activar huella"><span class="i" data-i="fingerprint" data-size="18"></span></button>
+      <button id="themeToggle" class="icon-btn" title="Tema"><span class="i" data-i="sun" data-size="18"></span></button>
+      <button id="logoutBtn" class="icon-btn" title="Salir"><span class="i" data-i="logout" data-size="18"></span></button>
     </div>
   </header>
 
@@ -625,7 +756,7 @@ form label input,form label textarea{margin-top:8px}
           <h2>Servicios</h2>
           <p class="view-subtitle" id="servicesCount">Cargando…</p>
         </div>
-        <button class="btn-primary btn-sm" onclick="openServiceModal()">+ Nuevo</button>
+        <button class="btn-primary btn-sm" onclick="openServiceModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span></button>
       </div>
       <div id="servicesList" class="list"></div>
     </section>
@@ -636,21 +767,53 @@ form label input,form label textarea{margin-top:8px}
           <h2>Clientes</h2>
           <p class="view-subtitle" id="clientsCount">Cargando…</p>
         </div>
-        <button class="btn-primary btn-sm" onclick="openClientModal()">+ Nuevo</button>
+        <button class="btn-primary btn-sm" onclick="openClientModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span></button>
       </div>
       <div class="search-bar">
+        <span class="search-icon"><span class="i" data-i="search" data-size="18"></span></span>
         <input type="search" id="clientSearch" placeholder="Buscar por nombre o teléfono…">
       </div>
       <div id="clientsList" class="list"></div>
+    </section>
+
+    <section id="calendarView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Calendario</h2>
+          <p class="view-subtitle" id="calendarCount">Cargando…</p>
+        </div>
+        <button class="btn-primary btn-sm" onclick="openAppointmentModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nueva reserva</span></span></button>
+      </div>
+      <div class="calendar">
+        <div class="calendar-header">
+          <button class="icon-btn" onclick="changeMonth(-1)" title="Mes anterior"><span class="i" data-i="chevron-left" data-size="18"></span></button>
+          <div class="calendar-title" id="calendarMonthLabel">—</div>
+          <button class="icon-btn" onclick="changeMonth(1)" title="Mes siguiente"><span class="i" data-i="chevron-right" data-size="18"></span></button>
+        </div>
+        <div class="calendar-today">
+          <button class="btn-secondary btn-sm" onclick="goToToday()">Hoy</button>
+        </div>
+        <div class="calendar-weekdays">
+          <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+        </div>
+        <div class="calendar-grid" id="calendarGrid"></div>
+      </div>
+      <div class="day-activities">
+        <h3 class="day-activities-title" id="dayActivitiesTitle">Selecciona un día</h3>
+        <div id="dayActivitiesList" class="list"></div>
+      </div>
     </section>
   </main>
 
   <nav class="bottom-nav">
     <button class="nav-btn active" data-view="services">
-      <span class="nav-icon">✂</span><span>Servicios</span>
+      <span class="nav-icon"><span class="i" data-i="scissors" data-size="22"></span></span><span>Servicios</span>
     </button>
     <button class="nav-btn" data-view="clients">
-      <span class="nav-icon">👥</span><span>Clientes</span>
+      <span class="nav-icon"><span class="i" data-i="users" data-size="22"></span></span><span>Clientes</span>
+    </button>
+    <button class="nav-btn" data-view="calendar">
+      <span class="nav-icon"><span class="i" data-i="calendar" data-size="22"></span></span><span>Calendario</span>
     </button>
   </nav>
 </section>
@@ -662,7 +825,7 @@ form label input,form label textarea{margin-top:8px}
   <div class="modal-content">
     <div class="modal-header">
       <h3 class="font-subtitle" id="serviceModalTitle">Nuevo Servicio</h3>
-      <button class="icon-btn" onclick="closeModal('serviceModal')">✕</button>
+      <button class="icon-btn" onclick="closeModal('serviceModal')"><span class="i" data-i="x" data-size="18"></span></button>
     </div>
     <form id="serviceForm">
       <input type="hidden" id="serviceId">
@@ -681,7 +844,7 @@ form label input,form label textarea{margin-top:8px}
   <div class="modal-content">
     <div class="modal-header">
       <h3 class="font-subtitle" id="clientModalTitle">Nuevo Cliente</h3>
-      <button class="icon-btn" onclick="closeModal('clientModal')">✕</button>
+      <button class="icon-btn" onclick="closeModal('clientModal')"><span class="i" data-i="x" data-size="18"></span></button>
     </div>
     <form id="clientForm">
       <input type="hidden" id="clientId">
@@ -702,9 +865,59 @@ form label input,form label textarea{margin-top:8px}
   <div class="modal-content">
     <div class="modal-header">
       <h3 class="font-subtitle">Detalle del Cliente</h3>
-      <button class="icon-btn" onclick="closeModal('clientDetailModal')">✕</button>
+      <button class="icon-btn" onclick="closeModal('clientDetailModal')"><span class="i" data-i="x" data-size="18"></span></button>
     </div>
     <div id="clientDetailBody"></div>
+  </div>
+</div>
+
+<div id="appointmentModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle" id="appointmentModalTitle">Nueva Reserva</h3>
+      <button class="icon-btn" onclick="closeModal('appointmentModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <form id="appointmentForm">
+      <input type="hidden" id="appointmentId">
+      <label>Cliente (registrado)
+        <select id="apptClient">
+          <option value="">— Cliente ocasional —</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Nombre (si no está registrado)<input type="text" id="apptClientName" placeholder="Ej: Juan Pérez"></label>
+        <label>Teléfono (si no está registrado)<input type="tel" id="apptClientPhone" placeholder="+591 ..."></label>
+      </div>
+      <label>Servicio
+        <select id="apptService">
+          <option value="">— Ninguno —</option>
+        </select>
+      </label>
+      <div class="form-row">
+        <label>Fecha<input type="date" id="apptDate" required></label>
+        <label>Hora<input type="time" id="apptTime" required></label>
+      </div>
+      <label>Estado
+        <select id="apptStatus">
+          <option value="pending">Pendiente</option>
+          <option value="confirmed">Confirmada</option>
+          <option value="completed">Completada</option>
+          <option value="cancelled">Cancelada</option>
+        </select>
+      </label>
+      <label>Notas<textarea id="apptNotes" rows="2" placeholder="Notas internas…"></textarea></label>
+      <button type="submit" class="btn-primary" style="width:100%" id="appointmentSubmitBtn">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<div id="appointmentDetailModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle">Detalle de Reserva</h3>
+      <button class="icon-btn" onclick="closeModal('appointmentDetailModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <div id="appointmentDetailBody"></div>
   </div>
 </div>
 
@@ -752,13 +965,65 @@ console.log('✅ Supabase client listo:', !!sb, '| auth:', !!sb.auth);
 
 const state = {
   user: null, profile: null,
-  services: [], clients: [],
+  services: [], clients: [], appointments: [],
   currentView: 'services', searchQuery: '',
-  loadingServices: false, loadingClients: false
+  loadingServices: false, loadingClients: false, loadingAppointments: false,
+  calendarYear: new Date().getFullYear(),
+  calendarMonth: new Date().getMonth(),
+  selectedDate: null,
+  appointmentsUseLocalStorage: false
 };
 
 const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
+
+/* ==========================================================
+   ICONS — sistema de iconos SVG (Lucide/Feather style)
+   ========================================================== */
+const ICONS = {
+  scissors: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
+  users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+  calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+  'calendar-check': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>',
+  fingerprint: '<svg viewBox="0 0 24 24"><path d="M12 11c0 3.517-1.009 6.799-2.753 9.571m-3.44-2.04l.554-.144A2 2 0 0 0 8 16.645V12a4 4 0 0 1 7.492-1.958"/><path d="M9.5 21h1m4.5-3.5v-1.5a4 4 0 0 0-4-4"/><path d="M5 13.5a8 8 0 0 1 1.5-9.5 8 8 0 0 1 11.78 1.5"/><path d="M8 8v.5"/><path d="M21 12v.5"/><path d="M21 19a8 8 0 0 1-1.93 5.27"/></svg>',
+  sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
+  moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
+  logout: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>',
+  x: '<svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+  clock: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>',
+  cake: '<svg viewBox="0 0 24 24"><path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8"/><path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1"/><path d="M2 21h20"/><path d="M7 8v3M11 6v5M15 8v3M19 6v5"/></svg>',
+  message: '<svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>',
+  crown: '<svg viewBox="0 0 24 24"><path d="M2 4l3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
+  award: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/></svg>',
+  edit: '<svg viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>',
+  check: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>',
+  info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+  alert: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>',
+  'chevron-left': '<svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>',
+  'chevron-right': '<svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>',
+  plus: '<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
+  pin: '<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+  inbox: '<svg viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
+  user: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+};
+function renderIcons(){
+  document.querySelectorAll('[data-i]').forEach(el => {
+    const name = el.dataset.i;
+    const size = el.dataset.size ? parseInt(el.dataset.size) : 20;
+    el.className = (el.className || '') + ' i';
+    el.style.width = size + 'px';
+    el.style.height = size + 'px';
+    el.innerHTML = ICONS[name] || ICONS.info;
+  });
+}
+function icon(name, size = 20){
+  return `<span class="i" style="width:${size}px;height:${size}px">${ICONS[name] || ICONS.info}</span>`;
+}
 
 /* ==========================================================
    LOADING HELPERS — spinners reales
@@ -801,8 +1066,8 @@ function renderSkeletons(container, count=5, type='client'){
 
 function showToast(msg, type='info'){
   const t = $('#toast');
-  const icon = type==='success' ? '✓' : type==='error' ? '✕' : 'ℹ';
-  t.innerHTML = `<span class="toast-icon">${icon}</span><span>${esc(msg)}</span>`;
+  const iconN = type==='success' ? 'check' : type==='error' ? 'alert' : 'info';
+  t.innerHTML = `${icon(iconN, 18)}<span>${esc(msg)}</span>`;
   t.className = 'toast ' + type;
   clearTimeout(showToast._t);
   showToast._t = setTimeout(() => t.classList.add('hidden'), 3200);
@@ -830,7 +1095,7 @@ function toggleTheme(){
 }
 function updateThemeIcon(){
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
-  $('#themeToggle').textContent = isDark ? '☀' : '🌙';
+  $('#themeToggle').innerHTML = icon(isDark ? 'sun' : 'moon', 18);
 }
 
 /* ==========================================================
@@ -889,7 +1154,7 @@ async function loginWithPassword(email, password){
     state.user = data.user;
     await loadProfile();
     enterApp();
-    showToast('Bienvenido ✓', 'success');
+    showToast('Bienvenido', 'success');
   } catch(err){
     showToast('Error inesperado', 'error');
     console.error(err);
@@ -919,6 +1184,7 @@ function enterApp(){
   $('#appScreen').classList.remove('hidden');
   loadServices();
   loadClients();
+  loadAppointments();
   checkFingerprintAvailable();
 }
 
@@ -965,7 +1231,7 @@ async function enableFingerprint(){
     });
     if(cred){
       localStorage.setItem('webauthn_cred_id', bufToB64(cred.rawId));
-      showToast('Huella activada ✓','success');
+      showToast('Huella activada','success');
       checkFingerprintAvailable();
     }
   } catch(err){
@@ -996,7 +1262,7 @@ async function loginWithFingerprint(){
         state.user = session.user;
         await loadProfile();
         enterApp();
-        showToast('Huella verificada ✓','success');
+        showToast('Huella verificada','success');
       } else {
         showToast('Sesión expirada. Ingresa tu contraseña.','error');
       }
@@ -1047,7 +1313,8 @@ function renderServices(){
   const list = $('#servicesList');
   $('#servicesCount').textContent = `${state.services.length} ${state.services.length===1 ? 'servicio' : 'servicios'}`;
   if(!state.services.length){
-    list.innerHTML = `<div class="empty-state"><span class="empty-icon">✂</span><p>No hay servicios aún</p></div>`;
+    list.innerHTML = `<div class="empty-state"><span class="i" data-i="scissors" data-size="56" style="opacity:.25"></span><p>No hay servicios aún</p></div>`;
+    renderIcons();
     return;
   }
   list.innerHTML = state.services.map(s => `
@@ -1056,7 +1323,7 @@ function renderServices(){
         <h3 class="card-title">${esc(s.name)}</h3>
         ${s.description ? `<p class="card-desc">${esc(s.description)}</p>` : ''}
         <div class="card-meta">
-          <span>⏱ ${s.duration_minutes} min</span>
+          <span class="icon-row">${icon('clock', 16)}<span>${s.duration_minutes} min</span></span>
           <span class="price">$${Number(s.price).toFixed(2)}</span>
         </div>
       </div>
@@ -1100,7 +1367,7 @@ async function saveService(e){
     else   ({ error } = await sb.from('services').insert(payload));
     if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
     closeModal('serviceModal');
-    showToast(id ? 'Servicio actualizado ✓' : 'Servicio creado ✓','success');
+    showToast(id ? 'Servicio actualizado' : 'Servicio creado','success');
     await loadServices();
   } finally {
     setBtnLoading(btn, false);
@@ -1132,15 +1399,16 @@ async function loadClients(){
   }
 }
 function getLevel(visits){
-  if(visits >= 25) return { label:'Oro',   cls:'gold',   icon:'👑' };
-  if(visits >= 10) return { label:'Plata', cls:'silver', icon:'⭐' };
-  return              { label:'Bronce',cls:'bronze', icon:'🎖' };
+  if(visits >= 25) return { label:'Oro',   cls:'gold',   icon:'crown' };
+  if(visits >= 10) return { label:'Plata', cls:'silver', icon:'star' };
+  return              { label:'Bronce',cls:'bronze', icon:'award' };
 }
 function renderClients(){
   const list = $('#clientsList');
   $('#clientsCount').textContent = `${state.clients.length} ${state.clients.length===1 ? 'cliente' : 'clientes'}`;
   if(!state.clients.length){
-    list.innerHTML = `<div class="empty-state"><span class="empty-icon">👥</span><p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
+    list.innerHTML = `<div class="empty-state"><span class="i" data-i="users" data-size="56" style="opacity:.25"></span><p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
+    renderIcons();
     return;
   }
   list.innerHTML = state.clients.map(c => {
@@ -1153,12 +1421,12 @@ function renderClients(){
         <div class="card-main">
           <h3 class="card-title">${esc(name)}</h3>
           <div class="card-meta">
-            ${c.phone ? `<span>📱 ${esc(c.phone)}</span>` : ''}
-            ${bday ? `<span>🎂 ${bday}</span>` : ''}
+            ${c.phone ? `<span class="icon-row">${icon('phone', 16)}<span>${esc(c.phone)}</span></span>` : ''}
+            ${bday ? `<span class="icon-row">${icon('cake', 16)}<span>${bday}</span></span>` : ''}
           </div>
-          ${c.last_conversation_topic ? `<p class="card-topic">💬 ${esc(c.last_conversation_topic)}</p>` : ''}
+          ${c.last_conversation_topic ? `<p class="card-topic"><span class="icon-row">${icon('message', 14)}<span>${esc(c.last_conversation_topic)}</span></span></p>` : ''}
         </div>
-        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${lvl.icon}</div>
+        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${icon(lvl.icon, 20)}</div>
       </div>
     `;
   }).join('');
@@ -1224,7 +1492,7 @@ async function saveClient(e){
     else   ({ error } = await sb.from('clients').insert(payload));
     if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
     closeModal('clientModal');
-    showToast(id ? 'Cliente actualizado ✓' : 'Cliente creado ✓','success');
+    showToast(id ? 'Cliente actualizado' : 'Cliente creado','success');
     await loadClients();
   } finally {
     setBtnLoading(btn, false);
@@ -1237,29 +1505,29 @@ function openClientDetail(id){
   const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
   const age = c.birthdate ? calcAge(c.birthdate) : null;
   const d2b = c.birthdate ? daysToBday(c.birthdate) : null;
-  const bdayExtra = d2b===0 ? ' — ¡Hoy! 🎉' : (d2b < 30 ? ` — en ${d2b} días` : '');
+  const bdayExtra = d2b===0 ? ' — ¡Hoy es su cumpleaños!' : (d2b < 30 ? ` — en ${d2b} días` : '');
   $('#clientDetailBody').innerHTML = `
     <div class="detail-header">
       <div class="client-avatar large">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
       <h2>${esc(name)}</h2>
-      ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn-primary btn-sm" style="text-decoration:none;display:inline-block">📞 Llamar</a>` : ''}
+      ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">${icon('phone', 16)}<span>Llamar</span></a>` : ''}
     </div>
     <div class="detail-section">
-      <div class="detail-row"><span>📱</span><span>${esc(c.phone || 'Sin teléfono')}</span></div>
-      ${c.birthdate ? `<div class="detail-row"><span>🎂</span><span>${formatDate(c.birthdate)} (${age} años)${bdayExtra}</span></div>` : ''}
+      <div class="detail-row">${icon('phone', 16)}<span>${esc(c.phone || 'Sin teléfono')}</span></div>
+      ${c.birthdate ? `<div class="detail-row">${icon('cake', 16)}<span>${formatDate(c.birthdate)} (${age} años)${bdayExtra}</span></div>` : ''}
     </div>
     <div class="loyalty-card ${lvl.cls}">
-      <div class="loyalty-icon">${lvl.icon}</div>
+      <div class="loyalty-icon">${icon(lvl.icon, 36)}</div>
       <div class="loyalty-info">
         <h3 class="font-subtitle">${lvl.label}</h3>
         <p>${c.loyalty_visits} visitas · ${c.loyalty_points} puntos</p>
       </div>
     </div>
-    ${c.last_conversation_topic ? `<div class="detail-section"><h4>💬 Último tema</h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
-    ${c.notes ? `<div class="detail-section"><h4>📝 Notas</h4><p>${esc(c.notes)}</p></div>` : ''}
+    ${c.last_conversation_topic ? `<div class="detail-section"><h4 class="icon-row" style="gap:8px">${icon('message', 16)}<span>Último tema</span></h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
+    ${c.notes ? `<div class="detail-section"><h4>Notas</h4><p>${esc(c.notes)}</p></div>` : ''}
     <div class="detail-actions">
-      <button class="btn-secondary" onclick="closeModal('clientDetailModal'); openClientModal('${c.id}')">✏ Editar</button>
-      <button class="btn-danger" onclick="deleteClient('${c.id}')">🗑 Eliminar</button>
+      <button class="btn-secondary" onclick="closeModal('clientDetailModal'); openClientModal('${c.id}')">${icon('edit', 16)}<span style="margin-left:6px">Editar</span></button>
+      <button class="btn-danger" onclick="deleteClient('${c.id}')">${icon('trash', 16)}<span style="margin-left:6px">Eliminar</span></button>
     </div>
   `;
   $('#clientDetailModal').classList.remove('hidden');
@@ -1273,6 +1541,415 @@ async function deleteClient(id){
     closeModal('clientDetailModal');
     showToast('Cliente eliminado','success');
     await loadClients();
+  } finally {
+    hideFullscreenLoader();
+  }
+}
+
+/* ==========================================================
+   CALENDARIO DE RESERVAS — tabla appointments
+   ========================================================== */
+const MONTH_NAMES = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+const STATUS_TYPES = {
+  pending:   { label:'Pendiente',  cls:'pending',   color:'#f59e0b', icon:'clock' },
+  confirmed: { label:'Confirmada', cls:'confirmed', color:'var(--accent)', icon:'calendar-check' },
+  completed: { label:'Completada', cls:'completed', color:'var(--success)', icon:'check' },
+  cancelled: { label:'Cancelada',  cls:'cancelled', color:'var(--danger)', icon:'x' }
+};
+
+const APPT_LS_KEY = () => `barber_appointments_${BARBERSHOP_ID}`;
+
+function pad2(n){ return String(n).padStart(2,'0'); }
+function ymd(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
+function parseYmd(s){ const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); }
+
+/* Storage abstraction: Supabase (appointments) first, localStorage fallback */
+async function apptsFetch(){
+  if(state.appointmentsUseLocalStorage){
+    return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+  }
+  const { data, error } = await sb.from('appointments')
+    .select('*').eq('barbershop_id', BARBERSHOP_ID)
+    .order('appointment_date', { ascending:false });
+  if(error){
+    console.warn('appointments table no disponible, usando localStorage:', error.message);
+    state.appointmentsUseLocalStorage = true;
+    return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+  }
+  return data || [];
+}
+async function apptInsert(payload){
+  if(state.appointmentsUseLocalStorage){
+    const list = JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+    const item = { id: crypto.randomUUID(), ...payload, created_at: new Date().toISOString() };
+    list.push(item);
+    localStorage.setItem(APPT_LS_KEY(), JSON.stringify(list));
+    return item;
+  }
+  const { data, error } = await sb.from('appointments').insert(payload).select().single();
+  if(error){
+    state.appointmentsUseLocalStorage = true;
+    return apptInsert(payload);
+  }
+  return data;
+}
+async function apptUpdate(id, payload){
+  if(state.appointmentsUseLocalStorage){
+    const list = JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+    const i = list.findIndex(a => a.id === id);
+    if(i >= 0){ list[i] = { ...list[i], ...payload, updated_at: new Date().toISOString() }; }
+    localStorage.setItem(APPT_LS_KEY(), JSON.stringify(list));
+    return list[i];
+  }
+  const { data, error } = await sb.from('appointments').update(payload).eq('id', id).select().single();
+  if(error){
+    state.appointmentsUseLocalStorage = true;
+    return apptUpdate(id, payload);
+  }
+  return data;
+}
+async function apptDelete(id){
+  if(state.appointmentsUseLocalStorage){
+    const list = JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]').filter(a => a.id !== id);
+    localStorage.setItem(APPT_LS_KEY(), JSON.stringify(list));
+    return;
+  }
+  const { error } = await sb.from('appointments').delete().eq('id', id);
+  if(error){
+    state.appointmentsUseLocalStorage = true;
+    return apptDelete(id);
+  }
+}
+
+async function loadAppointments(){
+  if(state.loadingAppointments) return;
+  state.loadingAppointments = true;
+  try {
+    state.appointments = await apptsFetch();
+    if(!state.selectedDate){ state.selectedDate = ymd(new Date()); }
+    renderCalendar();
+    renderDayAppointments();
+    updateCalendarCount();
+  } catch(err){
+    console.error('loadAppointments:', err);
+    showToast('Error cargando reservas','error');
+  } finally {
+    state.loadingAppointments = false;
+  }
+}
+
+function updateCalendarCount(){
+  const total = state.appointments.length;
+  const upcoming = state.appointments.filter(a => a.appointment_date >= ymd(new Date()) && a.status !== 'cancelled').length;
+  if(!total){
+    $('#calendarCount').textContent = 'Sin reservas aún';
+    return;
+  }
+  $('#calendarCount').textContent = `${total} ${total===1?'reserva':'reservas'} · ${upcoming} próximas`;
+}
+
+function renderCalendar(){
+  const grid = $('#calendarGrid');
+  const y = state.calendarYear, m = state.calendarMonth;
+  $('#calendarMonthLabel').textContent = `${MONTH_NAMES[m]} ${y}`;
+
+  const firstDay = new Date(y, m, 1);
+  const startWeekday = (firstDay.getDay() + 6) % 7; // L=0 ... D=6
+  const daysInMonth = new Date(y, m+1, 0).getDate();
+  const daysInPrev = new Date(y, m, 0).getDate();
+  const todayStr = ymd(new Date());
+
+  // Skeleton while loading
+  if(state.loadingAppointments){
+    grid.innerHTML = `<div class="cal-skeleton-grid">${'<div class="cal-skeleton-cell"></div>'.repeat(35)}</div>`;
+    return;
+  }
+
+  // Group appointments per date (for status dots)
+  const statusByDate = {};
+  for(const a of state.appointments){
+    const d = a.appointment_date;
+    if(!statusByDate[d]) statusByDate[d] = [];
+    statusByDate[d].push(a.status || 'pending');
+  }
+
+  let html = '';
+  for(let i = startWeekday - 1; i >= 0; i--){
+    const d = daysInPrev - i;
+    html += `<div class="cal-day outside"><span class="cal-day-num">${d}</span></div>`;
+  }
+  for(let d = 1; d <= daysInMonth; d++){
+    const dateStr = `${y}-${pad2(m+1)}-${pad2(d)}`;
+    const isToday = dateStr === todayStr;
+    const isSelected = dateStr === state.selectedDate;
+    const statuses = statusByDate[dateStr];
+    // Priority: cancelled < pending < confirmed < completed (most visible wins)
+    const priority = { cancelled: 0, pending: 1, confirmed: 2, completed: 3 };
+    const dots = statuses
+      ? [...new Set(statuses)].slice(0,3)
+          .sort((a,b) => (priority[b]||0) - (priority[a]||0))
+          .map(s => `<span class="type-${s}"></span>`).join('')
+      : '';
+    html += `<div class="cal-day${isToday?' today':''}${isSelected?' selected':''}" onclick="selectDate('${dateStr}')">
+      <span class="cal-day-num">${d}</span>
+      ${statuses ? `<div class="cal-dots">${dots}</div>` : ''}
+    </div>`;
+  }
+  const totalCells = startWeekday + daysInMonth;
+  const trailing = (7 - (totalCells % 7)) % 7;
+  for(let i = 1; i <= trailing; i++){
+    html += `<div class="cal-day outside"><span class="cal-day-num">${i}</span></div>`;
+  }
+  grid.innerHTML = html;
+}
+
+function changeMonth(delta){
+  state.calendarMonth += delta;
+  if(state.calendarMonth < 0){ state.calendarMonth = 11; state.calendarYear--; }
+  if(state.calendarMonth > 11){ state.calendarMonth = 0; state.calendarYear++; }
+  const grid = $('#calendarGrid');
+  grid.style.opacity = '0';
+  grid.style.transform = `translateX(${delta > 0 ? 12 : -12}px)`;
+  setTimeout(() => {
+    renderCalendar();
+    grid.style.transition = 'opacity .35s var(--ease-smooth), transform .35s var(--ease-spring)';
+    grid.style.opacity = '1';
+    grid.style.transform = 'translateX(0)';
+    setTimeout(() => { grid.style.transition = ''; grid.style.transform = ''; }, 400);
+  }, 120);
+}
+
+function goToToday(){
+  const now = new Date();
+  state.calendarYear = now.getFullYear();
+  state.calendarMonth = now.getMonth();
+  state.selectedDate = ymd(now);
+  renderCalendar();
+  renderDayAppointments();
+}
+
+function selectDate(dateStr){
+  state.selectedDate = dateStr;
+  const [yy, mm] = dateStr.split('-').map(Number);
+  if(yy !== state.calendarYear || (mm-1) !== state.calendarMonth){
+    state.calendarYear = yy;
+    state.calendarMonth = mm - 1;
+  }
+  renderCalendar();
+  renderDayAppointments();
+}
+
+function renderDayAppointments(){
+  const list = $('#dayActivitiesList');
+  const title = $('#dayActivitiesTitle');
+  if(!state.selectedDate){
+    title.innerHTML = 'Selecciona un día';
+    list.innerHTML = `<div class="empty-state"><span class="i" data-i="calendar" data-size="56" style="opacity:.25"></span><p>Toca un día del calendario</p></div>`;
+    renderIcons();
+    return;
+  }
+  const dateObj = parseYmd(state.selectedDate);
+  const label = dateObj.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
+  const dayAppts = state.appointments
+    .filter(a => a.appointment_date === state.selectedDate)
+    .sort((a,b) => (a.appointment_time || '99:99').localeCompare(b.appointment_time || '99:99'));
+
+  title.innerHTML = `${esc(label)} <span class="day-count">${dayAppts.length}</span>`;
+
+  if(!dayAppts.length){
+    list.innerHTML = `<div class="empty-state"><span class="i" data-i="inbox" data-size="56" style="opacity:.25"></span><p>Sin reservas este día</p></div>`;
+    renderIcons();
+    return;
+  }
+  list.innerHTML = dayAppts.map(a => {
+    const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
+    const time = a.appointment_time ? formatTime(a.appointment_time) : '—';
+    const svc = a.service_id ? (state.services.find(s => s.id === a.service_id) || null) : null;
+    const client = a.client_id ? (state.clients.find(c => c.id === a.client_id) || null) : null;
+    const clientName = client
+      ? [client.first_name, client.last_name].filter(Boolean).join(' ')
+      : (a.client_name || 'Cliente');
+    const svcName = svc ? svc.name : 'Servicio';
+    return `<div class="activity-card" onclick="openAppointmentDetail('${a.id}')">
+      <div class="activity-time${a.appointment_time?'':' no-time'}">${time}</div>
+      <div class="activity-main">
+        <h3 class="activity-title">${esc(clientName)}</h3>
+        <p class="activity-desc">${esc(svcName)}${a.price != null ? ` · $${Number(a.price).toFixed(2)}` : ''}</p>
+        <span class="activity-type ${st.cls}">${icon(st.icon, 13)}${st.label}</span>
+      </div>
+    </div>`;
+  }).join('');
+  renderIcons();
+}
+
+function formatTime(t){
+  const [h, m] = t.split(':').map(Number);
+  return `${pad2(h)}:${pad2(m)}`;
+}
+
+function populateApptClientSelect(selectedId){
+  const sel = $('#apptClient');
+  const opts = '<option value="">— Cliente ocasional —</option>' +
+    state.clients
+      .sort((a,b) => (a.first_name||'').localeCompare(b.first_name||''))
+      .map(c => {
+        const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
+        return `<option value="${c.id}" ${c.id===selectedId?'selected':''}>${esc(name)}${c.phone ? ' · '+esc(c.phone) : ''}</option>`;
+      }).join('');
+  sel.innerHTML = opts;
+}
+function populateApptServiceSelect(selectedId){
+  const sel = $('#apptService');
+  const opts = '<option value="">— Ninguno —</option>' +
+    state.services
+      .sort((a,b) => (a.name||'').localeCompare(b.name||''))
+      .map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} · $${Number(s.price).toFixed(2)} · ${s.duration_minutes}min</option>`)
+      .join('');
+  sel.innerHTML = opts;
+}
+
+function openAppointmentModal(id=null, presetDate=null){
+  const isEdit = !!id;
+  $('#appointmentModalTitle').textContent = isEdit ? 'Editar Reserva' : 'Nueva Reserva';
+  populateApptClientSelect('');
+  populateApptServiceSelect('');
+  if(isEdit){
+    const a = state.appointments.find(x => x.id === id);
+    if(!a) return;
+    $('#appointmentId').value = a.id;
+    $('#apptClient').value = a.client_id || '';
+    populateApptClientSelect(a.client_id || '');
+    $('#apptService').value = a.service_id || '';
+    populateApptServiceSelect(a.service_id || '');
+    $('#apptDate').value = a.appointment_date;
+    $('#apptTime').value = a.appointment_time || '';
+    $('#apptStatus').value = a.status || 'pending';
+    $('#apptClientName').value = a.client_name || '';
+    $('#apptClientPhone').value = a.client_phone || '';
+    $('#apptNotes').value = a.notes || '';
+  } else {
+    $('#appointmentForm').reset();
+    $('#appointmentId').value = '';
+    $('#apptDate').value = presetDate || state.selectedDate || ymd(new Date());
+    $('#apptTime').value = '';
+    $('#apptStatus').value = 'pending';
+    populateApptClientSelect('');
+    populateApptServiceSelect('');
+  }
+  $('#appointmentModal').classList.remove('hidden');
+}
+
+async function saveAppointment(e){
+  e.preventDefault();
+  const id = $('#appointmentId').value;
+  const btn = $('#appointmentSubmitBtn');
+  const clientId = $('#apptClient').value || null;
+  const serviceId = $('#apptService').value || null;
+  const svc = serviceId ? state.services.find(s => s.id === serviceId) : null;
+  const payload = {
+    barbershop_id: BARBERSHOP_ID,
+    client_id: clientId,
+    service_id: serviceId,
+    appointment_date: $('#apptDate').value,
+    appointment_time: $('#apptTime').value || null,
+    duration_minutes: svc ? svc.duration_minutes : 30,
+    price: svc ? Number(svc.price) : 0,
+    status: $('#apptStatus').value,
+    notes: $('#apptNotes').value.trim() || null,
+    client_name: $('#apptClientName').value.trim() || null,
+    client_phone: $('#apptClientPhone').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  if(!payload.appointment_date){ showToast('Selecciona una fecha','error'); return; }
+  if(!payload.appointment_time){ showToast('Selecciona una hora','error'); return; }
+  setBtnLoading(btn, true, id ? 'Actualizando…' : 'Creando…');
+  try {
+    if(id) await apptUpdate(id, payload);
+    else   await apptInsert(payload);
+    closeModal('appointmentModal');
+    showToast(id ? 'Reserva actualizada' : 'Reserva creada', 'success');
+    state.selectedDate = payload.appointment_date;
+    await loadAppointments();
+  } catch(err){
+    console.error(err);
+    showToast('Error guardando reserva', 'error');
+  } finally {
+    setBtnLoading(btn, false);
+  }
+}
+
+async function changeAppointmentStatus(id, newStatus){
+  showFullscreenLoader('Actualizando…');
+  try {
+    await apptUpdate(id, { status: newStatus });
+    showToast('Reserva marcada como ' + (STATUS_TYPES[newStatus]?.label || newStatus), 'success');
+    await loadAppointments();
+    // Reopen detail modal with fresh data
+    openAppointmentDetail(id);
+  } catch(err){
+    console.error(err);
+    showToast('Error actualizando estado', 'error');
+  } finally {
+    hideFullscreenLoader();
+  }
+}
+
+function openAppointmentDetail(id){
+  const a = state.appointments.find(x => x.id === id);
+  if(!a) return;
+  const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
+  const dateObj = parseYmd(a.appointment_date);
+  const dateLabel = dateObj.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  const svc = a.service_id ? (state.services.find(s => s.id === a.service_id) || null) : null;
+  const client = a.client_id ? (state.clients.find(c => c.id === a.client_id) || null) : null;
+  const clientName = client
+    ? [client.first_name, client.last_name].filter(Boolean).join(' ')
+    : (a.client_name || 'Cliente ocasional');
+
+  // Status action buttons — show the OTHER statuses you can switch to
+  const otherStatuses = Object.entries(STATUS_TYPES)
+    .filter(([k]) => k !== a.status)
+    .map(([k, v]) => `<button class="btn-secondary" style="flex:0 0 auto;padding:8px 12px;font-size:12px" onclick="changeAppointmentStatus('${a.id}','${k}')">${icon(v.icon, 13)}<span style="margin-left:5px">${v.label}</span></button>`)
+    .join('');
+
+  $('#appointmentDetailBody').innerHTML = `
+    <div class="detail-header">
+      <div style="margin:0 auto 12px;width:48px;height:48px;color:var(--accent)">${icon(st.icon, 48)}</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:24px;font-weight:700;margin-bottom:10px;letter-spacing:-.01em">${esc(clientName)}</h2>
+      <span class="activity-type ${st.cls}">${icon(st.icon, 13)}${st.label}</span>
+    </div>
+    <div class="detail-section">
+      <div class="detail-row">${icon('calendar', 16)}<span>${esc(dateLabel)}</span></div>
+      ${a.appointment_time ? `<div class="detail-row">${icon('clock', 16)}<span>${formatTime(a.appointment_time)} · ${a.duration_minutes || 30} min</span></div>` : ''}
+      ${svc ? `<div class="detail-row">${icon('scissors', 16)}<span>${esc(svc.name)} · $${Number(a.price ?? svc.price).toFixed(2)}</span></div>` : ''}
+      ${client && client.phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(client.phone)}</span></div>` : (a.client_phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(a.client_phone)}</span></div>` : '')}
+    </div>
+    ${a.notes ? `<div class="detail-section"><h4>Notas</h4><p>${esc(a.notes)}</p></div>` : ''}
+    <div class="detail-section">
+      <h4 style="margin-bottom:10px">Cambiar estado</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${otherStatuses}</div>
+    </div>
+    <div class="detail-actions">
+      <button class="btn-secondary" onclick="closeModal('appointmentDetailModal'); openAppointmentModal('${a.id}')">${icon('edit', 16)}<span style="margin-left:6px">Editar</span></button>
+      <button class="btn-danger" onclick="deleteAppointment('${a.id}')">${icon('trash', 16)}<span style="margin-left:6px">Eliminar</span></button>
+    </div>
+  `;
+  renderIcons();
+  $('#appointmentDetailModal').classList.remove('hidden');
+}
+
+async function deleteAppointment(id){
+  if(!confirm('¿Eliminar esta reserva?')) return;
+  showFullscreenLoader('Eliminando…');
+  try {
+    await apptDelete(id);
+    closeModal('appointmentDetailModal');
+    showToast('Reserva eliminada', 'success');
+    await loadAppointments();
+  } catch(err){
+    console.error(err);
+    showToast('Error eliminando', 'error');
   } finally {
     hideFullscreenLoader();
   }
@@ -1301,6 +1978,7 @@ function bindEvents(){
 
   $('#serviceForm').addEventListener('submit', saveService);
   $('#clientForm').addEventListener('submit', saveClient);
+  $('#appointmentForm').addEventListener('submit', saveAppointment);
 
   $$('.modal').forEach(m => m.addEventListener('click', e => {
     if(e.target === m) m.classList.add('hidden');
@@ -1312,6 +1990,7 @@ function bindEvents(){
    ========================================================== */
 async function init(){
   initTheme();
+  renderIcons();
   bindEvents();
   await runSplashSequence();
   await checkSession();
