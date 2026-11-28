@@ -6,16 +6,13 @@
 <meta name="theme-color" content="#0a0a0a">
 <title>Barber Panel</title>
 
-<link rel="manifest" href='data:application/manifest+json,{"name":"Barber Panel","short_name":"Barber","start_url":"./","display":"standalone","background_color":"%230a0a0a","theme_color":"%23c9a961","orientation":"portrait","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%2790%27 fill=%27%230a0a0a%27/%3E%3Ctext x=%27256%27 y=%27340%27 text-anchor=%27middle%27 font-family=%27serif%27 font-size=%27240%27 fill=%27%23c9a961%27%3E%E2%9C%82%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any"}]}'>
-
+<link rel="manifest" href='data:application/manifest+json,{"name":"Barber Panel","short_name":"Barber","start_url":"./","display":"standalone","background_color":"%230a0a0a","theme_color":"%23c9a961","orientation":"portrait"}'>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-/* ============ THEME ============ */
 :root[data-theme="dark"]{
   --bg:#0a0a0a; --surface:#141414; --surface-2:#1c1c1c; --surface-hover:#222;
   --text:#f5f0e8; --text-muted:#8a8578;
@@ -30,8 +27,6 @@
   --border:#e5dfd3; --danger:#c0392b; --success:#27ae60;
   --shadow:0 8px 32px rgba(0,0,0,.08);
 }
-
-/* ============ RESET ============ */
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
@@ -51,13 +46,10 @@ input,textarea{
 }
 input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
 .hidden{display:none!important}
-
-/* ============ FONTS ============ */
 .font-title{font-family:'Bebas Neue',sans-serif;letter-spacing:.03em;line-height:1}
 .font-subtitle{font-family:'Playfair Display',serif;font-weight:700}
 .font-body{font-family:'Inter',sans-serif}
 
-/* ============ AUTH SCREEN ============ */
 .auth-screen{
   min-height:100dvh; display:grid; place-items:center;
   padding:24px; padding-top:env(safe-area-inset-top);
@@ -69,18 +61,9 @@ input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
   border-radius:24px; box-shadow:var(--shadow);
   text-align:center; animation:fadeUp .5s ease;
 }
-.auth-logo{
-  font-size:64px; line-height:1; margin-bottom:12px;
-  color:var(--accent); user-select:none;
-}
-.auth-card h1{
-  font-family:'Bebas Neue',sans-serif;
-  font-size:44px; letter-spacing:.05em; margin-bottom:4px;
-}
-.auth-subtitle{
-  font-family:'Playfair Display',serif; font-style:italic;
-  color:var(--text-muted); margin-bottom:28px; font-size:15px;
-}
+.auth-logo{font-size:64px;line-height:1;margin-bottom:12px;color:var(--accent);user-select:none}
+.auth-card h1{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.05em;margin-bottom:4px}
+.auth-subtitle{font-family:'Playfair Display',serif;font-style:italic;color:var(--text-muted);margin-bottom:28px;font-size:15px}
 .auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 .auth-hint{font-size:12px;color:var(--text-muted);margin-top:16px;line-height:1.5}
 .btn-fingerprint{
@@ -94,7 +77,6 @@ input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
 .btn-fingerprint:active{transform:scale(.98)}
 .fingerprint-icon{font-size:20px}
 
-/* ============ APP ============ */
 .app{
   min-height:100dvh; display:flex; flex-direction:column;
   padding-top:env(safe-area-inset-top);
@@ -120,51 +102,25 @@ input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
 .icon-btn:hover{background:var(--surface-hover);border-color:var(--accent)}
 
 main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;width:100%}
-
 .view{display:none;animation:fadeUp .3s ease}
 .view.active{display:block}
 
-.view-header{
-  display:flex; align-items:flex-start; justify-content:space-between;
-  gap:12px; margin-bottom:20px;
-}
-.view-header h2{
-  font-family:'Playfair Display',serif;
-  font-size:28px; font-weight:700; line-height:1.1;
-}
+.view-header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+.view-header h2{font-family:'Playfair Display',serif;font-size:28px;font-weight:700;line-height:1.1}
 .view-subtitle{font-size:13px;color:var(--text-muted);margin-top:4px}
 
-/* ============ BUTTONS ============ */
-.btn-primary{
-  padding:14px 20px; border-radius:12px;
-  background:var(--accent); color:var(--bg);
-  font-weight:600; font-size:15px;
-  transition:background .2s,transform .1s;
-}
+.btn-primary{padding:14px 20px;border-radius:12px;background:var(--accent);color:var(--bg);font-weight:600;font-size:15px;transition:background .2s,transform .1s}
 .btn-primary:hover{background:var(--accent-hover)}
 .btn-primary:active{transform:scale(.98)}
 .btn-primary.btn-sm{padding:9px 14px;font-size:13px;border-radius:10px}
-.btn-secondary{
-  padding:12px 18px;border-radius:10px;
-  background:var(--surface-2);border:1px solid var(--border);
-  font-weight:500;font-size:14px;
-}
+.btn-secondary{padding:12px 18px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border);font-weight:500;font-size:14px}
 .btn-secondary:hover{background:var(--surface-hover)}
-.btn-danger{
-  padding:12px 18px;border-radius:10px;
-  background:rgba(231,76,60,.15);color:var(--danger);
-  border:1px solid var(--danger); font-weight:500;font-size:14px;
-}
+.btn-danger{padding:12px 18px;border-radius:10px;background:rgba(231,76,60,.15);color:var(--danger);border:1px solid var(--danger);font-weight:500;font-size:14px}
 .btn-danger:hover{background:var(--danger);color:var(--bg)}
 
-/* ============ SEARCH ============ */
 .search-bar{margin-bottom:16px}
-.search-bar input{
-  padding:14px 18px; border-radius:14px;
-  background:var(--surface); border:1px solid var(--border);
-}
+.search-bar input{padding:14px 18px;border-radius:14px;background:var(--surface);border:1px solid var(--border)}
 
-/* ============ CARDS / LIST ============ */
 .list{display:flex;flex-direction:column;gap:12px}
 .card{
   background:var(--surface); border:1px solid var(--border);
@@ -176,48 +132,22 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 .card:hover{border-color:var(--accent);background:var(--surface-2)}
 .card:active{transform:scale(.99)}
 .card-main{flex:1;min-width:0}
-.card-title{
-  font-family:'Playfair Display',serif;
-  font-size:18px; font-weight:700; margin-bottom:4px;
-}
+.card-title{font-family:'Playfair Display',serif;font-size:18px;font-weight:700;margin-bottom:4px}
 .card-desc{font-size:13px;color:var(--text-muted);margin-bottom:8px;line-height:1.4}
-.card-meta{
-  display:flex;gap:16px;font-size:13px;
-  color:var(--text-muted);flex-wrap:wrap;align-items:center;
-}
+.card-meta{display:flex;gap:16px;font-size:13px;color:var(--text-muted);flex-wrap:wrap;align-items:center}
 .card-meta .price{color:var(--accent);font-weight:600;font-size:15px}
-.card-topic{
-  font-size:12px;color:var(--text-muted);
-  margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-}
+.card-topic{font-size:12px;color:var(--text-muted);margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ============ CLIENT ============ */
-.client-avatar{
-  flex-shrink:0;width:48px;height:48px;border-radius:14px;
-  background:var(--accent-soft); color:var(--accent);
-  display:grid;place-items:center;
-  font-family:'Bebas Neue',sans-serif;font-size:22px;
-  letter-spacing:.02em;
-}
-.client-avatar.large{
-  width:80px;height:80px;border-radius:20px;font-size:36px;
-}
-.loyalty-badge{
-  flex-shrink:0;width:40px;height:40px;border-radius:12px;
-  display:grid;place-items:center;font-size:20px;
-  border:1px solid var(--border);
-}
+.client-avatar{flex-shrink:0;width:48px;height:48px;border-radius:14px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:.02em}
+.client-avatar.large{width:80px;height:80px;border-radius:20px;font-size:36px}
+.loyalty-badge{flex-shrink:0;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-size:20px;border:1px solid var(--border)}
 .loyalty-badge.bronze{background:rgba(205,127,50,.15)}
 .loyalty-badge.silver{background:rgba(192,192,192,.15)}
 .loyalty-badge.gold{background:rgba(255,215,0,.15)}
 
-.empty-state{
-  text-align:center;padding:60px 20px;color:var(--text-muted);
-}
+.empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
 .empty-icon{font-size:56px;opacity:.3;margin-bottom:12px}
 
-/* ============ BOTTOM NAV ============ */
 .bottom-nav{
   position:fixed; bottom:0; left:0; right:0; z-index:20;
   display:flex; background:var(--surface);
@@ -225,69 +155,27 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   padding-bottom:env(safe-area-inset-bottom);
   backdrop-filter:blur(20px);
 }
-.nav-btn{
-  flex:1; padding:12px; display:flex; flex-direction:column;
-  align-items:center; gap:4px; color:var(--text-muted);
-  font-size:11px; font-weight:500; transition:color .2s;
-}
+.nav-btn{flex:1;padding:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--text-muted);font-size:11px;font-weight:500;transition:color .2s}
 .nav-btn.active{color:var(--accent)}
 .nav-icon{font-size:22px}
 
-/* ============ MODAL ============ */
-.modal{
-  position:fixed; inset:0; z-index:100;
-  background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
-  display:flex; align-items:flex-end; justify-content:center;
-  animation:fadeIn .2s ease;
-}
-.modal-content{
-  width:100%; max-width:520px; max-height:92dvh;
-  background:var(--surface); border-radius:24px 24px 0 0;
-  padding:24px; overflow-y:auto;
-  animation:slideUp .3s ease;
-  padding-bottom:calc(24px + env(safe-area-inset-bottom));
-}
-@media (min-width:600px){
-  .modal{align-items:center}
-  .modal-content{border-radius:20px;padding-bottom:24px}
-}
-.modal-header{
-  display:flex; align-items:center; justify-content:space-between;
-  margin-bottom:20px;
-}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.6);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .2s ease}
+.modal-content{width:100%;max-width:520px;max-height:92dvh;background:var(--surface);border-radius:24px 24px 0 0;padding:24px;overflow-y:auto;animation:slideUp .3s ease;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+@media (min-width:600px){.modal{align-items:center}.modal-content{border-radius:20px;padding-bottom:24px}}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
 .modal-header h3{font-size:22px}
 form label{display:block;margin-bottom:14px;font-size:13px;color:var(--text-muted)}
 form label input,form label textarea{margin-top:6px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 
-/* ============ CLIENT DETAIL ============ */
-.detail-header{
-  text-align:center;padding-bottom:20px;margin-bottom:20px;
-  border-bottom:1px solid var(--border);
-}
+.detail-header{text-align:center;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid var(--border)}
 .detail-header .client-avatar{margin:0 auto 12px}
-.detail-header h2{
-  font-family:'Bebas Neue',sans-serif;font-size:34px;
-  letter-spacing:.03em;margin-bottom:12px;
-}
-.detail-section{
-  padding:16px; background:var(--surface-2);
-  border-radius:14px; margin-bottom:12px;
-}
-.detail-section h4{
-  font-family:'Playfair Display',serif;
-  font-size:16px; margin-bottom:8px;
-}
+.detail-header h2{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:.03em;margin-bottom:12px}
+.detail-section{padding:16px;background:var(--surface-2);border-radius:14px;margin-bottom:12px}
+.detail-section h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:8px}
 .detail-section p{font-size:14px;line-height:1.5;color:var(--text)}
-.detail-row{
-  display:flex;gap:10px;align-items:center;
-  padding:6px 0;font-size:14px;
-}
-.loyalty-card{
-  display:flex;align-items:center;gap:16px;
-  padding:20px;border-radius:16px;margin-bottom:12px;
-  border:1px solid var(--border);
-}
+.detail-row{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.loyalty-card{display:flex;align-items:center;gap:16px;padding:20px;border-radius:16px;margin-bottom:12px;border:1px solid var(--border)}
 .loyalty-card.bronze{background:rgba(205,127,50,.1);border-color:rgba(205,127,50,.4)}
 .loyalty-card.silver{background:rgba(192,192,192,.1);border-color:rgba(192,192,192,.4)}
 .loyalty-card.gold{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.4)}
@@ -297,7 +185,6 @@ form label input,form label textarea{margin-top:6px}
 .detail-actions{display:flex;gap:10px;margin-top:20px}
 .detail-actions button{flex:1}
 
-/* ============ TOAST ============ */
 .toast{
   position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
   background:var(--surface); color:var(--text);
@@ -309,7 +196,6 @@ form label input,form label textarea{margin-top:6px}
 .toast.success{border-color:var(--success);color:var(--success)}
 .toast.error{border-color:var(--danger);color:var(--danger)}
 
-/* ============ ANIMATIONS ============ */
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
@@ -317,7 +203,6 @@ form label input,form label textarea{margin-top:6px}
 </head>
 <body>
 
-<!-- ============ LOGIN ============ -->
 <section id="loginScreen" class="auth-screen">
   <div class="auth-card">
     <div class="auth-logo">✂</div>
@@ -336,7 +221,6 @@ form label input,form label textarea{margin-top:6px}
   </div>
 </section>
 
-<!-- ============ APP ============ -->
 <section id="appScreen" class="app hidden">
   <header class="topbar">
     <div class="brand">
@@ -351,7 +235,6 @@ form label input,form label textarea{margin-top:6px}
   </header>
 
   <main>
-    <!-- SERVICIOS -->
     <section id="servicesView" class="view active">
       <div class="view-header">
         <div>
@@ -363,7 +246,6 @@ form label input,form label textarea{margin-top:6px}
       <div id="servicesList" class="list"></div>
     </section>
 
-    <!-- CLIENTES -->
     <section id="clientsView" class="view">
       <div class="view-header">
         <div>
@@ -389,7 +271,6 @@ form label input,form label textarea{margin-top:6px}
   </nav>
 </section>
 
-<!-- ============ MODAL SERVICIO ============ -->
 <div id="serviceModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
@@ -409,7 +290,6 @@ form label input,form label textarea{margin-top:6px}
   </div>
 </div>
 
-<!-- ============ MODAL CLIENTE ============ -->
 <div id="clientModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
@@ -431,7 +311,6 @@ form label input,form label textarea{margin-top:6px}
   </div>
 </div>
 
-<!-- ============ MODAL DETALLE CLIENTE ============ -->
 <div id="clientDetailModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
@@ -448,11 +327,32 @@ form label input,form label textarea{margin-top:6px}
 /* ==========================================================
    CONFIG — cambia estas 2 líneas por tus credenciales
    ========================================================== */
-const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
+const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.coo';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
 const BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
 
+/* ===== Validaciones de entorno ===== */
+if (typeof window.supabase === 'undefined') {
+  document.body.innerHTML = `
+    <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
+      <h1>⚠️ CDN de Supabase no cargado</h1>
+      <p>Verifica que en &lt;head&gt; exista (antes de tu script):</p>
+      <pre style="background:#1c1c1c;padding:12px;border-radius:8px;overflow:auto">&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;</pre>
+    </div>`;
+  throw new Error('Supabase CDN no cargado');
+}
+if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('TU-PROYECTO')) {
+  document.body.innerHTML = `
+    <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
+      <h1>⚠️ Falta configurar credenciales</h1>
+      <p>Cambia <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en el archivo HTML.</p>
+      <p>Las encuentras en Supabase → Settings → API.</p>
+    </div>`;
+  throw new Error('Credenciales Supabase no configuradas');
+}
+
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+console.log('✅ Supabase client listo:', !!sb, '| auth:', !!sb.auth);
 
 const state = {
   user: null, profile: null,
@@ -463,14 +363,12 @@ const state = {
 const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
-/* ==========================================================
-   UTILS
-   ========================================================== */
 function showToast(msg, type='info'){
   const t = $('#toast');
   t.textContent = msg;
   t.className = 'toast ' + type;
-  setTimeout(() => t.classList.add('hidden'), 3200);
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => t.classList.add('hidden'), 3200);
 }
 function esc(s){
   if(s==null) return '';
@@ -480,9 +378,7 @@ function closeModal(id){ $('#'+id).classList.add('hidden'); }
 function bufToB64(b){ return btoa(String.fromCharCode(...new Uint8Array(b))); }
 function b64ToBuf(b){ return Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer; }
 
-/* ==========================================================
-   THEME
-   ========================================================== */
+/* ===== Theme ===== */
 function initTheme(){
   const t = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', t);
@@ -500,25 +396,29 @@ function updateThemeIcon(){
   $('#themeToggle').textContent = isDark ? '☀' : '🌙';
 }
 
-/* ==========================================================
-   AUTH
-   ========================================================== */
+/* ===== Auth ===== */
 async function checkSession(){
-  const { data:{ session } } = await supabase.auth.getSession();
-  if(session){
-    state.user = session.user;
-    await loadProfile();
-    enterApp();
-  } else {
+  try {
+    const { data:{ session } } = await sb.auth.getSession();
+    if(session){
+      state.user = session.user;
+      await loadProfile();
+      enterApp();
+    } else {
+      showLogin();
+    }
+  } catch(err){
+    console.error(err);
     showLogin();
   }
 }
 async function loadProfile(){
-  const { data } = await supabase.from('profiles').select('*').eq('id', state.user.id).single();
+  const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).single();
+  if(error) console.error('loadProfile:', error);
   state.profile = data;
 }
 async function loginWithPassword(email, password){
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if(error){ showToast('Error: ' + error.message, 'error'); return; }
   state.user = data.user;
   await loadProfile();
@@ -526,7 +426,7 @@ async function loginWithPassword(email, password){
   showToast('Bienvenido ✓', 'success');
 }
 async function logout(){
-  await supabase.auth.signOut();
+  await sb.auth.signOut();
   state.user = null; state.profile = null;
   $('#appScreen').classList.add('hidden');
   $('#loginScreen').classList.remove('hidden');
@@ -545,9 +445,7 @@ function enterApp(){
   checkFingerprintAvailable();
 }
 
-/* ==========================================================
-   HUELLA (WebAuthn)
-   ========================================================== */
+/* ===== Huella (WebAuthn) ===== */
 function checkFingerprintAvailable(){
   const hasCred = !!localStorage.getItem('webauthn_cred_id');
   const loginBtn = $('#fingerprintBtn');
@@ -610,7 +508,7 @@ async function loginWithFingerprint(){
       }
     });
     if(assertion){
-      const { data:{ session } } = await supabase.auth.getSession();
+      const { data:{ session } } = await sb.auth.getSession();
       if(session){
         state.user = session.user;
         await loadProfile();
@@ -626,9 +524,7 @@ async function loginWithFingerprint(){
   }
 }
 
-/* ==========================================================
-   VIEWS
-   ========================================================== */
+/* ===== Views ===== */
 function switchView(view){
   state.currentView = view;
   $$('.view').forEach(v => v.classList.remove('active'));
@@ -637,13 +533,11 @@ function switchView(view){
   $(`.nav-btn[data-view="${view}"]`).classList.add('active');
 }
 
-/* ==========================================================
-   SERVICIOS
-   ========================================================== */
+/* ===== Servicios ===== */
 async function loadServices(){
-  const { data, error } = await supabase.from('services')
+  const { data, error } = await sb.from('services')
     .select('*').eq('barbershop_id', BARBERSHOP_ID).order('name');
-  if(error){ showToast('Error cargando servicios','error'); return; }
+  if(error){ showToast('Error cargando servicios','error'); console.error(error); return; }
   state.services = data || [];
   renderServices();
 }
@@ -697,26 +591,24 @@ async function saveService(e){
     price: parseFloat($('#servicePrice').value)
   };
   let error;
-  if(id) ({ error } = await supabase.from('services').update(payload).eq('id', id));
-  else   ({ error } = await supabase.from('services').insert(payload));
-  if(error){ showToast('Error: ' + error.message,'error'); return; }
+  if(id) ({ error } = await sb.from('services').update(payload).eq('id', id));
+  else   ({ error } = await sb.from('services').insert(payload));
+  if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
   closeModal('serviceModal');
   showToast(id ? 'Servicio actualizado ✓' : 'Servicio creado ✓','success');
   loadServices();
 }
 
-/* ==========================================================
-   CLIENTES
-   ========================================================== */
+/* ===== Clientes ===== */
 async function loadClients(){
-  let q = supabase.from('clients').select('*')
+  let q = sb.from('clients').select('*')
     .eq('barbershop_id', BARBERSHOP_ID)
     .order('created_at', { ascending:false });
   if(state.searchQuery){
     q = q.or(`first_name.ilike.%${state.searchQuery}%,last_name.ilike.%${state.searchQuery}%,phone.ilike.%${state.searchQuery}%`);
   }
   const { data, error } = await q;
-  if(error){ showToast('Error cargando clientes','error'); return; }
+  if(error){ showToast('Error cargando clientes','error'); console.error(error); return; }
   state.clients = data || [];
   renderClients();
 }
@@ -806,9 +698,9 @@ async function saveClient(e){
     updated_at: new Date().toISOString()
   };
   let error;
-  if(id) ({ error } = await supabase.from('clients').update(payload).eq('id', id));
-  else   ({ error } = await supabase.from('clients').insert(payload));
-  if(error){ showToast('Error: ' + error.message,'error'); return; }
+  if(id) ({ error } = await sb.from('clients').update(payload).eq('id', id));
+  else   ({ error } = await sb.from('clients').insert(payload));
+  if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
   closeModal('clientModal');
   showToast(id ? 'Cliente actualizado ✓' : 'Cliente creado ✓','success');
   loadClients();
@@ -849,16 +741,14 @@ function openClientDetail(id){
 }
 async function deleteClient(id){
   if(!confirm('¿Eliminar este cliente?')) return;
-  const { error } = await supabase.from('clients').delete().eq('id', id);
-  if(error){ showToast('Error','error'); return; }
+  const { error } = await sb.from('clients').delete().eq('id', id);
+  if(error){ showToast('Error','error'); console.error(error); return; }
   closeModal('clientDetailModal');
   showToast('Cliente eliminado','success');
   loadClients();
 }
 
-/* ==========================================================
-   EVENTS
-   ========================================================== */
+/* ===== Eventos ===== */
 function bindEvents(){
   $('#loginForm').addEventListener('submit', e => {
     e.preventDefault();
@@ -885,9 +775,7 @@ function bindEvents(){
   }));
 }
 
-/* ==========================================================
-   INIT
-   ========================================================== */
+/* ===== Init ===== */
 initTheme();
 bindEvents();
 checkSession();
