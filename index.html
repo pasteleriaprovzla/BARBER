@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<title>Barber Panel</title>
+
+<link rel="manifest" href='data:application/manifest+json,{"name":"Barber Panel","short_name":"Barber","start_url":"./","display":"standalone","background_color":"%230a0a0a","theme_color":"%23c9a961","orientation":"portrait","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 512 512%27%3E%3Crect width=%27512%27 height=%27512%27 rx=%2790%27 fill=%27%230a0a0a%27/%3E%3Ctext x=%27256%27 y=%27340%27 text-anchor=%27middle%27 font-family=%27serif%27 font-size=%27240%27 fill=%27%23c9a961%27%3E%E2%9C%82%3C/text%3E%3C/svg%3E","sizes":"512x512","type":"image/svg+xml","purpose":"any"}]}'>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+/* ============ THEME ============ */
+:root[data-theme="dark"]{
+  --bg:#0a0a0a; --surface:#141414; --surface-2:#1c1c1c; --surface-hover:#222;
+  --text:#f5f0e8; --text-muted:#8a8578;
+  --accent:#c9a961; --accent-hover:#d4b975; --accent-soft:rgba(201,169,97,.15);
+  --border:#262626; --danger:#e74c3c; --success:#2ecc71;
+  --shadow:0 8px 32px rgba(0,0,0,.5);
+}
+:root[data-theme="light"]{
+  --bg:#faf7f2; --surface:#fff; --surface-2:#f0ece5; --surface-hover:#e8e3da;
+  --text:#1a1a1a; --text-muted:#6b6560;
+  --accent:#8b6914; --accent-hover:#a67c1a; --accent-soft:rgba(139,105,20,.1);
+  --border:#e5dfd3; --danger:#c0392b; --success:#27ae60;
+  --shadow:0 8px 32px rgba(0,0,0,.08);
+}
+
+/* ============ RESET ============ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  transition:background .3s,color .3s;
+  overflow-x:hidden;
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+input,textarea{
+  width:100%; padding:12px 14px;
+  background:var(--surface-2); color:var(--text);
+  border:1px solid var(--border); border-radius:10px;
+  outline:none; transition:border-color .2s,background .2s;
+}
+input:focus,textarea:focus{border-color:var(--accent);background:var(--surface)}
+.hidden{display:none!important}
+
+/* ============ FONTS ============ */
+.font-title{font-family:'Bebas Neue',sans-serif;letter-spacing:.03em;line-height:1}
+.font-subtitle{font-family:'Playfair Display',serif;font-weight:700}
+.font-body{font-family:'Inter',sans-serif}
+
+/* ============ AUTH SCREEN ============ */
+.auth-screen{
+  min-height:100dvh; display:grid; place-items:center;
+  padding:24px; padding-top:env(safe-area-inset-top);
+  background:radial-gradient(ellipse at top,var(--accent-soft),transparent 60%),var(--bg);
+}
+.auth-card{
+  width:100%; max-width:400px; padding:40px 28px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:24px; box-shadow:var(--shadow);
+  text-align:center; animation:fadeUp .5s ease;
+}
+.auth-logo{
+  font-size:64px; line-height:1; margin-bottom:12px;
+  color:var(--accent); user-select:none;
+}
+.auth-card h1{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:44px; letter-spacing:.05em; margin-bottom:4px;
+}
+.auth-subtitle{
+  font-family:'Playfair Display',serif; font-style:italic;
+  color:var(--text-muted); margin-bottom:28px; font-size:15px;
+}
+.auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.auth-hint{font-size:12px;color:var(--text-muted);margin-top:16px;line-height:1.5}
+.btn-fingerprint{
+  width:100%; padding:14px; border-radius:12px;
+  background:var(--accent-soft); color:var(--accent);
+  border:1px solid var(--accent); font-weight:600;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:background .2s,transform .1s;
+}
+.btn-fingerprint:hover{background:var(--accent);color:var(--bg)}
+.btn-fingerprint:active{transform:scale(.98)}
+.fingerprint-icon{font-size:20px}
+
+/* ============ APP ============ */
+.app{
+  min-height:100dvh; display:flex; flex-direction:column;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.topbar{
+  position:sticky; top:0; z-index:10;
+  display:flex; align-items:center; justify-content:space-between;
+  padding:14px 20px; background:var(--bg);
+  border-bottom:1px solid var(--border);
+  backdrop-filter:blur(10px);
+}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-icon{font-size:22px;color:var(--accent)}
+.brand h1{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:.05em}
+.topbar-actions{display:flex;gap:6px}
+.icon-btn{
+  width:40px;height:40px;border-radius:10px;
+  background:var(--surface); border:1px solid var(--border);
+  display:grid;place-items:center;font-size:18px;
+  transition:background .2s,border-color .2s;
+}
+.icon-btn:hover{background:var(--surface-hover);border-color:var(--accent)}
+
+main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;width:100%}
+
+.view{display:none;animation:fadeUp .3s ease}
+.view.active{display:block}
+
+.view-header{
+  display:flex; align-items:flex-start; justify-content:space-between;
+  gap:12px; margin-bottom:20px;
+}
+.view-header h2{
+  font-family:'Playfair Display',serif;
+  font-size:28px; font-weight:700; line-height:1.1;
+}
+.view-subtitle{font-size:13px;color:var(--text-muted);margin-top:4px}
+
+/* ============ BUTTONS ============ */
+.btn-primary{
+  padding:14px 20px; border-radius:12px;
+  background:var(--accent); color:var(--bg);
+  font-weight:600; font-size:15px;
+  transition:background .2s,transform .1s;
+}
+.btn-primary:hover{background:var(--accent-hover)}
+.btn-primary:active{transform:scale(.98)}
+.btn-primary.btn-sm{padding:9px 14px;font-size:13px;border-radius:10px}
+.btn-secondary{
+  padding:12px 18px;border-radius:10px;
+  background:var(--surface-2);border:1px solid var(--border);
+  font-weight:500;font-size:14px;
+}
+.btn-secondary:hover{background:var(--surface-hover)}
+.btn-danger{
+  padding:12px 18px;border-radius:10px;
+  background:rgba(231,76,60,.15);color:var(--danger);
+  border:1px solid var(--danger); font-weight:500;font-size:14px;
+}
+.btn-danger:hover{background:var(--danger);color:var(--bg)}
+
+/* ============ SEARCH ============ */
+.search-bar{margin-bottom:16px}
+.search-bar input{
+  padding:14px 18px; border-radius:14px;
+  background:var(--surface); border:1px solid var(--border);
+}
+
+/* ============ CARDS / LIST ============ */
+.list{display:flex;flex-direction:column;gap:12px}
+.card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:16px; cursor:pointer;
+  transition:border-color .2s,transform .1s,background .2s;
+  animation:fadeUp .25s ease;
+  display:flex; align-items:center; gap:14px;
+}
+.card:hover{border-color:var(--accent);background:var(--surface-2)}
+.card:active{transform:scale(.99)}
+.card-main{flex:1;min-width:0}
+.card-title{
+  font-family:'Playfair Display',serif;
+  font-size:18px; font-weight:700; margin-bottom:4px;
+}
+.card-desc{font-size:13px;color:var(--text-muted);margin-bottom:8px;line-height:1.4}
+.card-meta{
+  display:flex;gap:16px;font-size:13px;
+  color:var(--text-muted);flex-wrap:wrap;align-items:center;
+}
+.card-meta .price{color:var(--accent);font-weight:600;font-size:15px}
+.card-topic{
+  font-size:12px;color:var(--text-muted);
+  margin-top:6px;padding-top:6px;border-top:1px dashed var(--border);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* ============ CLIENT ============ */
+.client-avatar{
+  flex-shrink:0;width:48px;height:48px;border-radius:14px;
+  background:var(--accent-soft); color:var(--accent);
+  display:grid;place-items:center;
+  font-family:'Bebas Neue',sans-serif;font-size:22px;
+  letter-spacing:.02em;
+}
+.client-avatar.large{
+  width:80px;height:80px;border-radius:20px;font-size:36px;
+}
+.loyalty-badge{
+  flex-shrink:0;width:40px;height:40px;border-radius:12px;
+  display:grid;place-items:center;font-size:20px;
+  border:1px solid var(--border);
+}
+.loyalty-badge.bronze{background:rgba(205,127,50,.15)}
+.loyalty-badge.silver{background:rgba(192,192,192,.15)}
+.loyalty-badge.gold{background:rgba(255,215,0,.15)}
+
+.empty-state{
+  text-align:center;padding:60px 20px;color:var(--text-muted);
+}
+.empty-icon{font-size:56px;opacity:.3;margin-bottom:12px}
+
+/* ============ BOTTOM NAV ============ */
+.bottom-nav{
+  position:fixed; bottom:0; left:0; right:0; z-index:20;
+  display:flex; background:var(--surface);
+  border-top:1px solid var(--border);
+  padding-bottom:env(safe-area-inset-bottom);
+  backdrop-filter:blur(20px);
+}
+.nav-btn{
+  flex:1; padding:12px; display:flex; flex-direction:column;
+  align-items:center; gap:4px; color:var(--text-muted);
+  font-size:11px; font-weight:500; transition:color .2s;
+}
+.nav-btn.active{color:var(--accent)}
+.nav-icon{font-size:22px}
+
+/* ============ MODAL ============ */
+.modal{
+  position:fixed; inset:0; z-index:100;
+  background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+  display:flex; align-items:flex-end; justify-content:center;
+  animation:fadeIn .2s ease;
+}
+.modal-content{
+  width:100%; max-width:520px; max-height:92dvh;
+  background:var(--surface); border-radius:24px 24px 0 0;
+  padding:24px; overflow-y:auto;
+  animation:slideUp .3s ease;
+  padding-bottom:calc(24px + env(safe-area-inset-bottom));
+}
+@media (min-width:600px){
+  .modal{align-items:center}
+  .modal-content{border-radius:20px;padding-bottom:24px}
+}
+.modal-header{
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:20px;
+}
+.modal-header h3{font-size:22px}
+form label{display:block;margin-bottom:14px;font-size:13px;color:var(--text-muted)}
+form label input,form label textarea{margin-top:6px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ============ CLIENT DETAIL ============ */
+.detail-header{
+  text-align:center;padding-bottom:20px;margin-bottom:20px;
+  border-bottom:1px solid var(--border);
+}
+.detail-header .client-avatar{margin:0 auto 12px}
+.detail-header h2{
+  font-family:'Bebas Neue',sans-serif;font-size:34px;
+  letter-spacing:.03em;margin-bottom:12px;
+}
+.detail-section{
+  padding:16px; background:var(--surface-2);
+  border-radius:14px; margin-bottom:12px;
+}
+.detail-section h4{
+  font-family:'Playfair Display',serif;
+  font-size:16px; margin-bottom:8px;
+}
+.detail-section p{font-size:14px;line-height:1.5;color:var(--text)}
+.detail-row{
+  display:flex;gap:10px;align-items:center;
+  padding:6px 0;font-size:14px;
+}
+.loyalty-card{
+  display:flex;align-items:center;gap:16px;
+  padding:20px;border-radius:16px;margin-bottom:12px;
+  border:1px solid var(--border);
+}
+.loyalty-card.bronze{background:rgba(205,127,50,.1);border-color:rgba(205,127,50,.4)}
+.loyalty-card.silver{background:rgba(192,192,192,.1);border-color:rgba(192,192,192,.4)}
+.loyalty-card.gold{background:rgba(255,215,0,.1);border-color:rgba(255,215,0,.4)}
+.loyalty-icon{font-size:36px}
+.loyalty-info h3{font-size:20px;margin-bottom:4px}
+.loyalty-info p{font-size:13px;color:var(--text-muted)}
+.detail-actions{display:flex;gap:10px;margin-top:20px}
+.detail-actions button{flex:1}
+
+/* ============ TOAST ============ */
+.toast{
+  position:fixed; bottom:90px; left:50%; transform:translateX(-50%);
+  background:var(--surface); color:var(--text);
+  padding:12px 20px; border-radius:12px;
+  border:1px solid var(--border); box-shadow:var(--shadow);
+  font-size:14px; font-weight:500; z-index:200;
+  animation:fadeUp .3s ease;
+}
+.toast.success{border-color:var(--success);color:var(--success)}
+.toast.error{border-color:var(--danger);color:var(--danger)}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="loginScreen" class="auth-screen">
+  <div class="auth-card">
+    <div class="auth-logo">✂</div>
+    <h1>Barber Panel</h1>
+    <p class="auth-subtitle">Tu barbería, organizada</p>
+    <form id="loginForm">
+      <input type="email" id="loginEmail" placeholder="tu@email.com" required autocomplete="email">
+      <input type="password" id="loginPassword" placeholder="Contraseña" required autocomplete="current-password">
+      <button type="submit" class="btn-primary">Ingresar</button>
+    </form>
+    <button id="fingerprintBtn" class="btn-fingerprint hidden">
+      <span class="fingerprint-icon">👆</span>
+      <span>Ingresar con huella</span>
+    </button>
+    <p class="auth-hint">Demo: ospinoarnel@gmail.com / Barber2024!</p>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="appScreen" class="app hidden">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-icon">✂</span>
+      <h1>Barber Panel</h1>
+    </div>
+    <div class="topbar-actions">
+      <button id="fingerprintToggle" class="icon-btn hidden" title="Activar huella">👆</button>
+      <button id="themeToggle" class="icon-btn" title="Tema">☀</button>
+      <button id="logoutBtn" class="icon-btn" title="Salir">↪</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- SERVICIOS -->
+    <section id="servicesView" class="view active">
+      <div class="view-header">
+        <div>
+          <h2>Servicios</h2>
+          <p class="view-subtitle" id="servicesCount">0 servicios</p>
+        </div>
+        <button class="btn-primary btn-sm" onclick="openServiceModal()">+ Nuevo</button>
+      </div>
+      <div id="servicesList" class="list"></div>
+    </section>
+
+    <!-- CLIENTES -->
+    <section id="clientsView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Clientes</h2>
+          <p class="view-subtitle" id="clientsCount">0 clientes</p>
+        </div>
+        <button class="btn-primary btn-sm" onclick="openClientModal()">+ Nuevo</button>
+      </div>
+      <div class="search-bar">
+        <input type="search" id="clientSearch" placeholder="Buscar por nombre o teléfono…">
+      </div>
+      <div id="clientsList" class="list"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="services">
+      <span class="nav-icon">✂</span><span>Servicios</span>
+    </button>
+    <button class="nav-btn" data-view="clients">
+      <span class="nav-icon">👥</span><span>Clientes</span>
+    </button>
+  </nav>
+</section>
+
+<!-- ============ MODAL SERVICIO ============ -->
+<div id="serviceModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle" id="serviceModalTitle">Nuevo Servicio</h3>
+      <button class="icon-btn" onclick="closeModal('serviceModal')">✕</button>
+    </div>
+    <form id="serviceForm">
+      <input type="hidden" id="serviceId">
+      <label>Nombre<input type="text" id="serviceName" required></label>
+      <label>Descripción<textarea id="serviceDescription" rows="2"></textarea></label>
+      <div class="form-row">
+        <label>Duración (min)<input type="number" id="serviceDuration" min="5" step="5" value="30" required></label>
+        <label>Precio<input type="number" id="servicePrice" min="0" step="0.01" value="0" required></label>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL CLIENTE ============ -->
+<div id="clientModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle" id="clientModalTitle">Nuevo Cliente</h3>
+      <button class="icon-btn" onclick="closeModal('clientModal')">✕</button>
+    </div>
+    <form id="clientForm">
+      <input type="hidden" id="clientId">
+      <div class="form-row">
+        <label>Nombre<input type="text" id="clientFirstName" required></label>
+        <label>Apellido<input type="text" id="clientLastName"></label>
+      </div>
+      <label>Teléfono<input type="tel" id="clientPhone" placeholder="+591 ..."></label>
+      <label>Fecha de nacimiento<input type="date" id="clientBirthdate"></label>
+      <label>Último tema de conversación<textarea id="clientConversation" rows="2" placeholder="Ej: fan del Barcelona, viaja a Brasil en marzo…"></textarea></label>
+      <label>Notas<textarea id="clientNotes" rows="2"></textarea></label>
+      <button type="submit" class="btn-primary" style="width:100%">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<!-- ============ MODAL DETALLE CLIENTE ============ -->
+<div id="clientDetailModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle">Detalle del Cliente</h3>
+      <button class="icon-btn" onclick="closeModal('clientDetailModal')">✕</button>
+    </div>
+    <div id="clientDetailBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* ==========================================================
+   CONFIG — cambia estas 2 líneas por tus credenciales
+   ========================================================== */
+const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
+const BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const state = {
+  user: null, profile: null,
+  services: [], clients: [],
+  currentView: 'services', searchQuery: ''
+};
+
+const $  = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+/* ==========================================================
+   UTILS
+   ========================================================== */
+function showToast(msg, type='info'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  setTimeout(() => t.classList.add('hidden'), 3200);
+}
+function esc(s){
+  if(s==null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function bufToB64(b){ return btoa(String.fromCharCode(...new Uint8Array(b))); }
+function b64ToBuf(b){ return Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer; }
+
+/* ==========================================================
+   THEME
+   ========================================================== */
+function initTheme(){
+  const t = localStorage.getItem('theme') || 'dark';
+  document.documentElement.setAttribute('data-theme', t);
+  updateThemeIcon();
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const next = cur==='dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  updateThemeIcon();
+}
+function updateThemeIcon(){
+  const isDark = document.documentElement.getAttribute('data-theme')==='dark';
+  $('#themeToggle').textContent = isDark ? '☀' : '🌙';
+}
+
+/* ==========================================================
+   AUTH
+   ========================================================== */
+async function checkSession(){
+  const { data:{ session } } = await supabase.auth.getSession();
+  if(session){
+    state.user = session.user;
+    await loadProfile();
+    enterApp();
+  } else {
+    showLogin();
+  }
+}
+async function loadProfile(){
+  const { data } = await supabase.from('profiles').select('*').eq('id', state.user.id).single();
+  state.profile = data;
+}
+async function loginWithPassword(email, password){
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if(error){ showToast('Error: ' + error.message, 'error'); return; }
+  state.user = data.user;
+  await loadProfile();
+  enterApp();
+  showToast('Bienvenido ✓', 'success');
+}
+async function logout(){
+  await supabase.auth.signOut();
+  state.user = null; state.profile = null;
+  $('#appScreen').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  showToast('Sesión cerrada');
+}
+function showLogin(){
+  $('#loginScreen').classList.remove('hidden');
+  $('#appScreen').classList.add('hidden');
+  checkFingerprintAvailable();
+}
+function enterApp(){
+  $('#loginScreen').classList.add('hidden');
+  $('#appScreen').classList.remove('hidden');
+  loadServices();
+  loadClients();
+  checkFingerprintAvailable();
+}
+
+/* ==========================================================
+   HUELLA (WebAuthn)
+   ========================================================== */
+function checkFingerprintAvailable(){
+  const hasCred = !!localStorage.getItem('webauthn_cred_id');
+  const loginBtn = $('#fingerprintBtn');
+  const toggleBtn = $('#fingerprintToggle');
+  if(!loginBtn || !toggleBtn) return;
+  if(hasCred){
+    loginBtn.classList.remove('hidden');
+    toggleBtn.classList.add('hidden');
+  } else {
+    loginBtn.classList.add('hidden');
+    if(state.user) toggleBtn.classList.remove('hidden');
+  }
+}
+async function enableFingerprint(){
+  if(!window.PublicKeyCredential){ showToast('Este dispositivo no soporta huella','error'); return; }
+  if(!window.isSecureContext){ showToast('La huella requiere HTTPS o localhost','error'); return; }
+  try {
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        rp: { name:'Barber Panel', id: location.hostname },
+        user: {
+          id: new TextEncoder().encode(state.user.id),
+          name: state.user.email,
+          displayName: state.user.email
+        },
+        pubKeyCredParams: [
+          { type:'public-key', alg:-7 },
+          { type:'public-key', alg:-257 }
+        ],
+        authenticatorSelection: {
+          authenticatorAttachment:'platform',
+          userVerification:'required',
+          residentKey:'preferred'
+        },
+        timeout: 60000,
+        attestation: 'none'
+      }
+    });
+    if(cred){
+      localStorage.setItem('webauthn_cred_id', bufToB64(cred.rawId));
+      showToast('Huella activada ✓','success');
+      checkFingerprintAvailable();
+    }
+  } catch(err){
+    console.error(err);
+    showToast('No se pudo activar la huella','error');
+  }
+}
+async function loginWithFingerprint(){
+  const credId = localStorage.getItem('webauthn_cred_id');
+  if(!credId) return;
+  try {
+    const assertion = await navigator.credentials.get({
+      publicKey: {
+        challenge: crypto.getRandomValues(new Uint8Array(32)),
+        allowCredentials: [{ type:'public-key', id: b64ToBuf(credId) }],
+        userVerification:'required',
+        timeout: 60000
+      }
+    });
+    if(assertion){
+      const { data:{ session } } = await supabase.auth.getSession();
+      if(session){
+        state.user = session.user;
+        await loadProfile();
+        enterApp();
+        showToast('Huella verificada ✓','success');
+      } else {
+        showToast('Sesión expirada. Ingresa tu contraseña.','error');
+      }
+    }
+  } catch(err){
+    console.error(err);
+    showToast('Huella no reconocida','error');
+  }
+}
+
+/* ==========================================================
+   VIEWS
+   ========================================================== */
+function switchView(view){
+  state.currentView = view;
+  $$('.view').forEach(v => v.classList.remove('active'));
+  $$('.nav-btn').forEach(b => b.classList.remove('active'));
+  $('#'+view+'View').classList.add('active');
+  $(`.nav-btn[data-view="${view}"]`).classList.add('active');
+}
+
+/* ==========================================================
+   SERVICIOS
+   ========================================================== */
+async function loadServices(){
+  const { data, error } = await supabase.from('services')
+    .select('*').eq('barbershop_id', BARBERSHOP_ID).order('name');
+  if(error){ showToast('Error cargando servicios','error'); return; }
+  state.services = data || [];
+  renderServices();
+}
+function renderServices(){
+  const list = $('#servicesList');
+  $('#servicesCount').textContent = `${state.services.length} servicios`;
+  if(!state.services.length){
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">✂</div><p>No hay servicios aún</p></div>`;
+    return;
+  }
+  list.innerHTML = state.services.map(s => `
+    <div class="card" onclick="openServiceModal('${s.id}')">
+      <div class="card-main">
+        <h3 class="card-title">${esc(s.name)}</h3>
+        ${s.description ? `<p class="card-desc">${esc(s.description)}</p>` : ''}
+        <div class="card-meta">
+          <span>⏱ ${s.duration_minutes} min</span>
+          <span class="price">$${Number(s.price).toFixed(2)}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+function openServiceModal(id=null){
+  const isEdit = !!id;
+  $('#serviceModalTitle').textContent = isEdit ? 'Editar Servicio' : 'Nuevo Servicio';
+  if(isEdit){
+    const s = state.services.find(x => x.id===id);
+    if(!s) return;
+    $('#serviceId').value = s.id;
+    $('#serviceName').value = s.name;
+    $('#serviceDescription').value = s.description || '';
+    $('#serviceDuration').value = s.duration_minutes;
+    $('#servicePrice').value = s.price;
+  } else {
+    $('#serviceForm').reset();
+    $('#serviceId').value = '';
+    $('#serviceDuration').value = 30;
+    $('#servicePrice').value = 0;
+  }
+  $('#serviceModal').classList.remove('hidden');
+}
+async function saveService(e){
+  e.preventDefault();
+  const id = $('#serviceId').value;
+  const payload = {
+    barbershop_id: BARBERSHOP_ID,
+    name: $('#serviceName').value.trim(),
+    description: $('#serviceDescription').value.trim() || null,
+    duration_minutes: parseInt($('#serviceDuration').value),
+    price: parseFloat($('#servicePrice').value)
+  };
+  let error;
+  if(id) ({ error } = await supabase.from('services').update(payload).eq('id', id));
+  else   ({ error } = await supabase.from('services').insert(payload));
+  if(error){ showToast('Error: ' + error.message,'error'); return; }
+  closeModal('serviceModal');
+  showToast(id ? 'Servicio actualizado ✓' : 'Servicio creado ✓','success');
+  loadServices();
+}
+
+/* ==========================================================
+   CLIENTES
+   ========================================================== */
+async function loadClients(){
+  let q = supabase.from('clients').select('*')
+    .eq('barbershop_id', BARBERSHOP_ID)
+    .order('created_at', { ascending:false });
+  if(state.searchQuery){
+    q = q.or(`first_name.ilike.%${state.searchQuery}%,last_name.ilike.%${state.searchQuery}%,phone.ilike.%${state.searchQuery}%`);
+  }
+  const { data, error } = await q;
+  if(error){ showToast('Error cargando clientes','error'); return; }
+  state.clients = data || [];
+  renderClients();
+}
+function getLevel(visits){
+  if(visits >= 25) return { label:'Oro',   cls:'gold',   icon:'👑' };
+  if(visits >= 10) return { label:'Plata', cls:'silver', icon:'⭐' };
+  return              { label:'Bronce',cls:'bronze', icon:'🎖' };
+}
+function renderClients(){
+  const list = $('#clientsList');
+  $('#clientsCount').textContent = `${state.clients.length} clientes`;
+  if(!state.clients.length){
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">👥</div><p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
+    return;
+  }
+  list.innerHTML = state.clients.map(c => {
+    const lvl = getLevel(c.loyalty_visits);
+    const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
+    const bday = c.birthdate ? formatBirthday(c.birthdate) : '';
+    return `
+      <div class="card" onclick="openClientDetail('${c.id}')">
+        <div class="client-avatar">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
+        <div class="card-main">
+          <h3 class="card-title">${esc(name)}</h3>
+          <div class="card-meta">
+            ${c.phone ? `<span>📱 ${esc(c.phone)}</span>` : ''}
+            ${bday ? `<span>🎂 ${bday}</span>` : ''}
+          </div>
+          ${c.last_conversation_topic ? `<p class="card-topic">💬 ${esc(c.last_conversation_topic)}</p>` : ''}
+        </div>
+        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${lvl.icon}</div>
+      </div>
+    `;
+  }).join('');
+}
+function formatBirthday(d){
+  const dt = new Date(d + 'T00:00:00');
+  const now = new Date();
+  const age = now.getFullYear() - dt.getFullYear();
+  return `${dt.toLocaleDateString('es',{day:'numeric',month:'short'})} (${age} años)`;
+}
+function formatDate(d){
+  return new Date(d + 'T00:00:00').toLocaleDateString('es',{day:'numeric',month:'long',year:'numeric'});
+}
+function calcAge(d){
+  const dt = new Date(d + 'T00:00:00'), n = new Date();
+  let a = n.getFullYear() - dt.getFullYear();
+  if(n.getMonth() < dt.getMonth() || (n.getMonth()===dt.getMonth() && n.getDate()<dt.getDate())) a--;
+  return a;
+}
+function daysToBday(d){
+  const dt = new Date(d + 'T00:00:00'), n = new Date();
+  let next = new Date(n.getFullYear(), dt.getMonth(), dt.getDate());
+  if(next < new Date(n.getFullYear(), n.getMonth(), n.getDate())) next.setFullYear(n.getFullYear()+1);
+  return Math.ceil((next - n) / 86400000);
+}
+function openClientModal(id=null){
+  const isEdit = !!id;
+  $('#clientModalTitle').textContent = isEdit ? 'Editar Cliente' : 'Nuevo Cliente';
+  if(isEdit){
+    const c = state.clients.find(x => x.id===id);
+    if(!c) return;
+    $('#clientId').value = c.id;
+    $('#clientFirstName').value = c.first_name;
+    $('#clientLastName').value = c.last_name || '';
+    $('#clientPhone').value = c.phone || '';
+    $('#clientBirthdate').value = c.birthdate || '';
+    $('#clientConversation').value = c.last_conversation_topic || '';
+    $('#clientNotes').value = c.notes || '';
+  } else {
+    $('#clientForm').reset();
+    $('#clientId').value = '';
+  }
+  $('#clientModal').classList.remove('hidden');
+}
+async function saveClient(e){
+  e.preventDefault();
+  const id = $('#clientId').value;
+  const payload = {
+    barbershop_id: BARBERSHOP_ID,
+    first_name: $('#clientFirstName').value.trim(),
+    last_name: $('#clientLastName').value.trim() || null,
+    phone: $('#clientPhone').value.trim() || null,
+    birthdate: $('#clientBirthdate').value || null,
+    last_conversation_topic: $('#clientConversation').value.trim() || null,
+    notes: $('#clientNotes').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  let error;
+  if(id) ({ error } = await supabase.from('clients').update(payload).eq('id', id));
+  else   ({ error } = await supabase.from('clients').insert(payload));
+  if(error){ showToast('Error: ' + error.message,'error'); return; }
+  closeModal('clientModal');
+  showToast(id ? 'Cliente actualizado ✓' : 'Cliente creado ✓','success');
+  loadClients();
+}
+function openClientDetail(id){
+  const c = state.clients.find(x => x.id===id);
+  if(!c) return;
+  const lvl = getLevel(c.loyalty_visits);
+  const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
+  const age = c.birthdate ? calcAge(c.birthdate) : null;
+  const d2b = c.birthdate ? daysToBday(c.birthdate) : null;
+  const bdayExtra = d2b===0 ? ' — ¡Hoy! 🎉' : (d2b < 30 ? ` — en ${d2b} días` : '');
+  $('#clientDetailBody').innerHTML = `
+    <div class="detail-header">
+      <div class="client-avatar large">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
+      <h2>${esc(name)}</h2>
+      ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn-primary btn-sm">📞 Llamar</a>` : ''}
+    </div>
+    <div class="detail-section">
+      <div class="detail-row"><span>📱</span><span>${esc(c.phone || 'Sin teléfono')}</span></div>
+      ${c.birthdate ? `<div class="detail-row"><span>🎂</span><span>${formatDate(c.birthdate)} (${age} años)${bdayExtra}</span></div>` : ''}
+    </div>
+    <div class="loyalty-card ${lvl.cls}">
+      <div class="loyalty-icon">${lvl.icon}</div>
+      <div class="loyalty-info">
+        <h3 class="font-subtitle">${lvl.label}</h3>
+        <p>${c.loyalty_visits} visitas · ${c.loyalty_points} puntos</p>
+      </div>
+    </div>
+    ${c.last_conversation_topic ? `<div class="detail-section"><h4>💬 Último tema</h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
+    ${c.notes ? `<div class="detail-section"><h4>📝 Notas</h4><p>${esc(c.notes)}</p></div>` : ''}
+    <div class="detail-actions">
+      <button class="btn-secondary" onclick="closeModal('clientDetailModal'); openClientModal('${c.id}')">✏ Editar</button>
+      <button class="btn-danger" onclick="deleteClient('${c.id}')">🗑 Eliminar</button>
+    </div>
+  `;
+  $('#clientDetailModal').classList.remove('hidden');
+}
+async function deleteClient(id){
+  if(!confirm('¿Eliminar este cliente?')) return;
+  const { error } = await supabase.from('clients').delete().eq('id', id);
+  if(error){ showToast('Error','error'); return; }
+  closeModal('clientDetailModal');
+  showToast('Cliente eliminado','success');
+  loadClients();
+}
+
+/* ==========================================================
+   EVENTS
+   ========================================================== */
+function bindEvents(){
+  $('#loginForm').addEventListener('submit', e => {
+    e.preventDefault();
+    loginWithPassword($('#loginEmail').value, $('#loginPassword').value);
+  });
+  $('#fingerprintBtn').addEventListener('click', loginWithFingerprint);
+  $('#fingerprintToggle').addEventListener('click', enableFingerprint);
+  $('#themeToggle').addEventListener('click', toggleTheme);
+  $('#logoutBtn').addEventListener('click', logout);
+  $$('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+
+  let t;
+  $('#clientSearch').addEventListener('input', e => {
+    clearTimeout(t);
+    state.searchQuery = e.target.value.trim();
+    t = setTimeout(loadClients, 300);
+  });
+
+  $('#serviceForm').addEventListener('submit', saveService);
+  $('#clientForm').addEventListener('submit', saveClient);
+
+  $$('.modal').forEach(m => m.addEventListener('click', e => {
+    if(e.target === m) m.classList.add('hidden');
+  }));
+}
+
+/* ==========================================================
+   INIT
+   ========================================================== */
+initTheme();
+bindEvents();
+checkSession();
+</script>
+</body>
+</html>
