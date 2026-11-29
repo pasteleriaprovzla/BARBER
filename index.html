@@ -3334,7 +3334,17 @@ function fallbackPlanStatus(){
     limits:{max_barbers:1,max_services:5,max_clients:30,max_appointments_month:50},
     usage:{services:state.services.length,clients:state.clients.length,barbers:state.barbers.length,appointments_this_month:0},
     can_add:{service:true,client:true,barber:true,appointment:true},
-    is_expired:false, is_trialing:true, features:{}
+    is_expired:false, is_trialing:true,
+    // Reportes y métricas disponibles en plan gratuito / trial
+    features:{
+      reports_basic: true,           // KPIs + gráfico de ingresos
+      reports_charts: true,          // gráficos de estados y servicios
+      reports_top_clients: true,    // top clientes
+      reports_top_services: true,    // top servicios
+      reports_barber_perf: true,     // rendimiento por barbero
+      reports_csv_export: true,      // exportar CSV
+      reports_range_filters: true    // filtros de fecha (mes / 30d / año / todo)
+    }
   };
 }
 
@@ -3451,7 +3461,14 @@ let revenueChart = null, statusChart = null, servicesChart = null;
 async function loadReports(){
   showFullscreenLoader('Cargando reportes...');
   try {
+    // Asegura que las listas de appointments, clients, services estén cargadas
+    if(!state.appointments.length) await loadAppointments();
+    if(!state.clients.length) await loadClients();
+    if(!state.services.length) await loadServices();
+    if(!state.barbers.length) await loadBarbers();
+
     await loadReportData();
+    renderReportNotice();
     renderReportKpis();
     renderRevenueChart();
     renderStatusChart();
@@ -3464,46 +3481,220 @@ async function loadReports(){
   } finally { hideFullscreenLoader(); }
 }
 
+/* Cartel informativo para plan free / trial */
+function renderReportNotice(){
+  const container = $('#reportsNotice');
+  if(!container) return;
+  const ps = state.planStatus || {};
+  if(ps.is_trialing){
+    const days = ps.days_left_trial != null ? ps.days_left_trial : 14;
+    const cls = days <= 3 ? 'warn' : '';
+    container.innerHTML = `
+      <div class="notice ${cls}">
+        <span class="i" data-i="star" data-size="17"></span>
+        <span>Estás en <strong>prueba gratuita</strong> con reportes completos. Te quedan <strong>${days} días</strong> para ver tus métricas sin límite.</span>
+      </div>`;
+  } else if(ps.plan === 'free' && !ps.is_expired){
+    container.innerHTML = `
+      <div class="notice success">
+        <span class="i" data-i="check" data-size="17"></span>
+        <span>Estás en el <strong>plan gratuito</strong>. Tus reportes están disponibles para que veas el movimiento de tu barbería.</span>
+      </div>`;
+  } else if(ps.is_expired){
+    container.innerHTML = `
+      <div class="notice warn">
+        <span class="i" data-i="alert" data-size="17"></span>
+        <span>Tu plan venció. Los reportes muestran datos hasta la fecha de vencimiento. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span>
+      </div>`;
+  } else {
+    container.innerHTML = '';
+  }
+  renderIcons(container);
+}
+
 async function loadReportData(){
   const start = reportDateRange();
   const end = new Date();
+  const startDate = new Date(start);
+  const endDate = end;
 
-  // Dashboard KPIs
-  try {
-    const kpiResp = await sb.rpc('get_dashboard_kpis', { p_start: start, p_end: end.toISOString() });
-    if(kpiResp.data) state.reportKpis = kpiResp.data;
-  } catch(e){ /* use app-level computation */ }
+  /* Estrategia: SIEMPRE calcular localmente desde state.appointments / state.clients / state.services.
+     Esto funciona para cualquier plan (incluido free / trial) sin depender de RPCs.
+     Solo usamos los RPCs si el cálculo local devuelve vacío Y los RPCs existen. */
 
-  // Revenue by day
-  try {
-    const revResp = await sb.rpc('get_revenue_report', { p_start: start, p_end: end.toISOString() });
-    if(revResp.data) state.revenueData = revResp.data;
-  } catch(e){ /* compute locally */ }
+  state.reportKpis = computeKpisLocal(startDate, endDate);
+  state.revenueData = computeRevenueLocal(startDate, endDate);
+  state.topClients = computeTopClientsLocal(startDate, endDate);
+  state.topServices = computeTopServicesLocal(startDate, endDate);
+  state.barberPerf = computeBarberPerfLocal(startDate, endDate);
 
-  // Top clients
-  try {
-    const topCliResp = await sb.rpc('get_top_clients');
-    if(topCliResp.data) state.topClients = topCliResp.data;
-  } catch(e){ /* compute locally */ }
+  // Si el cálculo local no encontró nada, intentamos los RPCs como respaldo
+  const hasLocalData = state.reportKpis.appointments > 0 || state.revenueData.length > 0 || state.topClients.length > 0 || state.topServices.length > 0;
 
-  // Top services
-  try {
-    const topSvcResp = await sb.rpc('get_top_services');
-    if(topSvcResp.data) state.topServices = topSvcResp.data;
-  } catch(e){ /* compute locally */ }
+  if(!hasLocalData){
+    try {
+      const kpiResp = await sb.rpc('get_dashboard_kpis', { p_start: start, p_end: end.toISOString() });
+      if(kpiResp.data && !kpiResp.error && kpiResp.data.appointments > 0){
+        state.reportKpis = kpiResp.data;
+      }
+    } catch(e){ /* keep local */ }
 
-  // Barber performance
-  try {
-    const perfResp = await sb.rpc('get_barber_performance', { p_start: start, p_end: end.toISOString() });
-    if(perfResp.data) state.barberPerf = perfResp.data;
-  } catch(e){ /* compute locally */ }
+    try {
+      const revResp = await sb.rpc('get_revenue_report', { p_start: start, p_end: end.toISOString() });
+      if(revResp.data && !revResp.error && Array.isArray(revResp.data) && revResp.data.length){
+        state.revenueData = revResp.data;
+      }
+    } catch(e){ /* keep local */ }
 
-  // Fill defaults
-  state.reportKpis = state.reportKpis || {};
-  state.revenueData = state.revenueData || [];
-  state.topClients = state.topClients || [];
-  state.topServices = state.topServices || [];
-  state.barberPerf = state.barberPerf || [];
+    try {
+      const topCliResp = await sb.rpc('get_top_clients');
+      if(topCliResp.data && !topCliResp.error && Array.isArray(topCliResp.data) && topCliResp.data.length){
+        state.topClients = topCliResp.data;
+      }
+    } catch(e){ /* keep local */ }
+
+    try {
+      const topSvcResp = await sb.rpc('get_top_services');
+      if(topSvcResp.data && !topSvcResp.error && Array.isArray(topSvcResp.data) && topSvcResp.data.length){
+        state.topServices = topSvcResp.data;
+      }
+    } catch(e){ /* keep local */ }
+
+    try {
+      const perfResp = await sb.rpc('get_barber_performance', { p_start: start, p_end: end.toISOString() });
+      if(perfResp.data && !perfResp.error && Array.isArray(perfResp.data) && perfResp.data.length){
+        state.barberPerf = perfResp.data;
+      }
+    } catch(e){ /* keep local */ }
+  }
+}
+
+/* ============================================================
+   Cálculo local de métricas (fallback cuando no hay RPCs)
+   Funciona con los datos ya cargados en state.appointments,
+   state.clients, state.services — perfecto para plan free / trial
+   ============================================================ */
+function computeKpisLocal(start, end){
+  const appts = (state.appointments || []).filter(a => {
+    if(!a.appointment_date) return false;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    return d >= start && d <= end;
+  });
+  const completed = appts.filter(a => a.status === 'completed');
+  const cancelled = appts.filter(a => a.status === 'cancelled');
+  const pending = appts.filter(a => a.status === 'pending');
+  const confirmed = appts.filter(a => a.status === 'confirmed');
+  const revenue = completed.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+  const ticket = completed.length ? revenue / completed.length : 0;
+
+  // Clientes nuevos en el período
+  const startStr = ymd(start);
+  const endStr = ymd(end);
+  const newClients = (state.clients || []).filter(c => {
+    if(!c.created_at) return false;
+    try {
+      const d = new Date(c.created_at);
+      return d >= start && d <= end;
+    } catch(e){ return false; }
+  }).length;
+
+  return {
+    appointments: appts.length,
+    completed: completed.length,
+    pending: pending.length,
+    confirmed: confirmed.length,
+    cancelled: cancelled.length,
+    revenue: revenue,
+    ticket: ticket,
+    new_clients: newClients
+  };
+}
+
+function computeRevenueLocal(start, end){
+  // Agrupa por día dentro del rango, solo reservas completadas
+  const byDay = {};
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date || a.status !== 'completed') continue;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    if(d < start || d > end) continue;
+    const key = a.appointment_date;
+    if(!byDay[key]) byDay[key] = { day: key, revenue: 0, completed: 0, cancelled: 0, pending: 0, appointments: 0 };
+    byDay[key].revenue += Number(a.price) || 0;
+    byDay[key].completed += 1;
+  }
+  // También cuenta otras estados por día para enriquecer
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date) continue;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    if(d < start || d > end) continue;
+    const key = a.appointment_date;
+    if(!byDay[key]) byDay[key] = { day: key, revenue: 0, completed: 0, cancelled: 0, pending: 0, appointments: 0 };
+    byDay[key].appointments += 1;
+    if(a.status === 'cancelled') byDay[key].cancelled += 1;
+    if(a.status === 'pending') byDay[key].pending += 1;
+  }
+  return Object.values(byDay).sort((a, b) => a.day.localeCompare(b.day));
+}
+
+function computeTopClientsLocal(start, end){
+  const map = {};
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date || a.status === 'cancelled') continue;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    if(d < start || d > end) continue;
+    // Identifica al cliente: por client_id, o por client_name como fallback
+    const clientId = a.client_id || ('name:' + (a.client_name || 'unknown'));
+    if(!map[clientId]){
+      let name = a.client_name || 'Cliente';
+      const c = a.client_id ? state.clientsMap?.get(a.client_id) : null;
+      if(c) name = [c.first_name, c.last_name].filter(Boolean).join(' ');
+      map[clientId] = { client_id: a.client_id, full_name: name, total_spent: 0, visits: 0 };
+    }
+    if(a.status === 'completed'){
+      map[clientId].total_spent += Number(a.price) || 0;
+      map[clientId].visits += 1;
+    }
+  }
+  return Object.values(map).sort((a, b) => b.total_spent - a.total_spent).slice(0, 10);
+}
+
+function computeTopServicesLocal(start, end){
+  const map = {};
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date || a.status !== 'completed') continue;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    if(d < start || d > end) continue;
+    if(!a.service_id) continue;
+    const svc = state.servicesMap?.get(a.service_id);
+    if(!svc) continue;
+    if(!map[a.service_id]){
+      map[a.service_id] = { service_id: a.service_id, name: svc.name, revenue: 0, count: 0 };
+    }
+    map[a.service_id].revenue += Number(a.price) || 0;
+    map[a.service_id].count += 1;
+  }
+  return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
+}
+
+function computeBarberPerfLocal(start, end){
+  const map = {};
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date) continue;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    if(d < start || d > end) continue;
+    if(!a.barber_id) continue;
+    const b = state.barbersMap?.get(a.barber_id);
+    if(!b) continue;
+    if(!map[a.barber_id]){
+      map[a.barber_id] = { barber_id: a.barber_id, full_name: b.full_name, revenue: 0, completed: 0, total: 0 };
+    }
+    map[a.barber_id].total += 1;
+    if(a.status === 'completed'){
+      map[a.barber_id].completed += 1;
+      map[a.barber_id].revenue += Number(a.price) || 0;
+    }
+  }
+  return Object.values(map).sort((a, b) => b.revenue - a.revenue);
 }
 
 function reportDateRange(){
@@ -3519,17 +3710,20 @@ function reportDateRange(){
 
 function setReportRange(range){
   state.reportRange = range;
-  $$('.chip[data-report-range]').forEach(c => c.classList.toggle('active', c.dataset.range === range));
+  $$('.chip[data-report-range]').forEach(c => c.classList.toggle('active', c.dataset.reportRange === range));
   loadReports();
 }
 
 function renderReportKpis(){
   const kpis = state.reportKpis || {};
-  $('#kpiRevenue').textContent = '$';
-  $('#kpiRevenueSub').textContent = kpis.completed ? `${kpis.completed} completadas` : '';
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyFmt = v => (currency ? currency + ' ' : '$') + Number(v || 0).toFixed(0);
+
+  $('#kpiRevenue').textContent = moneyFmt(kpis.revenue || 0);
+  $('#kpiRevenueSub').textContent = kpis.completed ? `${kpis.completed} completadas` : 'sin reservas completadas';
   $('#kpiAppointments').textContent = kpis.appointments || 0;
-  $('#kpiAppointmentsSub').textContent = `${kpis.pending || 0} pendientes`;
-  $('#kpiTicket').textContent = '$';
+  $('#kpiAppointmentsSub').textContent = `${kpis.pending || 0} pendientes · ${kpis.cancelled || 0} canceladas`;
+  $('#kpiTicket').textContent = moneyFmt(kpis.ticket || 0);
   $('#kpiNewClients').textContent = kpis.new_clients || 0;
 }
 
@@ -3569,26 +3763,40 @@ function renderRevenueChart(){
 function renderStatusChart(){
   const el = $('#statusChart');
   if(!el) return;
+  const kpis = state.reportKpis || {};
+  const labels = ['Completadas','Confirmadas','Pendientes','Canceladas'];
+  const data = [kpis.completed||0, kpis.confirmed||0, kpis.pending||0, kpis.cancelled||0];
+  const colors = ['#2ecc71','var(--accent)','#f59e0b','var(--danger)'];
   if(window.Chart){
     if(statusChart) statusChart.destroy();
-    const kpis = state.reportKpis || {};
-    const labels = ['Pendientes','Confirmadadas','Canceladas'];
-    const data = [kpis.pending||0, kpis.confirmed||0, kpis.completed||0, kpis.cancelled||0];
-    const colors = ['#f59e0b','var(--accent)','var(--success)','var(--danger)'];
     statusChart = new Chart(el, {
       type:'doughnut',
       data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:0 }]},
       options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:'#888',boxWidth:12,padding:8}}} }
     });
+  } else {
+    // Fallback: lista de estados con barras
+    const max = Math.max(...data, 1);
+    el.parentElement.querySelector('.chart-wrap.short').innerHTML = data.map((v, i) => `
+      <div style="margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+          <span style="color:${colors[i]}">${labels[i]}</span>
+          <strong>${v}</strong>
+        </div>
+        <div style="height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden">
+          <div style="height:100%;width:${(v/max)*100}%;background:${colors[i]};border-radius:99px"></div>
+        </div>
+      </div>
+    `).join('');
   }
 }
 
 function renderServicesChart(){
   const el = $('#servicesChart');
   if(!el) return;
+  const tops = (state.topServices||[]).slice(0,5);
   if(window.Chart){
     if(servicesChart) servicesChart.destroy();
-    const tops = (state.topServices||[]).slice(0,5);
     servicesChart = new Chart(el, {
       type:'bar',
       data:{
@@ -3600,6 +3808,21 @@ function renderServicesChart(){
         scales:{x:{beginAtZero:true,ticks:{color:'#888'}},y:{ticks:{color:'#888'}}}
       }
     });
+  } else {
+    const max = Math.max(...(tops||[]).map(s => s.revenue||0), 1);
+    el.parentElement.querySelector('.chart-wrap.short').innerHTML = tops.length
+      ? tops.map(s => `
+        <div style="margin-bottom:10px">
+          <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px">
+            <span>${esc(s.name||'?')}</span>
+            <strong>$${Number(s.revenue||0).toFixed(0)}</strong>
+          </div>
+          <div style="height:7px;border-radius:99px;background:var(--surface-2);overflow:hidden">
+            <div style="height:100%;width:${((s.revenue||0)/max)*100}%;background:var(--accent);border-radius:99px"></div>
+          </div>
+        </div>
+      `).join('')
+      : '<div class="chart-fallback">Aún no hay servicios con reservas completadas en el período.</div>';
   }
 }
 
@@ -3608,13 +3831,13 @@ function renderBarberPerformance(){
   if(!container) return;
   const perf = state.barberPerf || [];
   if(!perf.length){
-    container.innerHTML = '<div class="chart-fallback">Sin datos de rendimiento aún</div>';
+    container.innerHTML = '<div class="chart-fallback">Sin barberos con reservas en el período. Asigna barberos a las reservas para ver el rendimiento.</div>';
     return;
   }
   container.innerHTML = perf.map(p => `
     <div class="simple-row">
       <strong>${esc(p.full_name||'?')}</strong>
-      <span class="muted">${p.completed||0} completadas</span>
+      <span class="muted">${p.completed||0}/${p.total||0} completadas</span>
       <strong style="color:var(--accent)">$${Number(p.revenue||0).toFixed(0)}</strong>
     </div>
   `).join('');
@@ -3625,7 +3848,7 @@ function renderTopClients(){
   if(!container) return;
   const clients = state.topClients || [];
   if(!clients.length){
-    container.innerHTML = '<div class="chart-fallback">Sin datos aún</div>';
+    container.innerHTML = '<div class="chart-fallback">Aún no hay clientes con reservas completadas en el período.</div>';
     return;
   }
   container.innerHTML = clients.slice(0,5).map(c => `
