@@ -12,6 +12,7 @@
 <link rel="preconnect" href="https://lzeulzoztkpljvqjdxak.supabase.co" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
 <style>
 /* ============================================================
@@ -48,7 +49,7 @@
 }
 
 /* ============================================================
-   RESET + OPTIMIZACIÓN TÁCTIL (SIN CUADRO AZUL NI RETRASO)
+   RESET + OPTIMIZACIÓNNSN TónCTIL (SIN CUADRO AZUL NI RETRASO)
    ============================================================ */
 *,*::before,*::after{
   box-sizing:border-box;
@@ -110,7 +111,7 @@ select{
 .font-body{font-family:'Inter',sans-serif}
 
 /* ============================================================
-   ICONS — sistema de iconos SVG
+   ICONS ónsistema de iconos SVG
    ============================================================ */
 .i{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;flex-shrink:0;line-height:0}
 .i svg{width:100%;height:100%;display:block;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -183,7 +184,7 @@ select{
 }
 
 /* ============================================================
-   AUTH SCREEN + BOTÓN DE HUELLA ELEGANTE
+   AUTH SCREEN + BOTÓNNSN DE HUELLA ELEGANTE
    ============================================================ */
 .auth-screen{
   min-height:100dvh; display:grid; place-items:center;
@@ -216,7 +217,7 @@ select{
 .auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
 .auth-hint{font-size:12px;color:var(--text-muted);margin-top:18px;line-height:1.5;padding:12px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border)}
 
-/* Separador elegante para biometría */
+/* Separador elegante para biometrón
 .biometric-wrap{
   margin-top:4px;
   display:flex;
@@ -233,7 +234,7 @@ select{
   content:''; flex:1; height:1px; background:var(--border);
 }
 
-/* Nuevo botón biométrico de lujo */
+/* Nuevo botónbiométricoco de lujo */
 .btn-biometric{
   width:100%; padding:12px 16px; border-radius:18px;
   background:linear-gradient(145deg, var(--surface-2), var(--surface));
@@ -284,7 +285,7 @@ select{
 }
 .btn-unlink-bio:active{opacity:1}
 
-/* Estado activo del botón de huella en la barra superior */
+/* Estado activo del botónde huella en la barra superior */
 .icon-btn.bio-enabled{
   border-color:color-mix(in srgb, var(--accent) 60%, var(--border));
   color:var(--accent);
@@ -796,6 +797,311 @@ form label input,form label textarea,form label select{margin-top:8px}
     transition-duration:.01ms!important;
   }
 }
+/* ============================================================
+   SPRINTS 2-6 ónPLANES, EQUIPO, REPORTES, NOTIFICACIONES
+   ============================================================ */
+.plan-badge{
+  height:34px; padding:0 11px; border-radius:10px;
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--accent-soft); color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+  font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase;
+  transition:transform .12s var(--ease-spring), border-color .18s;
+}
+.plan-badge:active{transform:scale(.94)}
+.plan-badge.pro{background:rgba(201,169,97,.2); border-color:var(--accent)}
+.plan-badge.expired{background:rgba(231,76,60,.14); color:var(--danger); border-color:rgba(231,76,60,.45)}
+
+.trial-banner{
+  display:flex; align-items:center; gap:10px;
+  padding:10px 16px;
+  background:linear-gradient(90deg, var(--accent-soft), transparent);
+  border-bottom:1px solid var(--border);
+  font-size:12.5px; color:var(--text-muted);
+}
+.trial-banner strong{color:var(--accent); font-weight:700}
+.trial-banner .trial-action{
+  margin-left:auto; color:var(--accent); font-weight:600; font-size:12px;
+  white-space:nowrap;
+}
+.trial-banner.warn{background:linear-gradient(90deg, rgba(231,76,60,.14), transparent)}
+.trial-banner.warn strong{color:var(--danger)}
+
+/* Stats / KPIs */
+.stat-grid{
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px;
+  margin-bottom:16px;
+}
+@media (min-width:700px){ .stat-grid{grid-template-columns:repeat(4,minmax(0,1fr));} }
+.stat-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px;
+  position:relative; overflow:hidden;
+}
+.stat-card::after{
+  content:''; position:absolute; inset:auto -20% -60% auto;
+  width:90px; height:90px; border-radius:50%;
+  background:var(--accent-soft); filter:blur(10px); pointer-events:none;
+}
+.stat-label{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.06em; font-weight:600}
+.stat-value{font-family:'Bebas Neue',sans-serif; font-size:32px; letter-spacing:.03em; line-height:1.1; margin-top:4px}
+.stat-sub{font-size:11px; color:var(--text-muted); margin-top:2px}
+
+.chart-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:18px; padding:16px; margin-bottom:14px;
+}
+.chart-card h3{font-family:'Playfair Display',serif; font-size:16px; margin-bottom:2px}
+.chart-card .chart-sub{font-size:12px; color:var(--text-muted); margin-bottom:12px}
+.chart-wrap{position:relative; width:100%; height:220px}
+.chart-wrap.short{height:190px}
+.chart-fallback{padding:18px; text-align:center; color:var(--text-muted); font-size:13px}
+
+/* Barberos */
+.barber-card{
+  display:flex; align-items:center; gap:13px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px; cursor:pointer;
+  transition:border-color .18s, background .18s, transform .12s;
+}
+.barber-card:active{transform:scale(.98); background:var(--surface-2)}
+.barber-color{
+  width:46px; height:46px; border-radius:14px; flex-shrink:0;
+  display:grid; place-items:center; color:#fff; font-weight:700; font-size:16px;
+  box-shadow:inset 0 -8px 16px rgba(0,0,0,.18);
+}
+.barber-main{flex:1; min-width:0}
+.barber-name{font-family:'Playfair Display',serif; font-weight:700; font-size:16px; margin-bottom:2px}
+.barber-meta{font-size:12px; color:var(--text-muted); display:flex; gap:10px; flex-wrap:wrap}
+.barber-inactive{opacity:.55}
+.barber-state{
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  padding:3px 8px; border-radius:99px; background:var(--surface-2); color:var(--text-muted);
+}
+.barber-state.active{background:rgba(46,204,113,.14); color:var(--success)}
+
+.filter-chips{display:flex; gap:8px; overflow-x:auto; padding:2px 0 14px; scrollbar-width:none}
+.filter-chips::-webkit-scrollbar{display:none}
+.chip{
+  flex-shrink:0; display:inline-flex; align-items:center; gap:6px;
+  padding:8px 12px; border-radius:99px;
+  background:var(--surface); border:1px solid var(--border);
+  color:var(--text-muted); font-size:12px; font-weight:600;
+  transition:background .16s, color .16s, border-color .16s, transform .12s;
+}
+.chip:active{transform:scale(.95)}
+.chip.active{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.chip-dot{width:8px; height:8px; border-radius:50%; flex-shrink:0}
+
+/* Horarios */
+.schedule-list{display:flex; flex-direction:column; gap:8px}
+.schedule-row{
+  display:flex; align-items:center; gap:10px;
+  padding:9px 10px; border-radius:12px; background:var(--surface-2);
+  border:1px solid var(--border);
+}
+.schedule-row.off{opacity:.55}
+.schedule-day{width:34px; font-size:12px; font-weight:700; color:var(--text-muted); text-transform:uppercase}
+.schedule-times{display:flex; align-items:center; gap:6px; flex:1}
+.schedule-times input[type="time"]{
+  padding:7px 8px; border-radius:9px; font-size:12px; min-width:0;
+  background:var(--surface); border:1px solid var(--border);
+}
+.schedule-times span{font-size:11px; color:var(--text-muted)}
+.switch{position:relative; width:38px; height:22px; flex-shrink:0}
+.switch input{position:absolute; opacity:0; width:0; height:0}
+.switch span{
+  position:absolute; inset:0; border-radius:99px; background:var(--surface-2);
+  border:1px solid var(--border); transition:background .18s, border-color .18s;
+}
+.switch span::after{
+  content:''; position:absolute; width:16px; height:16px; border-radius:50%;
+  top:2px; left:2px; background:var(--text-muted);
+  transition:transform .18s var(--ease-spring), background .18s;
+}
+.switch input:checked + span{background:var(--accent-soft); border-color:var(--accent)}
+.switch input:checked + span::after{transform:translateX(16px); background:var(--accent)}
+
+.service-check-grid{display:flex; flex-wrap:wrap; gap:8px}
+.check-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:8px 11px; border-radius:10px; cursor:pointer;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-size:12px; color:var(--text-muted); user-select:none;
+}
+.check-pill input{width:14px; height:14px; accent-color:var(--accent); margin:0}
+.check-pill.checked{border-color:var(--accent); color:var(--text); background:var(--accent-soft)}
+
+/* Planes / billing */
+.plan-grid{display:grid; grid-template-columns:1fr; gap:12px}
+@media (min-width:700px){ .plan-grid{grid-template-columns:repeat(3,1fr);} }
+.plan-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:18px; padding:18px; position:relative;
+  display:flex; flex-direction:column; gap:12px;
+}
+.plan-card.current{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
+.plan-card.featured::before{
+  content:'RECOMENDADO'; position:absolute; top:-9px; right:14px;
+  background:var(--accent); color:var(--bg); font-size:9px; font-weight:800;
+  letter-spacing:.08em; padding:3px 8px; border-radius:99px;
+}
+.plan-name{font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:.06em}
+.plan-price{font-family:'Bebas Neue',sans-serif; font-size:38px; line-height:1}
+.plan-price small{font-family:'Inter',sans-serif; font-size:12px; color:var(--text-muted); font-weight:500}
+.plan-features{list-style:none; display:flex; flex-direction:column; gap:7px; font-size:12.5px; color:var(--text-muted); flex:1}
+.plan-features li{display:flex; gap:7px; align-items:flex-start}
+.plan-features .i{width:14px; height:14px; color:var(--accent); flex-shrink:0; margin-top:1px}
+.plan-current-tag{
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  color:var(--accent);
+}
+
+.usage-list{display:flex; flex-direction:column; gap:12px}
+.usage-row{display:flex; flex-direction:column; gap:5px}
+.usage-label{display:flex; justify-content:space-between; font-size:12px; color:var(--text-muted)}
+.usage-label strong{color:var(--text); font-weight:600}
+.usage-bar{height:7px; border-radius:99px; background:var(--surface-2); overflow:hidden}
+.usage-fill{height:100%; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent-hover)); transition:width .35s var(--ease-out)}
+.usage-fill.full{background:linear-gradient(90deg,#e67e22,var(--danger))}
+.usage-fill.unlimited{width:100%; background:linear-gradient(90deg,var(--accent-soft),var(--accent-soft))}
+
+.history-list{display:flex; flex-direction:column; gap:8px}
+.history-row{
+  display:flex; align-items:center; gap:10px; padding:11px 12px;
+  border-radius:12px; background:var(--surface-2); border:1px solid var(--border);
+}
+.history-icon{
+  width:34px; height:34px; border-radius:10px; flex-shrink:0;
+  display:grid; place-items:center; background:var(--accent-soft); color:var(--accent);
+}
+.history-main{flex:1; min-width:0}
+.history-title{font-size:13px; font-weight:600; text-transform:capitalize}
+.history-sub{font-size:11px; color:var(--text-muted); margin-top:1px}
+.history-amount{font-size:13px; font-weight:700; color:var(--accent); white-space:nowrap}
+
+/* Avisos */
+.notice{
+  display:flex; gap:10px; align-items:flex-start;
+  padding:12px 14px; border-radius:14px; font-size:12.5px; line-height:1.45;
+  background:var(--surface-2); border:1px solid var(--border); color:var(--text-muted);
+  margin-bottom:14px;
+}
+.notice .i{width:17px; height:17px; color:var(--accent); flex-shrink:0; margin-top:1px}
+.notice.warn{background:rgba(231,76,60,.08); border-color:rgba(231,76,60,.3)}
+.notice.warn .i{color:var(--danger)}
+.notice.success{background:rgba(46,204,113,.08); border-color:rgba(46,204,113,.28)}
+.notice.success .i{color:var(--success)}
+.notice strong{color:var(--text)}
+
+/* Link pónblico */
+.link-box{
+  display:flex; gap:8px; align-items:center;
+  background:var(--surface-2); border:1px solid var(--border);
+  border-radius:12px; padding:6px 6px 6px 12px;
+}
+.link-box input{background:transparent; border:none; padding:4px 0; font-size:12px; color:var(--text-muted); box-shadow:none}
+.link-box input:focus{box-shadow:none; background:transparent}
+.qr-box{
+  width:100%; max-width:220px; margin:14px auto 0;
+  background:#fff; border-radius:16px; padding:10px;
+}
+.qr-box img{width:100%; display:block; border-radius:8px}
+
+/* Notificaciones */
+.template-card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:16px; padding:14px; margin-bottom:10px;
+}
+.template-head{display:flex; align-items:center; gap:8px; margin-bottom:8px}
+.template-type{
+  font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+  background:var(--accent-soft); color:var(--accent); padding:3px 8px; border-radius:99px;
+}
+.template-channel{font-size:11px; color:var(--text-muted); text-transform:uppercase; letter-spacing:.05em}
+.template-body{
+  font-size:12.5px; color:var(--text-muted); line-height:1.5;
+  display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden;
+  white-space:pre-line;
+}
+.template-actions{display:flex; gap:8px; margin-top:10px}
+.template-actions button{font-size:12px; padding:7px 10px; border-radius:9px}
+.notif-toggle-row{
+  display:flex; align-items:center; gap:12px; padding:12px 0;
+  border-bottom:1px dashed var(--border);
+}
+.notif-toggle-row:last-child{border-bottom:none}
+.notif-toggle-main{flex:1; min-width:0}
+.notif-toggle-title{font-size:13.5px; font-weight:600}
+.notif-toggle-sub{font-size:11.5px; color:var(--text-muted); margin-top:2px}
+
+/* Másplay:grid; grid-template-columns:1fr 1fr; gap:10px}
+.more-item{
+  display:flex; flex-direction:column; align-items:flex-start; gap:9px;
+  padding:16px; border-radius:16px; text-align:left;
+  background:var(--surface-2); border:1px solid var(--border);
+  transition:border-color .18s, background .18s, transform .12s;
+}
+.more-item:active{transform:scale(.97); background:var(--surface-hover)}
+.more-item .i{width:24px; height:24px; color:var(--accent)}
+.more-item strong{font-size:13.5px; font-weight:600}
+.more-item span{font-size:11px; color:var(--text-muted); line-height:1.35}
+
+/* Overlay plan vencido */
+.expired-overlay{
+  position:fixed; inset:0; z-index:450;
+  background:color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  display:flex; align-items:center; justify-content:center; padding:22px;
+  animation:fadeIn .22s var(--ease-smooth);
+}
+.expired-overlay.hidden{display:none!important}
+.expired-card{
+  width:100%; max-width:420px; text-align:center;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:26px; padding:32px 24px; box-shadow:var(--shadow-lg);
+}
+.expired-card .expired-icon{
+  width:70px; height:70px; border-radius:22px; margin:0 auto 18px;
+  display:grid; place-items:center; color:var(--danger);
+  background:rgba(231,76,60,.12); border:1px solid rgba(231,76,60,.3);
+}
+.expired-card .expired-icon .i{width:34px; height:34px}
+.expired-card h2{font-family:'Playfair Display',serif; font-size:26px; margin-bottom:8px}
+.expired-card p{font-size:13.5px; color:var(--text-muted); line-height:1.55; margin-bottom:22px}
+.expired-card .btn-primary{width:100%}
+.expired-card .btn-secondary{width:100%; margin-top:9px}
+
+/* Tabla simple */
+.simple-table{display:flex; flex-direction:column; gap:6px}
+.simple-row{
+  display:grid; grid-template-columns:1fr auto auto; gap:10px; align-items:center;
+  padding:10px 12px; border-radius:11px; background:var(--surface-2);
+  font-size:12.5px;
+}
+.simple-row .muted{color:var(--text-muted); font-size:11.5px}
+.simple-row strong{font-weight:600}
+
+/* Ajustes de formularios nuevos */
+.form-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+@media (max-width:520px){ .form-grid{grid-template-columns:1fr;} }
+.section-title{
+  font-family:'Playfair Display',serif; font-size:17px; font-weight:700;
+  margin:20px 0 10px;
+}
+.section-title:first-child{margin-top:0}
+.hint{font-size:11.5px; color:var(--text-muted); line-height:1.45; margin-top:6px}
+.small-actions{display:flex; gap:8px; flex-wrap:wrap; margin-top:12px}
+.small-actions button{font-size:12px; padding:8px 11px; border-radius:10px}
+
+@media (hover:hover) and (pointer:fine){
+  .barber-card:hover{border-color:var(--accent); background:var(--surface-2); transform:translateY(-1px)}
+  .plan-card:hover{border-color:var(--accent)}
+  .more-item:hover{border-color:var(--accent); background:var(--surface-hover)}
+  .chip:hover{border-color:var(--accent); color:var(--accent)}
+  .template-card:hover{border-color:var(--accent)}
+}
 </style>
 </head>
 <body>
@@ -812,7 +1118,7 @@ form label input,form label textarea,form label select{margin-top:8px}
     </div>
   </div>
   <div class="splash-loader"></div>
-  <div class="splash-status" id="splashStatus">Verificando sesión…</div>
+  <div class="splash-status" id="splashStatus">Verificando sesión...
 </section>
 
 <!-- ============================================================
@@ -825,13 +1131,13 @@ form label input,form label textarea,form label select{margin-top:8px}
     <p class="auth-subtitle">Tu barbería, organizada</p>
     <form id="loginForm">
       <input type="email" id="loginEmail" placeholder="tu@email.com" required autocomplete="email">
-      <input type="password" id="loginPassword" placeholder="Contraseña" required autocomplete="current-password">
+      <input type="password" id="loginPassword" placeholder="Contraseñanrequired autocomplete="current-password">
       <button type="submit" class="btn-primary" id="loginSubmitBtn">Ingresar</button>
     </form>
 
-    <!-- Acceso Biométrico Elegante -->
+    <!-- Acceso Biomóntrico Elegante -->
     <div id="biometricWrap" class="biometric-wrap hidden">
-      <div class="auth-divider"><span>Acceso rápido</span></div>
+      <div class="auth-divider"><span>Acceso rónpido</span></div>
       <button type="button" id="fingerprintBtn" class="btn-biometric">
         <span class="biometric-orb">
           <span class="i" data-i="fingerprint" data-size="24"></span>
@@ -859,18 +1165,25 @@ form label input,form label textarea,form label select{margin-top:8px}
       <h1>Barber Panel</h1>
     </div>
     <div class="topbar-actions">
-      <button id="fingerprintToggle" class="icon-btn" title="Configurar acceso biométrico"><span class="i" data-i="fingerprint" data-size="19"></span></button>
+      <button id="planBadge" class="plan-badge" title="Ver plan y facturaciónFREE</button>
+      <button id="fingerprintToggle" class="icon-btn" title="Configurar acceso biométricoco"><span class="i" data-i="fingerprint" data-size="19"></span></button>
       <button id="themeToggle" class="icon-btn" title="Tema"><span class="i" data-i="sun" data-size="18"></span></button>
       <button id="logoutBtn" class="icon-btn" title="Salir / Bloquear"><span class="i" data-i="logout" data-size="18"></span></button>
     </div>
   </header>
+
+  <div id="trialBanner" class="trial-banner hidden">
+    <span class="i" data-i="star" data-size="15"></span>
+    <span id="trialBannerText">Prueba gratis</span>
+    <button class="trial-action" onclick="switchView('billing')">Ver planes ón/button>
+  </div>
 
   <main>
     <section id="servicesView" class="view active">
       <div class="view-header">
         <div>
           <h2>Servicios</h2>
-          <p class="view-subtitle" id="servicesCount">Cargando…</p>
+          <p class="view-subtitle" id="servicesCount">Cargandop>
         </div>
         <button class="btn-primary btn-sm" onclick="openServiceModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span></button>
       </div>
@@ -881,14 +1194,13 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="view-header">
         <div>
           <h2>Clientes</h2>
-          <p class="view-subtitle" id="clientsCount">Cargando…</p>
+          <p class="view-subtitle" id="clientsCount">Cargandop>
         </div>
         <button class="btn-primary btn-sm" onclick="openClientModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span></button>
       </div>
       <div class="search-bar">
         <span class="search-icon"><span class="i" data-i="search" data-size="18"></span></span>
-        <input type="search" id="clientSearch" placeholder="Buscar por nombre o teléfono…">
-      </div>
+        <input type="search" id="clientSearch" placeholder="Buscar por nombre o teléfononfono      </div>
       <div id="clientsList" class="list"></div>
     </section>
 
@@ -896,14 +1208,15 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="view-header">
         <div>
           <h2>Calendario</h2>
-          <p class="view-subtitle" id="calendarCount">Cargando…</p>
+          <p class="view-subtitle" id="calendarCount">Cargandop>
         </div>
         <button class="btn-primary btn-sm" onclick="openAppointmentModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nueva reserva</span></span></button>
       </div>
+      <div class="filter-chips" id="barberFilterChips"></div>
       <div class="calendar">
         <div class="calendar-header">
           <button class="icon-btn" onclick="changeMonth(-1)" title="Mes anterior"><span class="i" data-i="chevron-left" data-size="18"></span></button>
-          <div class="calendar-title" id="calendarMonthLabel">—</div>
+          <div class="calendar-title" id="calendarMonthLabel">óndiv>
           <button class="icon-btn" onclick="changeMonth(1)" title="Mes siguiente"><span class="i" data-i="chevron-right" data-size="18"></span></button>
         </div>
         <div class="calendar-today">
@@ -915,8 +1228,222 @@ form label input,form label textarea,form label select{margin-top:8px}
         <div class="calendar-grid" id="calendarGrid"></div>
       </div>
       <div class="day-activities">
-        <h3 class="day-activities-title" id="dayActivitiesTitle">Selecciona un día</h3>
+        <h3 class="day-activities-title" id="dayActivitiesTitle">Selecciona un dónh3>
         <div id="dayActivitiesList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         EQUIPO / BARBEROS
+         ======================================================== -->
+    <section id="barbersView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Equipo</h2>
+          <p class="view-subtitle" id="barbersCount">Cargandop>
+        </div>
+        <button class="btn-primary btn-sm" id="newBarberBtn" onclick="openBarberModal()">
+          <span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span>
+        </button>
+      </div>
+      <div id="barbersPlanUsage"></div>
+      <div id="barbersList" class="list"></div>
+    </section>
+
+    <!-- ========================================================
+         REPORTES
+         ======================================================== -->
+    <section id="reportsView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Reportes</h2>
+          <p class="view-subtitle">Tu negocio en nónmeros</p>
+        </div>
+        <button class="btn-secondary btn-sm" onclick="exportReportCsv()">
+          <span class="icon-row"><span class="i" data-i="inbox" data-size="15"></span><span>CSV</span></span>
+        </button>
+      </div>
+      <div class="filter-chips">
+        <button class="chip active" data-report-range="month" onclick="setReportRange('month')">Este mes</button>
+        <button class="chip" data-report-range="last30" onclick="setReportRange('last30')">ónltimos 30 dónbutton>
+        <button class="chip" data-report-range="year" onclick="setReportRange('year')">Este aónbutton>
+        <button class="chip" data-report-range="all" onclick="setReportRange('all')">Todo</button>
+      </div>
+      <div id="reportsNotice"></div>
+      <div class="stat-grid" id="reportKpis">
+        <div class="stat-card"><div class="stat-label">Ingresos</div><div class="stat-value" id="kpiRevenue">óndiv><div class="stat-sub" id="kpiRevenueSub">completadas</div></div>
+        <div class="stat-card"><div class="stat-label">Reservas</div><div class="stat-value" id="kpiAppointments">óndiv><div class="stat-sub" id="kpiAppointmentsSub">en el períodondiv></div>
+        <div class="stat-card"><div class="stat-label">Ticket promedio</div><div class="stat-value" id="kpiTicket">óndiv><div class="stat-sub">por servicio completado</div></div>
+        <div class="stat-card"><div class="stat-label">Clientes nuevos</div><div class="stat-value" id="kpiNewClients">óndiv><div class="stat-sub">en el períodondiv></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Ingresos por mes</h3>
+        <p class="chart-sub">ónltimos 6 meses ónsolo reservas completadas</p>
+        <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Reservas por estado</h3>
+        <p class="chart-sub">Distribucióndel períodonseleccionado</p>
+        <div class="chart-wrap short"><canvas id="statusChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Top servicios</h3>
+        <p class="chart-sub">Por ingresos generados</p>
+        <div class="chart-wrap short"><canvas id="servicesChart"></canvas></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Rendimiento del equipo</h3>
+        <p class="chart-sub">Reservas completadas e ingresos por barbero</p>
+        <div id="barberPerformanceList" class="simple-table"></div>
+      </div>
+
+      <div class="chart-card">
+        <h3>Top clientes</h3>
+        <p class="chart-sub">Los que mónhan gastado</p>
+        <div id="topClientsList" class="simple-table"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         FACTURACIÓNNSN
+         ======================================================== -->
+    <section id="billingView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Plan y facturaciónh2>
+          <p class="view-subtitle">Controla tu suscripciónp>
+        </div>
+      </div>
+      <div id="billingNotice"></div>
+      <div id="billingPlanCard"></div>
+      <div class="chart-card" style="margin-top:14px">
+        <h3>Uso de tu plan</h3>
+        <p class="chart-sub">Asónvas con los lónmites actuales</p>
+        <div class="usage-list" id="billingUsage"></div>
+      </div>
+      <h3 class="section-title">Planes disponibles</h3>
+      <div class="plan-grid" id="billingPlans"></div>
+      <h3 class="section-title">Datos para tu pago</h3>
+      <div id="billingPaymentInfo"></div>
+      <h3 class="section-title">Historial</h3>
+      <div id="billingHistory" class="history-list"></div>
+    </section>
+
+    <!-- ========================================================
+         NOTIFICACIONES
+         ======================================================== -->
+    <section id="notificationsView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Notificaciones</h2>
+          <p class="view-subtitle">Recordatorios y mensajes automáticaticoos</p>
+        </div>
+      </div>
+      <div id="notifNotice"></div>
+      <div class="chart-card">
+        <h3>Automatizaciones</h3>
+        <p class="chart-sub">Activa o pausa cada tipo de mensaje</p>
+        <div id="notifSettings"></div>
+      </div>
+      <div class="chart-card">
+        <h3>Recordatorios de maónh3>
+        <p class="chart-sub">Envíooalos manualmente por WhatsApp o email</p>
+        <div id="manualReminders"></div>
+      </div>
+      <h3 class="section-title">Plantillas</h3>
+      <div id="notifTemplates"></div>
+      <h3 class="section-title">Historial de envónh3>
+      <div id="notifLog" class="history-list"></div>
+    </section>
+
+    <!-- ========================================================
+         AJUSTES / LINK PónBLICO
+         ======================================================== -->
+    <section id="settingsView" class="view">
+      <div class="view-header">
+        <div>
+          <h2>Ajustes</h2>
+          <p class="view-subtitle">Tu barberíay tu póngina pónblica</p>
+        </div>
+      </div>
+
+      <form id="settingsForm">
+        <h3 class="section-title">Datos del negocio</h3>
+        <div class="form-grid">
+          <label>Nombre<input type="text" id="shopName" required></label>
+          <label>Teléfonofonoo / WhatsApp<input type="tel" id="shopPhone" placeholder="+591 ..."></label>
+        </div>
+        <label>Direccióninput type="text" id="shopAddress" placeholder="Av. Principal #123"></label>
+        <div class="form-grid">
+          <label>Moneda<input type="text" id="shopCurrency" maxlength="3" placeholder="BOB"></label>
+          <label>Zona horaria<input type="text" id="shopTimezone" placeholder="America/La_Paz"></label>
+        </div>
+        <label>Logo (URL)<input type="url" id="shopLogoUrl" placeholder="https://..."></label>
+        <button type="submit" class="btn-primary" style="width:100%" id="settingsSubmitBtn">Guardar cambios</button>
+      </form>
+
+      <h3 class="section-title">Póngina pónblica de reservas</h3>
+      <div class="chart-card">
+        <div class="notice info">
+          <span class="i" data-i="info" data-size="17"></span>
+          <span>Comparte este link en Instagram, WhatsApp o Google. Tus clientes reservan sin crear cuenta.</span>
+        </div>
+        <label>Link personalizado
+          <div class="link-box">
+            <input type="text" id="publicSlugInput" placeholder="mi-barberia" maxlength="48">
+            <button type="button" class="btn-primary btn-sm" onclick="savePublicSlug()">Guardar</button>
+          </div>
+        </label>
+        <div class="small-actions">
+          <button type="button" class="btn-secondary" onclick="copyPublicLink()">Copiar link</button>
+          <button type="button" class="btn-secondary" onclick="openPublicLink()">Abrir póngina</button>
+        </div>
+        <div class="link-box" style="margin-top:12px">
+          <input type="text" id="publicLinkPreview" readonly placeholder="Aónsin link pónblico">
+        </div>
+        <div class="qr-box" id="publicQrBox"><img id="publicQrImg" alt="QR de reservas"></div>
+        <p class="hint" id="publicLinkHint">El link se genera automáticaticoamente. Puedes personalizarlo.</p>
+      </div>
+
+      <h3 class="section-title">Horario de reservas online</h3>
+      <div class="chart-card">
+        <div class="form-grid">
+          <label>Abre<input type="time" id="bookingOpenTime"></label>
+          <label>Cierra<input type="time" id="bookingCloseTime"></label>
+          <label>Intervalo (min)<input type="number" id="bookingSlotMinutes" min="5" max="120" step="5"></label>
+          <label>Dónhacia adelante<input type="number" id="bookingDaysAhead" min="1" max="365"></label>
+        </div>
+        <div class="notif-toggle-row">
+          <div class="notif-toggle-main">
+            <div class="notif-toggle-title">Aceptar reservas online</div>
+            <div class="notif-toggle-sub">Si lo desactivas, tu link pónblico mostrarónque no hay reservas.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="publicBookingEnabled"><span></span></label>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="saveBookingSettings()">Guardar horario</button>
+      </div>
+
+      <h3 class="section-title">Datos para pago manual</h3>
+      <div class="chart-card">
+        <label>URL del QR de pago<input type="url" id="paymentQrUrl" placeholder="https://..."></label>
+        <label>Instrucciones<textarea id="paymentInstructions" rows="3" placeholder="Ej: Transferencia a la cuenta ... o paga con QR y envónel comprobante."></textarea></label>
+        <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="savePaymentSettings()">Guardar datos de pago</button>
+      </div>
+
+      <h3 class="section-title">Cuenta</h3>
+      <div class="chart-card">
+        <div class="notice">
+          <span class="i" data-i="info" data-size="17"></span>
+          <span>Al cerrar sesiónncon huella activa, el panel queda bloqueado y puedes volver con tu huella.</span>
+        </div>
+        <div class="small-actions">
+          <button type="button" class="btn-secondary" onclick="logout()">Cerrar sesiónnbutton>
+          <button type="button" class="btn-danger" onclick="fullSignOutAndUnlink()">Desvincular huella y salir</button>
+        </div>
       </div>
     </section>
   </main>
@@ -930,6 +1457,12 @@ form label input,form label textarea,form label select{margin-top:8px}
     </button>
     <button class="nav-btn" data-view="calendar">
       <span class="nav-icon"><span class="i" data-i="calendar" data-size="22"></span></span><span>Calendario</span>
+    </button>
+    <button class="nav-btn" data-view="barbers">
+      <span class="nav-icon"><span class="i" data-i="users" data-size="22"></span></span><span>Equipo</span>
+    </button>
+    <button class="nav-btn" data-more="1">
+      <span class="nav-icon"><span class="i" data-i="inbox" data-size="22"></span></span><span>Más</span>
     </button>
   </nav>
 </section>
@@ -946,9 +1479,9 @@ form label input,form label textarea,form label select{margin-top:8px}
     <form id="serviceForm">
       <input type="hidden" id="serviceId">
       <label>Nombre<input type="text" id="serviceName" required></label>
-      <label>Descripción<textarea id="serviceDescription" rows="2"></textarea></label>
+      <label>Descripciónextarea id="serviceDescription" rows="2"></textarea></label>
       <div class="form-row">
-        <label>Duración (min)<input type="number" id="serviceDuration" min="5" step="5" value="30" required></label>
+        <label>Duraciónmin)<input type="number" id="serviceDuration" min="5" step="5" value="30" required></label>
         <label>Precio<input type="number" id="servicePrice" min="0" step="0.01" value="0" required></label>
       </div>
       <button type="submit" class="btn-primary" style="width:100%" id="serviceSubmitBtn">Guardar</button>
@@ -968,9 +1501,10 @@ form label input,form label textarea,form label select{margin-top:8px}
         <label>Nombre<input type="text" id="clientFirstName" required></label>
         <label>Apellido<input type="text" id="clientLastName"></label>
       </div>
-      <label>Teléfono<input type="tel" id="clientPhone" placeholder="+591 ..."></label>
+      <label>Teléfonofonoo<input type="tel" id="clientPhone" placeholder="+591 ..."></label>
+      <label>Email (para recordatorios)<input type="email" id="clientEmail" placeholder="cliente@email.com"></label>
       <label>Fecha de nacimiento<input type="date" id="clientBirthdate"></label>
-      <label>Último tema de conversación<textarea id="clientConversation" rows="2" placeholder="Ej: fan del Barcelona, viaja a Brasil en marzo…"></textarea></label>
+      <label>ónltimo tema de conversacióntextarea id="clientConversation" rows="2" placeholder="Ej: fan del Barcelona, viaja a Brasil en marzoón/textarea></label>
       <label>Notas<textarea id="clientNotes" rows="2"></textarea></label>
       <button type="submit" class="btn-primary" style="width:100%" id="clientSubmitBtn">Guardar</button>
     </form>
@@ -997,16 +1531,21 @@ form label input,form label textarea,form label select{margin-top:8px}
       <input type="hidden" id="appointmentId">
       <label>Cliente (registrado)
         <select id="apptClient">
-          <option value="">— Cliente ocasional —</option>
+          <option value="">ónCliente ocasional ónoption>
         </select>
       </label>
       <div class="form-row">
-        <label>Nombre (si no está registrado)<input type="text" id="apptClientName" placeholder="Ej: Juan Pérez"></label>
-        <label>Teléfono (si no está registrado)<input type="tel" id="apptClientPhone" placeholder="+591 ..."></label>
+        <label>Nombre (si no estónregistrado)<input type="text" id="apptClientName" placeholder="Ej: Juan Pón/label>
+        <label>Teléfonofonoo (si no estónregistrado)<input type="tel" id="apptClientPhone" placeholder="+591 ..."></label>
       </div>
       <label>Servicio
         <select id="apptService">
-          <option value="">— Ninguno —</option>
+          <option value="">ónNinguno ónoption>
+        </select>
+      </label>
+      <label>Barbero
+        <select id="apptBarber">
+          <option value="">ónSin asignar ónoption>
         </select>
       </label>
       <div class="form-row">
@@ -1021,7 +1560,7 @@ form label input,form label textarea,form label select{margin-top:8px}
           <option value="cancelled">Cancelada</option>
         </select>
       </label>
-      <label>Notas<textarea id="apptNotes" rows="2" placeholder="Notas internas…"></textarea></label>
+      <label>Notas<textarea id="apptNotes" rows="2" placeholder="Notas internasón/textarea></label>
       <button type="submit" class="btn-primary" style="width:100%" id="appointmentSubmitBtn">Guardar</button>
     </form>
   </div>
@@ -1037,24 +1576,134 @@ form label input,form label textarea,form label select{margin-top:8px}
   </div>
 </div>
 
+<div id="barberModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle" id="barberModalTitle">Nuevo Barbero</h3>
+      <button class="icon-btn" onclick="closeModal('barberModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <form id="barberForm">
+      <input type="hidden" id="barberId">
+      <label>Nombre completo<input type="text" id="barberName" required placeholder="Ej: Carlos Mamani"></label>
+      <label>Teléfonofonoo / WhatsApp<input type="tel" id="barberPhone" placeholder="+591 ..."></label>
+      <label>Color en el calendario
+        <input type="color" id="barberColor" value="#c9a961" style="height:46px;padding:6px">
+      </label>
+      <div class="notif-toggle-row" style="border-bottom:none;padding-bottom:4px">
+        <div class="notif-toggle-main">
+          <div class="notif-toggle-title">Activo</div>
+          <div class="notif-toggle-sub">Puede recibir reservas y aparecer en el link pónblico.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="barberActive" checked><span></span></label>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%" id="barberSubmitBtn">Guardar</button>
+    </form>
+  </div>
+</div>
+
+<div id="barberDetailModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle">Detalle del Barbero</h3>
+      <button class="icon-btn" onclick="closeModal('barberDetailModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <div id="barberDetailBody"></div>
+  </div>
+</div>
+
+<div id="planModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle">Mejorar plan</h3>
+      <button class="icon-btn" onclick="closeModal('planModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <div id="planModalBody"></div>
+  </div>
+</div>
+
+<div id="moreModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle">Más</h3>
+      <button class="icon-btn" onclick="closeModal('moreModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <div class="more-grid">
+      <button class="more-item" onclick="closeModal('moreModal'); switchView('reports')">
+        <span class="i" data-i="award" data-size="24"></span>
+        <strong>Reportes</strong>
+        <span>Ingresos, clientes y rendimiento</span>
+      </button>
+      <button class="more-item" onclick="closeModal('moreModal'); switchView('billing')">
+        <span class="i" data-i="crown" data-size="24"></span>
+        <strong>Plan y facturaciónstrong>
+        <span>Tu suscripcióny pagos</span>
+      </button>
+      <button class="more-item" onclick="closeModal('moreModal'); switchView('notifications')">
+        <span class="i" data-i="bell" data-size="24"></span>
+        <strong>Notificaciones</strong>
+        <span>Recordatorios y plantillas</span>
+      </button>
+      <button class="more-item" onclick="closeModal('moreModal'); switchView('settings')">
+        <span class="i" data-i="pin" data-size="24"></span>
+        <strong>Ajustes</strong>
+        <span>Link pónblico y datos del negocio</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<div id="templateModal" class="modal hidden">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3 class="font-subtitle" id="templateModalTitle">Editar plantilla</h3>
+      <button class="icon-btn" onclick="closeModal('templateModal')"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <form id="templateForm">
+      <input type="hidden" id="templateType">
+      <input type="hidden" id="templateChannel">
+      <label id="templateSubjectWrap">Asunto<input type="text" id="templateSubject"></label>
+      <label>Mensaje<textarea id="templateBody" rows="6" required></textarea></label>
+      <p class="hint">Variables: {{cliente}}, {{barberia}}, {{fecha}}, {{hora}}, {{servicio}}, {{barbero}}</p>
+      <div class="notif-toggle-row">
+        <div class="notif-toggle-main">
+          <div class="notif-toggle-title">Activa</div>
+          <div class="notif-toggle-sub">Se usarónen los envónautomáticaticoos.</div>
+        </div>
+        <label class="switch"><input type="checkbox" id="templateActive" checked><span></span></label>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%" id="templateSubmitBtn">Guardar plantilla</button>
+    </form>
+  </div>
+</div>
+
+<div id="expiredOverlay" class="expired-overlay hidden">
+  <div class="expired-card">
+    <div class="expired-icon"><span class="i" data-i="alert" data-size="34"></span></div>
+    <h2>Tu plan venció</h2>
+    <p>Renueva tu suscripciónpara seguir usando la agenda, tus clientes y las reservas online. Tus datos estóna salvo.</p>
+    <button class="btn-primary" onclick="openUpgradeModal('expired')">Renovar plan</button>
+    <button class="btn-secondary" onclick="logout()">Cerrar sesiónnbutton>
+  </div>
+</div>
+
 <!-- Toast -->
 <div id="toast" class="toast hidden"></div>
 
 <!-- Fullscreen loader -->
 <div id="fullscreenLoader" class="fullscreen-loader hidden">
   <div class="fl-spinner"></div>
-  <div class="fl-text" id="fullscreenLoaderText">Procesando…</div>
+  <div class="fl-text" id="fullscreenLoaderText">Procesandondiv>
 </div>
 
 <script>
 /* ==========================================================
-   CONFIG — cambia estas 2 líneas por tus credenciales
+   CONFIG óncambia estas 2 lónneas por tus credenciales
    ========================================================== */
 const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
-const BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
+let CURRENT_BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
 
-/* Claves de persistencia biométrica */
+/* Claves de persistencia biométricoca */
 const BIO_CRED_KEY    = 'webauthn_cred_id';
 const BIO_REFRESH_KEY = 'webauthn_refresh_token';
 const BIO_ACCESS_KEY  = 'webauthn_access_token';
@@ -1066,8 +1715,8 @@ if (typeof window.supabase === 'undefined') {
   document.getElementById('splashScreen').classList.add('hidden');
   document.body.innerHTML = `
     <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
-      <h1>⚠️ CDN de Supabase no cargado</h1>
-      <p>Verifica tu conexión a internet o que en &lt;head&gt; exista:</p>
+      <h1>ónónCDN de Supabase no cargado</h1>
+      <p>Verifica tu conexióna internet o que en &lt;head&gt; exista:</p>
       <pre style="background:#1c1c1c;padding:12px;border-radius:8px;overflow:auto">&lt;script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"&gt;&lt;/script&gt;</pre>
     </div>`;
   throw new Error('Supabase CDN no cargado');
@@ -1076,7 +1725,7 @@ if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('TU-PROYECTO')
   document.getElementById('splashScreen').classList.add('hidden');
   document.body.innerHTML = `
     <div style="padding:40px;font-family:sans-serif;color:#fff;background:#0a0a0a;min-height:100vh">
-      <h1>⚠️ Falta configurar credenciales</h1>
+      <h1>ónónFalta configurar credenciales</h1>
       <p>Cambia <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> en el archivo HTML.</p>
     </div>`;
   throw new Error('Credenciales Supabase no configuradas');
@@ -1084,7 +1733,7 @@ if (!SUPABASE_URL.startsWith('https://') || SUPABASE_URL.includes('TU-PROYECTO')
 
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-/* Mantiene actualizados los tokens de respaldo cuando la huella está activa */
+/* Mantiene actualizados los tokens de respaldo cuando la huella estónactiva */
 sb.auth.onAuthStateChange((_event, session) => {
   if (session && localStorage.getItem(BIO_CRED_KEY)) {
     saveBiometricSessionBackup(session);
@@ -1100,21 +1749,34 @@ const state = {
   calendarYear: new Date().getFullYear(),
   calendarMonth: new Date().getMonth(),
   selectedDate: null,
-  appointmentsUseLocalStorage: false
+  appointmentsUseLocalStorage: false,
+  barbershop: null,
+  planStatus: null,
+  barbers: [], barbersMap: new Map(),
+  barberSchedules: [], barberServices: [], barberTimeOff: [],
+  barberRelationsAvailable: true,
+  calendarBarberFilter: '',
+  subscriptions: [], payments: [],
+  notifTemplates: [], notifLog: [], notifTablesAvailable: true,
+  reportRange: 'month',
+  reportKpis: {}, revenueData: [], topClients: [], topServices: [], barberPerf: [],
+  charts: {},
+  billingLoading: false,
+  lastPlanErrorAt: 0
 };
 
 const $  = s => document.querySelector(s);
 const $$ = s => document.querySelectorAll(s);
 
 /* ==========================================================
-   ICONS — SVG limpio con nuevo icono biométrico Touch ID
+   ICONS ónSVG limpio con nuevo icono biométricoco Touch ID
    ========================================================== */
 const ICONS = {
   scissors: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/><line x1="8.12" y1="8.12" x2="12" y2="12"/></svg>',
   users: '<svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
   calendar: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
   'calendar-check': '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><polyline points="9 16 11 18 15 14"/></svg>',
-  /* Nuevo SVG de huella simétrico y elegante (Lucide Touch-ID) */
+  /* Nuevo SVG de huella simóntrico y elegante (Lucide Touch-ID) */
   fingerprint: '<svg viewBox="0 0 24 24"><path d="M2 12C2 6.5 6.5 2 12 2a10 10 0 0 1 8 4"/><path d="M5 19.5C5.5 18 6 15 6 12c0-.7.12-1.37.34-2"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M9 6.8a6 6 0 0 1 9 5.2c0 .47 0 1.17-.02 2"/></svg>',
   sun: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>',
   moon: '<svg viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>',
@@ -1160,7 +1822,7 @@ function icon(name, size = 20, extraStyle = ''){
 /* ==========================================================
    LOADING & UI HELPERS
    ========================================================== */
-function showFullscreenLoader(text='Procesando…'){
+function showFullscreenLoader(text='Procesando...'){
   $('#fullscreenLoaderText').textContent = text;
   $('#fullscreenLoader').classList.remove('hidden');
 }
@@ -1171,7 +1833,7 @@ function setBtnLoading(btn, loading, originalText){
   if(loading){
     btn.dataset.original = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="btn-spinner"></span>${originalText || 'Procesando…'}`;
+    btn.innerHTML = `<span class="btn-spinner"></span>${originalText || 'Procesando...'}`;
   } else {
     btn.disabled = false;
     btn.innerHTML = btn.dataset.original || btn.innerHTML;
@@ -1224,7 +1886,63 @@ function esc(s){
   if(s==null) return '';
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function closeModal(id){ $('#'+id).classList.add('hidden'); }
+function closeModal(id){ const el = $('#'+id); if(el) el.classList.add('hidden'); }
+function isMissingDbObject(error){
+  const msg = (error?.message || error?.details || String(error || '')).toLowerCase();
+  return msg.includes('does not exist')
+    || msg.includes('could not find the table')
+    || msg.includes('could not find the function')
+    || msg.includes('schema cache')
+    || error?.code === '42P01'
+    || error?.code === '42883'
+    || error?.code === 'PGRST202';
+}
+function friendlyDbError(error){
+  const raw = error?.message || String(error || '');
+  if(raw.includes('PLAN_LIMIT')){
+    const m = raw.match(/PLAN_LIMIT:([a-z_]+):(\d+)/i);
+    const labels = { services:'servicios', clients:'clientes', barbers:'barberos', appointments:'reservas este mes' };
+    if(m) return `Alcanzaste el lónmite de ${m[2]} ${labels[m[1]] || m[1]} de tu plan.`;
+    return 'Alcanzaste el lónmite de tu plan.';
+  }
+  if(raw.includes('PLAN_EXPIRED')) return 'Tu plan venció. Renueva para seguir usando el panel.';
+  if(raw.includes('APPOINTMENT_OVERLAP')) return 'Ese horario ya estónocupado. Elige otro.';
+  if(raw.includes('BILLING_READ_ONLY')) return 'Las condiciones del plan solo se cambian desde Facturación';
+  if(raw.includes('SLUG_TAKEN')) return 'Ese link ya estónen uso. Prueba con otro.';
+  if(raw.includes('RESERVED_SLUG')) return 'Ese link estónreservado. Prueba con otro.';
+  if(raw.includes('INVALID_SLUG')) return 'El link debe tener entre 3 y 48 caracteres.';
+  return raw || 'Ocurrióun error inesperado';
+}
+function handlePlanError(error){
+  const raw = error?.message || String(error || '');
+  if(!raw.includes('PLAN_LIMIT') && !raw.includes('PLAN_EXPIRED')) return false;
+  if(Date.now() - state.lastPlanErrorAt > 1200){
+    state.lastPlanErrorAt = Date.now();
+    showToast(friendlyDbError(error), 'error', 'Revisa los planes disponibles');
+    openUpgradeModal(raw.includes('PLAN_EXPIRED') ? 'expired' : 'limit');
+  }
+  return true;
+}
+function money(v){ return '$' + Number(v || 0).toFixed(2); }
+function dateText(v){
+  if(!v) return '—';
+  try {
+    const d = String(v).length <= 10 ? new Date(String(v) + 'T00:00:00') : new Date(v);
+    return d.toLocaleDateString('es', { day:'numeric', month:'short', year:'numeric' });
+  } catch(e){ return String(v); }
+}
+function todayStr(){ return ymd(new Date()); }
+function addDaysYmd(days){
+  const d = new Date(); d.setDate(d.getDate() + days); return ymd(d);
+}
+function normalizeSlug(value){
+  return String(value || '')
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 function bufToB64(b){ return btoa(String.fromCharCode(...new Uint8Array(b))); }
 function b64ToBuf(b){ return Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer; }
 
@@ -1247,8 +1965,7 @@ function updateThemeIcon(){
 }
 
 /* ==========================================================
-   AUTH + PERSISTENCIA BIOMÉTRICA REAL
-   ========================================================== */
+   AUTH + PERSISTENCIA BIOMÉTRICAs   ========================================================== */
 function saveBiometricSessionBackup(session){
   if(!session) return;
   if(session.refresh_token) localStorage.setItem(BIO_REFRESH_KEY, session.refresh_token);
@@ -1275,12 +1992,12 @@ async function checkSession(){
     const isLocked = localStorage.getItem(APP_LOCKED_KEY) === '1';
     const { data:{ session } } = await sb.auth.getSession();
 
-    // Si el usuario bloqueó la app para pedir huella, mostramos Login con opción de huella lista
+    // Si el usuario bloqueadola app para pedir huella, mostramos Login con opciónde huella lista
     if(session && !isLocked){
       state.user = session.user;
       if(localStorage.getItem(BIO_CRED_KEY)) saveBiometricSessionBackup(session);
-      loadProfile();
-      enterApp();
+      await loadProfile();
+      await enterApp();
       hideSplash();
     } else {
       if(session && localStorage.getItem(BIO_CRED_KEY)) saveBiometricSessionBackup(session);
@@ -1297,12 +2014,20 @@ async function checkSession(){
 async function loadProfile(){
   if(!state.user) return;
   const { data, error } = await sb.from('profiles').select('*').eq('id', state.user.id).single();
-  if(!error) state.profile = data;
+  if(!error && data){
+    state.profile = data;
+    if(data.barbershop_id) CURRENT_BARBERSHOP_ID = data.barbershop_id;
+  }
+  if(CURRENT_BARBERSHOP_ID){
+    const { data: shop } = await sb.from('barbershops')
+      .select('*').eq('id', CURRENT_BARBERSHOP_ID).maybeSingle();
+    if(shop) state.barbershop = shop;
+  }
 }
 
 async function loginWithPassword(email, password){
   const btn = $('#loginSubmitBtn');
-  setBtnLoading(btn, true, 'Ingresando…');
+  setBtnLoading(btn, true, 'Ingresando...');
   try {
     const { data, error } = await sb.auth.signInWithPassword({ email, password });
     if(error){ showToast('Error: ' + error.message, 'error'); return; }
@@ -1311,8 +2036,8 @@ async function loginWithPassword(email, password){
     if(localStorage.getItem(BIO_CRED_KEY) && data.session){
       saveBiometricSessionBackup(data.session);
     }
-    loadProfile();
-    enterApp();
+    await loadProfile();
+    await enterApp();
     requestNotificationPermission();
     showToast('Bienvenido', 'success');
   } catch(err){
@@ -1326,7 +2051,7 @@ async function loginWithPassword(email, password){
 /* Si tiene huella activa, bloquea la app conservando el token para reingresar con huella */
 async function logout(){
   const hasBio = !!localStorage.getItem(BIO_CRED_KEY);
-  showFullscreenLoader(hasBio ? 'Bloqueando panel…' : 'Cerrando sesión…');
+  showFullscreenLoader(hasBio ? 'Bloqueando panel...' : 'Cerrando sesión...');
   try {
     unsubscribeAppointments();
     if(hasBio){
@@ -1343,7 +2068,7 @@ async function logout(){
       state.user = null; state.profile = null;
       $('#appScreen').classList.add('hidden');
       showLogin();
-      showToast('Sesión cerrada');
+      showToast('Sesiónncerrada');
     }
   } finally {
     hideFullscreenLoader();
@@ -1352,8 +2077,8 @@ async function logout(){
 
 /* Cerrar cuenta completamente y desvincular huella */
 async function fullSignOutAndUnlink(){
-  if(!confirm('¿Cerrar la cuenta por completo y desvincular el acceso con huella?')) return;
-  showFullscreenLoader('Desvinculando cuenta…');
+  if(!confirm('ónCerrar la cuenta por completo y desvincular el acceso con huella?')) return;
+  showFullscreenLoader('Desvinculando cuenta...');
   try {
     clearBiometricData();
     await sb.auth.signOut();
@@ -1371,18 +2096,27 @@ function showLogin(){
   checkFingerprintAvailable();
 }
 
-function enterApp(){
+async function enterApp(){
   localStorage.removeItem(APP_LOCKED_KEY);
   $('#loginScreen').classList.add('hidden');
   $('#appScreen').classList.remove('hidden');
-  Promise.all([loadServices(), loadClients(), loadAppointments()]).then(() => {
-    renderDayAppointments();
-  });
+  if(!state.profile) await loadProfile();
+  await Promise.all([
+    loadServices(),
+    loadClients(),
+    loadAppointments(),
+    loadBarbers()
+  ]);
+  await loadBarberRelations();
+  await loadPlanStatus();
+  renderBarberFilterChips();
+  if(state.currentView === 'settings') fillSettingsForm();
+  if(state.currentView === 'notifications') await loadNotifications();
   subscribeAppointments();
   checkFingerprintAvailable();
 }
 
-/* ===== Huella (WebAuthn + Restauración de Token Supabase) ===== */
+/* ===== Huella (WebAuthn + Restauraciónde Token Supabase) ===== */
 function checkFingerprintAvailable(){
   const hasCred = !!localStorage.getItem(BIO_CRED_KEY);
   const bioWrap = $('#biometricWrap');
@@ -1413,7 +2147,7 @@ function checkFingerprintAvailable(){
 async function toggleOrEnableFingerprint(){
   const hasCred = !!localStorage.getItem(BIO_CRED_KEY);
   if(hasCred){
-    if(confirm('La huella digital está activa. ¿Deseas desactivarla en este dispositivo?')){
+    if(confirm('La huella digital estónactiva. ónDeseas desactivarla en este dispositivo?')){
       clearBiometricData();
       checkFingerprintAvailable();
       showToast('Acceso con huella desactivado', 'info');
@@ -1424,7 +2158,7 @@ async function toggleOrEnableFingerprint(){
   if(!window.PublicKeyCredential){ showToast('Este dispositivo no soporta huella','error'); return; }
   if(!window.isSecureContext){ showToast('La huella requiere HTTPS o localhost','error'); return; }
 
-  showFullscreenLoader('Registrando huella…');
+  showFullscreenLoader('Procesando...');
   try {
     const cred = await navigator.credentials.create({
       publicKey: {
@@ -1457,7 +2191,7 @@ async function toggleOrEnableFingerprint(){
     }
   } catch(err){
     console.error(err);
-    showToast('Operación cancelada o no disponible', 'error');
+    showToast('Operacióncancelada o no disponible', 'error');
   } finally {
     hideFullscreenLoader();
   }
@@ -1479,12 +2213,12 @@ async function loginWithFingerprint(){
     });
     if(!assertion) return;
 
-    showFullscreenLoader('Restaurando sesión…');
+  showFullscreenLoader('Procesando...');
 
-    // 1. Intentar obtener sesión activa en memoria/storage de Supabase
+    // 1. Intentar obtener sesiónnactiva en memoria/storage de Supabase
     let { data:{ session } } = await sb.auth.getSession();
 
-    // 2. Si no existe o expiró, restaurarla usando el refresh_token respaldado
+    // 2. Si no existe o expirónrestaurarla usando el refresh_token respaldado
     if(!session){
       const savedRefresh = localStorage.getItem(BIO_REFRESH_KEY);
       const savedAccess  = localStorage.getItem(BIO_ACCESS_KEY) || '';
@@ -1496,7 +2230,7 @@ async function loginWithFingerprint(){
         if(!restored.error && restored.data?.session){
           session = restored.data.session;
         } else {
-          // Último intento directo con refreshSession
+          // ónltimo intento directo con refreshSession
           const refreshed = await sb.auth.refreshSession({ refresh_token: savedRefresh });
           if(!refreshed.error && refreshed.data?.session){
             session = refreshed.data.session;
@@ -1509,12 +2243,12 @@ async function loginWithFingerprint(){
       saveBiometricSessionBackup(session);
       localStorage.removeItem(APP_LOCKED_KEY);
       state.user = session.user;
-      loadProfile();
-      enterApp();
+      await loadProfile();
+      await enterApp();
       requestNotificationPermission();
       showToast('Identidad verificada', 'success');
     } else {
-      showToast('Ingresa con tu contraseña una vez', 'info', 'Para sincronizar tu huella nuevamente');
+      showToast('Ingresa con tu contraseónuna vez', 'info', 'Para sincronizar tu huella nuevamente');
     }
   } catch(err){
     console.error(err);
@@ -1526,7 +2260,7 @@ async function loginWithFingerprint(){
 }
 
 /* ==========================================================
-   REALTIME — suscripción a cambios en appointments
+   REALTIME ónsuscripcióna cambios en appointments
    ========================================================== */
 let apptChannel = null;
 let realtimeDebounce = null;
@@ -1538,7 +2272,7 @@ function subscribeAppointments(){
   try {
     apptChannel = sb.channel('public:appointments')
       .on('postgres_changes',
-          { event:'*', schema:'public', table:'appointments', filter:`barbershop_id=eq.${BARBERSHOP_ID}` },
+          { event:'*', schema:'public', table:'appointments', filter:`barbershop_id=eq.${CURRENT_BARBERSHOP_ID}` },
           handleApptChange)
       .subscribe();
   } catch(err){
@@ -1586,7 +2320,7 @@ function showNewReservationToast(record){
       <div class="toast-icon-wrap">${icon('bell', 18)}</div>
       <div class="toast-body">
         <div class="toast-title">Nueva reserva · ${esc(name)}</div>
-        <div class="toast-subtitle">${esc(date)} · ${esc(time)}</div>
+        <div class="toast-subtitle">${esc(date)} ónesc(time)}</div>
       </div>
       <button class="toast-close" onclick="hideToastNow()" aria-label="Cerrar">${icon('x', 14)}</button>
     </div>
@@ -1616,13 +2350,23 @@ async function requestNotificationPermission(){
    VIEWS
    ========================================================== */
 function switchView(view){
-  if(state.currentView === view) return;
+  const target = $('#' + view + 'View');
+  if(!target) return;
   state.currentView = view;
   $$('.view').forEach(v => v.classList.remove('active'));
   $$('.nav-btn').forEach(b => b.classList.remove('active'));
-  $('#'+view+'View').classList.add('active');
-  $(`.nav-btn[data-view="${view}"]`).classList.add('active');
+  target.classList.add('active');
+  const navBtn = $(`.nav-btn[data-view="${view}"]`);
+  if(navBtn) navBtn.classList.add('active');
+  const moreBtn = $('.nav-btn[data-more]');
+  if(moreBtn) moreBtn.classList.toggle('active', ['reports','billing','notifications','settings'].includes(view));
   window.scrollTo({ top: 0, behavior: 'instant' });
+
+  if(view === 'barbers'){ renderBarbers(); renderBarberFilterChips(); }
+  if(view === 'reports') loadReports();
+  if(view === 'billing') loadBillingView();
+  if(view === 'notifications') loadNotifications();
+  if(view === 'settings') fillSettingsForm();
 }
 
 /* ==========================================================
@@ -1633,12 +2377,11 @@ async function loadServices(){
   state.loadingServices = true;
   const list = $('#servicesList');
   if(!state.services.length){
-    $('#servicesCount').textContent = 'Cargando…';
-    renderSkeletons(list, 4, 'service');
+    $('#servicesCount').textContent = 'Cargando...';
   }
   try {
     const { data, error } = await sb.from('services')
-      .select('*').eq('barbershop_id', BARBERSHOP_ID).order('name');
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('name');
     if(error){ showToast('Error cargando servicios','error'); console.error(error); return; }
     state.services = data || [];
     state.servicesMap = new Map(state.services.map(s => [s.id, s]));
@@ -1651,7 +2394,7 @@ function renderServices(){
   const list = $('#servicesList');
   $('#servicesCount').textContent = `${state.services.length} ${state.services.length===1 ? 'servicio' : 'servicios'}`;
   if(!state.services.length){
-    list.innerHTML = `<div class="empty-state">${icon('scissors', 56, 'opacity:.25')}<p>No hay servicios aún</p></div>`;
+    list.innerHTML = `<div class="empty-state">${icon('scissors', 56, 'opacity:.25')}<p>No hay servicios aónp></div>`;
     return;
   }
   list.innerHTML = state.services.map(s => `
@@ -1691,21 +2434,27 @@ async function saveService(e){
   const id = $('#serviceId').value;
   const btn = $('#serviceSubmitBtn');
   const payload = {
-    barbershop_id: BARBERSHOP_ID,
+    barbershop_id: CURRENT_BARBERSHOP_ID,
     name: $('#serviceName').value.trim(),
     description: $('#serviceDescription').value.trim() || null,
     duration_minutes: parseInt($('#serviceDuration').value),
     price: parseFloat($('#servicePrice').value)
   };
-  setBtnLoading(btn, true, id ? 'Actualizando…' : 'Creando…');
+  setBtnLoading(btn, true, id ? 'Actualizando...' : 'Creando...');
   try {
     let error;
     if(id) ({ error } = await sb.from('services').update(payload).eq('id', id));
     else   ({ error } = await sb.from('services').insert(payload));
-    if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
+    if(error){
+      if(handlePlanError(error)) return;
+      showToast(friendlyDbError(error),'error');
+      console.error(error);
+      return;
+    }
     closeModal('serviceModal');
     showToast(id ? 'Servicio actualizado' : 'Servicio creado','success');
     await loadServices();
+    await loadPlanStatus();
   } finally {
     setBtnLoading(btn, false);
   }
@@ -1719,12 +2468,11 @@ async function loadClients(){
   state.loadingClients = true;
   const list = $('#clientsList');
   if(!state.clients.length){
-    $('#clientsCount').textContent = 'Cargando…';
-    renderSkeletons(list, 5, 'client');
+    $('#clientsCount').textContent = 'Cargando...';
   }
   try {
     const { data, error } = await sb.from('clients').select('*')
-      .eq('barbershop_id', BARBERSHOP_ID)
+      .eq('barbershop_id', CURRENT_BARBERSHOP_ID)
       .order('created_at', { ascending:false });
     if(error){ showToast('Error cargando clientes','error'); console.error(error); return; }
     state.clients = data || [];
@@ -1748,9 +2496,10 @@ function getLevel(visits){
   return              { label:'Bronce',cls:'bronze', icon:'award' };
 }
 function renderClients(){
-  const list = $('#clientsList');
+  const list = document.getElementById('clientsList');
+  if(!list) return;
   const filtered = getFilteredClients();
-  $('#clientsCount').textContent = `${filtered.length} ${filtered.length===1 ? 'cliente' : 'clientes'}`;
+  const countEl = document.getElementById('clientsCount'); if(countEl) countEl.textContent = `${filtered.length} ${filtered.length===1 ? 'cliente' : 'clientes'}`;
   if(!filtered.length){
     list.innerHTML = `<div class="empty-state">${icon('users', 56, 'opacity:.25')}<p>${state.searchQuery ? 'Sin resultados' : 'No hay clientes aún'}</p></div>`;
     return;
@@ -1770,7 +2519,7 @@ function renderClients(){
           </div>
           ${c.last_conversation_topic ? `<p class="card-topic"><span class="icon-row">${icon('message', 14)}<span>${esc(c.last_conversation_topic)}</span></span></p>` : ''}
         </div>
-        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${icon(lvl.icon, 20)}</div>
+        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} ónc.loyalty_visits} visitas">${icon(lvl.icon, 20)}</div>
       </div>
     `;
   }).join('');
@@ -1805,6 +2554,7 @@ function openClientModal(id=null){
     $('#clientFirstName').value = c.first_name;
     $('#clientLastName').value = c.last_name || '';
     $('#clientPhone').value = c.phone || '';
+    $('#clientEmail').value = c.email || '';
     $('#clientBirthdate').value = c.birthdate || '';
     $('#clientConversation').value = c.last_conversation_topic || '';
     $('#clientNotes').value = c.notes || '';
@@ -1819,24 +2569,36 @@ async function saveClient(e){
   const id = $('#clientId').value;
   const btn = $('#clientSubmitBtn');
   const payload = {
-    barbershop_id: BARBERSHOP_ID,
+    barbershop_id: CURRENT_BARBERSHOP_ID,
     first_name: $('#clientFirstName').value.trim(),
     last_name: $('#clientLastName').value.trim() || null,
     phone: $('#clientPhone').value.trim() || null,
+    email: $('#clientEmail').value.trim() || null,
     birthdate: $('#clientBirthdate').value || null,
     last_conversation_topic: $('#clientConversation').value.trim() || null,
     notes: $('#clientNotes').value.trim() || null,
     updated_at: new Date().toISOString()
   };
-  setBtnLoading(btn, true, id ? 'Actualizando…' : 'Creando…');
+  setBtnLoading(btn, true, id ? 'Actualizando...' : 'Creando...');
   try {
     let error;
     if(id) ({ error } = await sb.from('clients').update(payload).eq('id', id));
     else   ({ error } = await sb.from('clients').insert(payload));
-    if(error){ showToast('Error: ' + error.message,'error'); console.error(error); return; }
+    if(error && /email/i.test(error.message || '') && /column|schema cache/i.test(error.message || '')){
+      delete payload.email;
+      if(id) ({ error } = await sb.from('clients').update(payload).eq('id', id));
+      else   ({ error } = await sb.from('clients').insert(payload));
+    }
+    if(error){
+      if(handlePlanError(error)) return;
+      showToast(friendlyDbError(error),'error');
+      console.error(error);
+      return;
+    }
     closeModal('clientModal');
     showToast(id ? 'Cliente actualizado' : 'Cliente creado','success');
     await loadClients();
+    await loadPlanStatus();
   } finally {
     setBtnLoading(btn, false);
   }
@@ -1856,17 +2618,17 @@ function openClientDetail(id){
       ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">${icon('phone', 16)}<span>Llamar</span></a>` : ''}
     </div>
     <div class="detail-section">
-      <div class="detail-row">${icon('phone', 16)}<span>${esc(c.phone || 'Sin teléfono')}</span></div>
+      <div class="detail-row">${icon('phone', 16)}<span>${esc(c.phone || 'Sin teléfononfono')}</span></div>
       ${c.birthdate ? `<div class="detail-row">${icon('cake', 16)}<span>${formatDate(c.birthdate)} (${age} años)${bdayExtra}</span></div>` : ''}
     </div>
     <div class="loyalty-card ${lvl.cls}">
       <div class="loyalty-icon">${icon(lvl.icon, 36)}</div>
       <div class="loyalty-info">
         <h3 class="font-subtitle">${lvl.label}</h3>
-        <p>${c.loyalty_visits} visitas · ${c.loyalty_points} puntos</p>
+        <p>${c.loyalty_visits} visitas ónc.loyalty_points} puntos</p>
       </div>
     </div>
-    ${c.last_conversation_topic ? `<div class="detail-section"><h4 class="icon-row" style="gap:8px">${icon('message', 16)}<span>Último tema</span></h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
+    ${c.last_conversation_topic ? `<div class="detail-section"><h4 class="icon-row" style="gap:8px">${icon('message', 16)}<span>ónltimo tema</span></h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
     ${c.notes ? `<div class="detail-section"><h4>Notas</h4><p>${esc(c.notes)}</p></div>` : ''}
     <div class="detail-actions">
       <button class="btn-secondary" onclick="closeModal('clientDetailModal'); openClientModal('${c.id}')">${icon('edit', 16)}<span style="margin-left:6px">Editar</span></button>
@@ -1876,8 +2638,8 @@ function openClientDetail(id){
   $('#clientDetailModal').classList.remove('hidden');
 }
 async function deleteClient(id){
-  if(!confirm('¿Eliminar este cliente?')) return;
-  showFullscreenLoader('Eliminando…');
+  if(!confirm('ónEliminar este cliente?')) return;
+  showFullscreenLoader('Procesando...');
   try {
     const { error } = await sb.from('clients').delete().eq('id', id);
     if(error){ showToast('Error','error'); console.error(error); return; }
@@ -1901,7 +2663,7 @@ const STATUS_TYPES = {
   cancelled: { label:'Cancelada',  cls:'cancelled', color:'var(--danger)', icon:'x' }
 };
 
-const APPT_LS_KEY = () => `barber_appointments_${BARBERSHOP_ID}`;
+const APPT_LS_KEY = () => `barber_appointments_${CURRENT_BARBERSHOP_ID}`;
 
 function pad2(n){ return String(n).padStart(2,'0'); }
 function ymd(d){ return `${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`; }
@@ -1912,12 +2674,15 @@ async function apptsFetch(){
     return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
   }
   const { data, error } = await sb.from('appointments')
-    .select('*').eq('barbershop_id', BARBERSHOP_ID)
+    .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID)
     .order('appointment_date', { ascending:false });
   if(error){
-    console.warn('appointments table no disponible, usando localStorage:', error.message);
-    state.appointmentsUseLocalStorage = true;
-    return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+    if(isMissingDbObject(error)){
+      console.warn('appointments table no disponible, usando localStorage:', error.message);
+      state.appointmentsUseLocalStorage = true;
+      return JSON.parse(localStorage.getItem(APPT_LS_KEY()) || '[]');
+    }
+    throw error;
   }
   return data || [];
 }
@@ -1931,8 +2696,11 @@ async function apptInsert(payload){
   }
   const { data, error } = await sb.from('appointments').insert(payload).select().single();
   if(error){
-    state.appointmentsUseLocalStorage = true;
-    return apptInsert(payload);
+    if(isMissingDbObject(error)){
+      state.appointmentsUseLocalStorage = true;
+      return apptInsert(payload);
+    }
+    throw error;
   }
   return data;
 }
@@ -1946,8 +2714,11 @@ async function apptUpdate(id, payload){
   }
   const { data, error } = await sb.from('appointments').update(payload).eq('id', id).select().single();
   if(error){
-    state.appointmentsUseLocalStorage = true;
-    return apptUpdate(id, payload);
+    if(isMissingDbObject(error)){
+      state.appointmentsUseLocalStorage = true;
+      return apptUpdate(id, payload);
+    }
+    throw error;
   }
   return data;
 }
@@ -1959,8 +2730,11 @@ async function apptDelete(id){
   }
   const { error } = await sb.from('appointments').delete().eq('id', id);
   if(error){
-    state.appointmentsUseLocalStorage = true;
-    return apptDelete(id);
+    if(isMissingDbObject(error)){
+      state.appointmentsUseLocalStorage = true;
+      return apptDelete(id);
+    }
+    throw error;
   }
 }
 
@@ -1988,7 +2762,6 @@ function updateCalendarCount(){
   const upcoming = state.appointments.filter(a => a.appointment_date >= todayStr && a.status !== 'cancelled').length;
   if(!total){
     $('#calendarCount').textContent = 'Sin reservas aún';
-    return;
   }
   $('#calendarCount').textContent = `${total} ${total===1?'reserva':'reservas'} · ${upcoming} próximas`;
 }
@@ -2090,14 +2863,14 @@ function renderDayAppointments(){
   }
   const dateObj = parseYmd(state.selectedDate);
   const label = dateObj.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
-  const dayAppts = state.appointments
+  const dayAppts = getCalendarAppointments()
     .filter(a => a.appointment_date === state.selectedDate)
     .sort((a,b) => (a.appointment_time || '99:99').localeCompare(b.appointment_time || '99:99'));
 
   title.innerHTML = `${esc(label)} <span class="day-count">${dayAppts.length}</span>`;
 
   if(!dayAppts.length){
-    list.innerHTML = `<div class="empty-state">${icon('inbox', 56, 'opacity:.25')}<p>Sin reservas este día</p></div>`;
+    list.innerHTML = `<div class="empty-state">${icon('inbox', 56, 'opacity:.25')}<p>Sin reservas este dónp></div>`;
     return;
   }
   list.innerHTML = dayAppts.map(a => {
@@ -2105,6 +2878,7 @@ function renderDayAppointments(){
     const time = a.appointment_time ? formatTime(a.appointment_time) : '—';
     const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
     const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
+    const barber = a.barber_id ? state.barbersMap.get(a.barber_id) : null;
     const clientName = client
       ? [client.first_name, client.last_name].filter(Boolean).join(' ')
       : (a.client_name || 'Cliente');
@@ -2113,8 +2887,9 @@ function renderDayAppointments(){
       <div class="activity-time${a.appointment_time?'':' no-time'}">${time}</div>
       <div class="activity-main">
         <h3 class="activity-title">${esc(clientName)}</h3>
-        <p class="activity-desc">${esc(svcName)}${a.price != null ? ` · $${Number(a.price).toFixed(2)}` : ''}</p>
+        <p class="activity-desc">${esc(svcName)}${a.price != null ? ` ón{Number(a.price).toFixed(2)}` : ''}</p>
         <span class="activity-type ${st.cls}">${icon(st.icon, 13)}${st.label}</span>
+        ${barber ? `<span class="activity-barber" style="--barber:${esc(barber.color||'var(--accent)')}">${esc(barber.full_name)}</span>` : ''}
       </div>
     </div>`;
   }).join('');
@@ -2128,7 +2903,7 @@ function formatTime(t){
 function populateApptClientSelect(selectedId){
   const sel = $('#apptClient');
   const sorted = [...state.clients].sort((a,b) => (a.first_name||'').localeCompare(b.first_name||''));
-  sel.innerHTML = '<option value="">— Cliente ocasional —</option>' +
+  sel.innerHTML = '<option value="">ónCliente ocasional ónoption>' +
     sorted.map(c => {
       const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
       return `<option value="${c.id}" ${c.id===selectedId?'selected':''}>${esc(name)}${c.phone ? ' · '+esc(c.phone) : ''}</option>`;
@@ -2137,9 +2912,22 @@ function populateApptClientSelect(selectedId){
 function populateApptServiceSelect(selectedId){
   const sel = $('#apptService');
   const sorted = [...state.services].sort((a,b) => (a.name||'').localeCompare(b.name||''));
-  sel.innerHTML = '<option value="">— Ninguno —</option>' +
-    sorted.map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} · $${Number(s.price).toFixed(2)} · ${s.duration_minutes}min</option>`)
+  sel.innerHTML = '<option value="">ónNinguno ónoption>' +
+    sorted.map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} ón{Number(s.price).toFixed(2)} óns.duration_minutes}min</option>`)
     .join('');
+}
+function populateApptBarberSelect(selectedId){
+  const sel = $('#apptBarber');
+  if(!sel) return;
+  const serviceId = $('#apptService')?.value || '';
+  let barbers = state.barbers.filter(b => b.active !== false);
+  if(serviceId && state.barberServices.length){
+    const allowed = new Set(state.barberServices.filter(x => x.service_id === serviceId).map(x => x.barber_id));
+    if(allowed.size) barbers = barbers.filter(b => allowed.has(b.id));
+  }
+  sel.innerHTML = '<option value="">ónSin asignar / cualquiera ónoption>' +
+    barbers.map(b => `<option value="${b.id}" ${b.id===selectedId?'selected':''}>${esc(b.full_name)}</option>`).join('');
+  if(selectedId && !barbers.some(b => b.id === selectedId)) sel.value = '';
 }
 
 function openAppointmentModal(id=null, presetDate=null){
@@ -2151,6 +2939,7 @@ function openAppointmentModal(id=null, presetDate=null){
     $('#appointmentId').value = a.id;
     populateApptClientSelect(a.client_id || '');
     populateApptServiceSelect(a.service_id || '');
+    populateApptBarberSelect(a.barber_id || '');
     $('#apptDate').value = a.appointment_date;
     $('#apptTime').value = a.appointment_time || '';
     $('#apptStatus').value = a.status || 'pending';
@@ -2165,6 +2954,7 @@ function openAppointmentModal(id=null, presetDate=null){
     $('#apptStatus').value = 'pending';
     populateApptClientSelect('');
     populateApptServiceSelect('');
+    populateApptBarberSelect('');
   }
   $('#appointmentModal').classList.remove('hidden');
 }
@@ -2175,11 +2965,13 @@ async function saveAppointment(e){
   const btn = $('#appointmentSubmitBtn');
   const clientId = $('#apptClient').value || null;
   const serviceId = $('#apptService').value || null;
+  const barberId = $('#apptBarber')?.value || null;
   const svc = serviceId ? state.servicesMap.get(serviceId) : null;
   const payload = {
-    barbershop_id: BARBERSHOP_ID,
+    barbershop_id: CURRENT_BARBERSHOP_ID,
     client_id: clientId,
     service_id: serviceId,
+    barber_id: barberId,
     appointment_date: $('#apptDate').value,
     appointment_time: $('#apptTime').value || null,
     duration_minutes: svc ? svc.duration_minutes : 30,
@@ -2192,7 +2984,7 @@ async function saveAppointment(e){
   };
   if(!payload.appointment_date){ showToast('Selecciona una fecha','error'); return; }
   if(!payload.appointment_time){ showToast('Selecciona una hora','error'); return; }
-  setBtnLoading(btn, true, id ? 'Actualizando…' : 'Creando…');
+  setBtnLoading(btn, true, id ? 'Actualizando...' : 'Creando...');
   try {
     if(id) await apptUpdate(id, payload);
     else   await apptInsert(payload);
@@ -2200,16 +2992,18 @@ async function saveAppointment(e){
     showToast(id ? 'Reserva actualizada' : 'Reserva creada', 'success');
     state.selectedDate = payload.appointment_date;
     await loadAppointments();
+    await loadPlanStatus();
   } catch(err){
     console.error(err);
-    showToast('Error guardando reserva', 'error');
+    if(handlePlanError(err)) return;
+    showToast(friendlyDbError(err), 'error');
   } finally {
     setBtnLoading(btn, false);
   }
 }
 
 async function changeAppointmentStatus(id, newStatus){
-  showFullscreenLoader('Actualizando…');
+  showFullscreenLoader('Procesando...');
   try {
     await apptUpdate(id, { status: newStatus });
     showToast('Reserva marcada como ' + (STATUS_TYPES[newStatus]?.label || newStatus), 'success');
@@ -2230,6 +3024,7 @@ function openAppointmentDetail(id){
   const dateObj = parseYmd(a.appointment_date);
   const dateLabel = dateObj.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
   const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+  const barber = a.barber_id ? state.barbersMap.get(a.barber_id) : null;
   const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
   const clientName = client
     ? [client.first_name, client.last_name].filter(Boolean).join(' ')
@@ -2248,8 +3043,9 @@ function openAppointmentDetail(id){
     </div>
     <div class="detail-section">
       <div class="detail-row">${icon('calendar', 16)}<span>${esc(dateLabel)}</span></div>
-      ${a.appointment_time ? `<div class="detail-row">${icon('clock', 16)}<span>${formatTime(a.appointment_time)} · ${a.duration_minutes || 30} min</span></div>` : ''}
-      ${svc ? `<div class="detail-row">${icon('scissors', 16)}<span>${esc(svc.name)} · $${Number(a.price ?? svc.price).toFixed(2)}</span></div>` : ''}
+      ${a.appointment_time ? `<div class="detail-row">${icon('clock', 16)}<span>${formatTime(a.appointment_time)} óna.duration_minutes || 30} min</span></div>` : ''}
+      ${svc ? `<div class="detail-row">${icon('scissors', 16)}<span>${esc(svc.name)} ón{Number(a.price ?? svc.price).toFixed(2)}</span></div>` : ''}
+      ${barber ? `<div class="detail-row">${icon('user', 16)}<span>${esc(barber.full_name)}</span></div>` : ''}
       ${client && client.phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(client.phone)}</span></div>` : (a.client_phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(a.client_phone)}</span></div>` : '')}
     </div>
     ${a.notes ? `<div class="detail-section"><h4>Notas</h4><p>${esc(a.notes)}</p></div>` : ''}
@@ -2267,8 +3063,8 @@ function openAppointmentDetail(id){
 }
 
 async function deleteAppointment(id){
-  if(!confirm('¿Eliminar esta reserva?')) return;
-  showFullscreenLoader('Eliminando…');
+  if(!confirm('ónEliminar esta reserva?')) return;
+  showFullscreenLoader('Procesando...');
   try {
     await apptDelete(id);
     closeModal('appointmentDetailModal');
@@ -2281,39 +3077,1192 @@ async function deleteAppointment(id){
     hideFullscreenLoader();
   }
 }
+/* ==========================================================
+   BARBEROS ónSprint 3
+   ========================================================== */
+async function loadBarbers(){
+  if(state.loadingClients) return; // reuse loading state
+  state.loadingClients = true;
+  try {
+    const { data, error } = await sb.from('barbers')
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('full_name');
+    if(error){ console.warn('barbers table no disponible:', error.message); state.barberRelationsAvailable = false; return; }
+    state.barbers = data || [];
+    state.barbersMap = new Map(state.barbers.map(b => [b.id, b]));
+    renderBarbers();
+    populateApptBarberSelect();
+  } finally { state.loadingClients = false; }
+}
+
+function renderBarbers(filter){
+  const list = $('#barbersList');
+  const count = $('#barbersCount');
+  const total = state.barbers.length;
+  const filtered = filter ? state.barbers.filter(b => b.active !== false) : state.barbers;
+  count.textContent = `${filtered.length} ${filtered.length===1?'barbero':'barberos'}`;
+  if(!filtered.length){
+    list.innerHTML = `<div class="empty-state">${icon('users', 56, 'opacity:.25')}<p>No hay barberos aónp></div>`;
+    return;
+  }
+  list.innerHTML = filtered.map(b => `
+    <div class="barber-card${!b.active?' barber-inactive':''}" onclick="openBarberDetail('${b.id}')">
+      <div class="barber-color" style="background:${esc(b.color||'var(--accent)')}">${(b.full_name||'?')[0]}</div>
+      <div class="barber-main">
+        <div class="barber-name">${esc(b.full_name)}</div>
+        <div class="barber-meta">
+          ${b.phone ? `<span>${esc(b.phone)}</span>` : ''}
+          <span class="barber-state ${b.active?'active':''}">${b.active ? 'Activo' : 'Inactivo'}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderBarberFilterChips(){
+  const container = $('#barberFilterChips');
+  if(!container) return;
+  const active = state.barbers.filter(b => b.active !== false);
+  if(active.length <= 1){
+    container.innerHTML = '';
+    return;
+  }
+  container.innerHTML = `<button class="chip${!state.calendarBarberFilter?' active':''}" onclick="setCalendarBarberFilter('')">Todos</button>` +
+    active.map(b => `<button class="chip${state.calendarBarberFilter===b.id?' active':''}" onclick="setCalendarBarberFilter('${b.id}')"><span class="chip-dot" style="background:${esc(b.color||'var(--accent)')}"></span>${esc((b.full_name||'').split(' ')[0])}</button>`).join('');
+}
+
+function setCalendarBarberFilter(id){
+  state.calendarBarberFilter = id;
+  renderBarberFilterChips();
+  renderCalendar();
+  renderDayAppointments();
+}
+
+function getCalendarAppointments(){
+  let appts = state.appointments;
+  if(state.calendarBarberFilter){
+    appts = appts.filter(a => {
+      if(a.barber_id === state.calendarBarberFilter) return true;
+      // If a specific barber is selected, also include those without a barber assigned
+      // (they can go to any barber)
+      if(a.barber_id === null) return false;
+      return false;
+    });
+  }
+  return appts;
+}
+
+function openBarberModal(id=null){
+  const isEdit = !!id;
+  $('#barberModalTitle').textContent = isEdit ? 'Editar Barbero' : 'Nuevo Barbero';
+  if(isEdit){
+    const b = state.barbersMap.get(id);
+    if(!b) return;
+    $('#barberId').value = b.id;
+    $('#barberName').value = b.full_name;
+    $('#barberPhone').value = b.phone || '';
+    $('#barberColor').value = b.color || '#c9a961';
+    $('#barberActive').checked = b.active !== false;
+  } else {
+    $('#barberForm').reset();
+    $('#barberId').value = '';
+    $('#barberColor').value = '#' + Math.floor(Math.random()*0xFFFFFF).toString(16).padStart(6,'0');
+    $('#barberActive').checked = true;
+  }
+  $('#barberModal').classList.remove('hidden');
+}
+
+async function saveBarber(e){
+  e.preventDefault();
+  const id = $('#barberId').value;
+  const btn = $('#barberSubmitBtn');
+  const payload = {
+    barbershop_id: CURRENT_BARBERSHOP_ID,
+    full_name: $('#barberName').value.trim(),
+    phone: $('#barberPhone').value.trim() || null,
+    color: $('#barberColor').value,
+    active: $('#barberActive').checked
+  };
+  if(!payload.full_name){ showToast('Ingresa el nombre','error'); return; }
+  setBtnLoading(btn, true, id ? 'Actualizando...' : 'Creando...');
+  try {
+    let error;
+    if(id) ({ error } = await sb.from('barbers').update(payload).eq('id', id));
+    else   ({ error } = await sb.from('barbers').insert(payload));
+    if(error && handlePlanError(error)) return;
+    if(error){ showToast(friendlyDbError(error),'error'); console.error(error); return; }
+    closeModal('barberModal');
+    showToast(id ? 'Barbero actualizado' : 'Barbero creado','success');
+    await loadBarbers();
+    await loadPlanStatus();
+  } finally { setBtnLoading(btn, false); }
+}
+
+function openBarberDetail(id){
+  const b = state.barbersMap.get(id);
+  if(!b) return;
+  const scheduleForToday = (new Date().getDay());
+  const todaysSchedule = (state.barberSchedules||[]).filter(s => s.barber_id === b.id && s.weekday === scheduleForToday && s.active);
+  const services = (state.barberServices||[]).filter(x => x.barber_id === b.id);
+  const serviceNames = services.map(x => {
+    const s = state.servicesMap.get(x.service_id);
+    return s ? s.name : '?';
+  });
+  const upcomingTimeOff = (state.barberTimeOff||[])
+    .filter(t => t.barber_id === b.id && t.start_date >= todayStr())
+    .sort((a,b) => (a.start_date||'').localeCompare(b.start_date||''))
+    .slice(0, 3);
+
+  $('#barberDetailBody').innerHTML = `
+    <div class="detail-header">
+      <div class="client-avatar large" style="background:${esc(b.color||'var(--accent)')};color:#fff;font-size:32px">${(b.full_name||'?')[0]}</div>
+      <h2>${esc(b.full_name)}</h2>
+      <span class="activity-type ${b.active?'completed':'cancelled'}" style="display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px">${b.active?'Activo':'Inactivo'}</span>
+    </div>
+    <div class="chart-card">
+      <h3>Servicios que ofrece</h3>
+      ${serviceNames.length ? serviceNames.map(n => `<div style="padding:6px 0;border-bottom:1px dashed var(--border)">${esc(n)}</div>`).join('') : '<p class="muted">No configurados aónp>'}
+      <div class="small-actions" style="margin-top:12px">
+        <button class="btn-secondary btn-sm" onclick="closeModal('barberDetailModal'); assignBarberServices('${b.id}')">Editar servicios</button>
+      </div>
+    </div>
+    ${todaysSchedule.length ? `
+    <div class="chart-card">
+      <h3>Horario de hoy</h3>
+      ${todaysSchedule.map(s => `<div class="schedule-row" style="margin-bottom:0;margin-top:0"><span class="schedule-day">HOY</span><span class="schedule-times">${s.start_time?.slice(0,5)||'?'}<span>a</span>${s.end_time?.slice(0,5)||'?'}</span></div>`).join('')}
+    </div>` : ''}
+    ${upcomingTimeOff.length ? `
+    <div class="chart-card">
+      <h3>Prónximas ausencias</h3>
+      ${upcomingTimeOff.map(t => `<div class="schedule-row" style="margin-bottom:0;margin-top:0"><span class="schedule-day">${t.start_date?.slice(5)||'?'}</span><span class="schedule-times">ónend_date?.slice(5)||'?'}</span></div>`).join('')}
+    </div>` : ''}
+    <div class="small-actions">
+      <button class="btn-secondary" onclick="closeModal('barberDetailModal'); openBarberModal('${b.id}')">${icon('edit', 16)}<span style="margin-left:6px">Editar</span></button>
+      <button class="btn-danger" onclick="deleteBarber('${b.id}')">${icon('trash', 16)}<span style="margin-left:6px">Eliminar</span></button>
+    </div>
+  `;
+  $('#barberDetailModal').dataset.barberId = id;
+  $('#barberDetailModal').classList.remove('hidden');
+}
+
+async function deleteBarber(id){
+  if(!confirm('ónEliminar este barbero?')) return;
+  showFullscreenLoader('Procesando...');
+  try {
+    const { error } = await sb.from('barbers').delete().eq('id', id);
+    if(error){ showToast('Error','error'); console.error(error); return; }
+    closeModal('barberDetailModal');
+    showToast('Barbero eliminado','success');
+    await loadBarbers();
+  } finally { hideFullscreenLoader(); }
+}
+
+async function assignBarberServices(barberId){
+  closeModal('barberDetailModal');
+  showFullscreenLoader('Procesando...');
+  try {
+    const existing = (state.barberServices||[]).filter(x => x.barber_id === barberId).map(x => x.service_id);
+    const html = state.services.map(s => `
+      <label class="check-pill ${existing.includes(s.id)?'checked':''}">
+        <input type="checkbox" value="${s.id}" ${existing.includes(s.id)?'checked':''}>
+        ${esc(s.name)} ón{Number(s.price).toFixed(2)}
+      </label>
+    `).join('');
+    $('#barberDetailBody').innerHTML = `
+      <h3>Servicios de ${state.barbersMap.get(barberId)?.full_name || ''}</h3>
+      <p class="hint" style="margin-top:8px">Selecciona quónservicios ofrece cada barbero.</p>
+      <div class="service-check-grid" style="margin-top:10px">${html}</div>
+      <button class="btn-primary" style="width:100%;margin-top:14px" onclick="saveBarberServices('${barberId}')">Guardar cambios</button>
+      <button class="btn-secondary" style="width:100%;margin-top:8px" onclick="$('#barberDetailModal').dataset.barberId='${barberId}'; openBarberDetail('${barberId}')">ónVolver al detalle</button>
+    `;
+  } finally { hideFullscreenLoader(); }
+}
+
+async function saveBarberServices(barberId){
+  showFullscreenLoader('Procesando...');
+  try {
+    const checked = [...document.querySelectorAll('.check-pill input:checked')].map(i => i.value);
+    const existing = (state.barberServices||[]).filter(x => x.barber_id === barberId);
+    const removeItems = existing.filter(x => !checked.includes(x.service_id));
+    const addItems = checked.filter(sid => !existing.some(x => x.service_id === sid));
+
+    for(const item of removeItems){
+      await sb.from('barber_services').delete()
+        .eq('barber_id', barberId).eq('service_id', item.service_id);
+    }
+    for(const sid of addItems){
+      await sb.from('barber_services').insert({ barber_id: barberId, service_id: sid });
+    }
+
+    showToast('Servicios actualizados','success');
+    await loadBarberRelations();
+    openBarberDetail(barberId);
+  } catch(err){
+    console.error(err);
+    showToast('Error guardando','error');
+    hideFullscreenLoader();
+  }
+}
+
+/* ==========================================================
+   PLAN & BILLING ónSprint 2
+   ========================================================== */
+async function loadPlanStatus(){
+  try {
+    const { data, error } = await sb.rpc('get_plan_status');
+    if(error && isMissingDbObject(error)){
+      state.planStatus = fallbackPlanStatus();
+      updatePlanBadge(null);
+      updateTrialBanner(null);
+      return;
+    }
+    if(error) throw error;
+    state.planStatus = data;
+    updatePlanBadge(data);
+    updateTrialBanner(data);
+    showExpiredOverlay(data);
+  } catch(err){
+    state.planStatus = fallbackPlanStatus();
+    updatePlanBadge(null);
+    updateTrialBanner(null);
+  }
+}
+
+function fallbackPlanStatus(){
+  return {
+    plan:'free', subscription_status:'trialing', days_left_trial:14,
+    limits:{max_barbers:1,max_services:5,max_clients:30,max_appointments_month:50},
+    usage:{services:state.services.length,clients:state.clients.length,barbers:state.barbers.length,appointments_this_month:0},
+    can_add:{service:true,client:true,barber:true,appointment:true},
+    is_expired:false, is_trialing:true, features:{}
+  };
+}
+
+function updatePlanBadge(status){
+  const badge = $('#planBadge');
+  if(!badge) return;
+  if(!status){
+    badge.textContent = 'FREE';
+    badge.className = 'plan-badge';
+    return;
+  }
+  const plan = status.plan?.toUpperCase() || 'FREE';
+  badge.textContent = plan;
+  badge.className = 'plan-badge' + (plan==='PRO'?' pro':'') + (status.is_expired?' expired':'');
+  badge.title = plan;
+}
+
+function updateTrialBanner(status){
+  const banner = $('#trialBanner');
+  if(!banner) return;
+  if(!status) { banner.classList.add('hidden'); return; }
+  if(status.is_expired){ banner.classList.add('warn'); banner.classList.remove('hidden');
+    $('#trialBannerText').innerHTML = `Tu plan <strong>${(status.plan||'free').toUpperCase()}</strong> venció`;
+  }
+  if(status.is_trialing){
+    const days = status.days_left_trial;
+    banner.classList.toggle('warn', days <= 3);
+    banner.classList.remove('hidden');
+    $('#trialBannerText').innerHTML = `Prueba gratis — te quedan <strong>${days} días</strong>`;
+  } else {
+    banner.classList.add('hidden');
+  }
+}
+
+function showExpiredOverlay(status){
+  const overlay = $('#expiredOverlay');
+  if(!overlay) return;
+  if(status?.is_expired){
+    overlay.classList.remove('hidden');
+  } else {
+    overlay.classList.add('hidden');
+  }
+}
+
+function openUpgradeModal(reason){
+  const modal = $('#planModal');
+  if(!modal) return;
+  const body = $('#planModalBody');
+  const current = state.planStatus?.plan || 'free';
+  body.innerHTML = `
+    <div class="plan-grid">
+      ${renderPlanCard('free', current, reason)}
+      ${renderPlanCard('basic', current, reason)}
+      ${renderPlanCard('pro', current, reason)}
+    </div>
+  `;
+  modal.classList.remove('hidden');
+}
+
+function renderPlanCard(plan, current, reason){
+  const configs = {
+    free:  { name:'Gratuito', price:'$0', small:'para siempre', featured:'',
+      features:['1 barbero','5 servicios','30 clientes','50 reservas/mes'] },
+    basic: { name:'Bónsico', price:'$9<small>/mes</small>', featured:'featured',
+      features:['Hasta 3 barberos','Servicios ilimitados','Clientes ilimitados','Reservas ilimitadas','WhatsApp automáticaticoo'] },
+    pro:   { name:'Pro', price:'$19<small>/mes</small>', featured:'',
+      features:['Barberos ilimitados','Todo lo de Bónsico','Reportes avanzados','Branding personalizado','Multi-sucursal'] }
+  };
+  const c = configs[plan];
+  const isCurrent = plan === current;
+  const isUpgraded = ['basic','pro'].includes(plan) && ['free','basic'].includes(current) && plan === 'basic';
+  const needsUpgrade = ['basic','pro'].includes(plan) && (current === 'free' || plan !== current);
+
+  const currentTag = isCurrent
+    ? '<div class="plan-current-tag">' + icon('check', 14) + ' Plan actual</div>'
+    : '<button class="btn-primary" style="width:100%" onclick="activatePlan(\'' + plan + '\',\'' + (reason||'') + '\')">Activar plan</button>';
+  return `
+    <div class="plan-card${isCurrent?' current':''}${c.featured?' featured':''}">
+      <div class="plan-name">${c.name}</div>
+      <div class="plan-price">${c.price}</div>
+      <ul class="plan-features">
+        ${c.features.map(f => '<li><span class="i" data-i="check" data-size="14"></span><span>' + f + '</span></li>').join('')}
+      </ul>
+      ${currentTag}
+    </div>
+  `;
+}
+
+async function activatePlan(plan, reason){
+  showFullscreenLoader('Activando plan...');
+  try {
+    const { data, error } = await sb.rpc('change_plan', { p_new_plan: plan, p_method: 'manual' });
+    if(error){
+      if(error.message?.includes('NOT_OWNER')){
+        showToast('Solo el dueónpuede cambiar el plan','error');
+      } else if(error.message?.includes('BILLING_READ_ONLY')){
+  showToast('Error', 'error');
+        showToast(friendlyDbError(error), 'error');
+      }
+      console.error(error);
+      return;
+    }
+    closeModal('planModal');
+    showToast(`Plan ${plan.toUpperCase()} activado`,'success');
+    await loadPlanStatus();
+  } finally { hideFullscreenLoader(); }
+}
+
+/* ==========================================================
+   REPORTS ónSprint 6
+   ========================================================== */
+let revenueChart = null, statusChart = null, servicesChart = null;
+
+async function loadReports(){
+  showFullscreenLoader('Cargando reportes...');
+  try {
+    await loadReportData();
+    renderReportKpis();
+    renderRevenueChart();
+    renderStatusChart();
+    renderServicesChart();
+    renderBarberPerformance();
+    renderTopClients();
+  } catch(err){
+    console.error('loadReports:', err);
+    showToast('Error cargando reportes','error');
+  } finally { hideFullscreenLoader(); }
+}
+
+async function loadReportData(){
+  const start = reportDateRange();
+  const end = new Date();
+
+  // Dashboard KPIs
+  try {
+    const kpiResp = await sb.rpc('get_dashboard_kpis', { p_start: start, p_end: end.toISOString() });
+    if(kpiResp.data) state.reportKpis = kpiResp.data;
+  } catch(e){ /* use app-level computation */ }
+
+  // Revenue by day
+  try {
+    const revResp = await sb.rpc('get_revenue_report', { p_start: start, p_end: end.toISOString() });
+    if(revResp.data) state.revenueData = revResp.data;
+  } catch(e){ /* compute locally */ }
+
+  // Top clients
+  try {
+    const topCliResp = await sb.rpc('get_top_clients');
+    if(topCliResp.data) state.topClients = topCliResp.data;
+  } catch(e){ /* compute locally */ }
+
+  // Top services
+  try {
+    const topSvcResp = await sb.rpc('get_top_services');
+    if(topSvcResp.data) state.topServices = topSvcResp.data;
+  } catch(e){ /* compute locally */ }
+
+  // Barber performance
+  try {
+    const perfResp = await sb.rpc('get_barber_performance', { p_start: start, p_end: end.toISOString() });
+    if(perfResp.data) state.barberPerf = perfResp.data;
+  } catch(e){ /* compute locally */ }
+
+  // Fill defaults
+  state.reportKpis = state.reportKpis || {};
+  state.revenueData = state.revenueData || [];
+  state.topClients = state.topClients || [];
+  state.topServices = state.topServices || [];
+  state.barberPerf = state.barberPerf || [];
+}
+
+function reportDateRange(){
+  const now = new Date();
+  switch(state.reportRange){
+    case 'month': return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    case 'last30': { const d = new Date(); d.setDate(d.getDate()-30); return d.toISOString(); }
+    case 'year': return new Date(now.getFullYear(), 0, 1).toISOString();
+    case 'all': return '2000-01-01T00:00:00Z';
+    default: return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+  }
+}
+
+function setReportRange(range){
+  state.reportRange = range;
+  $$('.chip[data-report-range]').forEach(c => c.classList.toggle('active', c.dataset.range === range));
+  loadReports();
+}
+
+function renderReportKpis(){
+  const kpis = state.reportKpis || {};
+  $('#kpiRevenue').textContent = '$';
+  $('#kpiRevenueSub').textContent = kpis.completed ? `${kpis.completed} completadas` : '';
+  $('#kpiAppointments').textContent = kpis.appointments || 0;
+  $('#kpiAppointmentsSub').textContent = `${kpis.pending || 0} pendientes`;
+  $('#kpiTicket').textContent = '$';
+  $('#kpiNewClients').textContent = kpis.new_clients || 0;
+}
+
+function renderRevenueChart(){
+  const el = $('#revenueChart');
+  if(!el) return;
+
+  if(window.Chart){
+    if(revenueChart) revenueChart.destroy();
+    const days = state.revenueData.map(r => {
+      try {
+        const d = new Date(String(r.day)+'T00:00:00');
+        return d.toLocaleDateString('es',{day:'numeric',month:'short'});
+      } catch(e){ return String(r.day); }
+    });
+    revenueChart = new Chart(el, {
+      type:'line',
+      data:{ labels:days, datasets:[{
+        label:'Ingresos',
+        data:(state.revenueData||[]).map(r=>r.revenue||0),
+        borderColor:'var(--accent)', backgroundColor:'rgba(201,169,97,.1)',
+        fill:true, tension:.4, pointRadius:2
+      }]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{x:{ticks:{color:'#888',font:{size:10}}},y:{beginAtZero:true,ticks:{color:'#888'}}}
+      }
+    });
+  } else {
+    el.parentElement.querySelector('.chart-wrap').innerHTML =
+      `<div class="chart-fallback">Charts.js no cargando datos se muestran abajo.</div>` +
+      (state.revenueData||[]).map(r => `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px dashed var(--border);font-size:12px"><span>${dateText(r.day)}</span><strong>$${Number(r.revenue||0).toFixed(0)}</strong></div>`).join('');
+  }
+}
+
+function renderStatusChart(){
+  const el = $('#statusChart');
+  if(!el) return;
+  if(window.Chart){
+    if(statusChart) statusChart.destroy();
+    const kpis = state.reportKpis || {};
+    const labels = ['Pendientes','Confirmadadas','Canceladas'];
+    const data = [kpis.pending||0, kpis.confirmed||0, kpis.completed||0, kpis.cancelled||0];
+    const colors = ['#f59e0b','var(--accent)','var(--success)','var(--danger)'];
+    statusChart = new Chart(el, {
+      type:'doughnut',
+      data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:0 }]},
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:'#888',boxWidth:12,padding:8}}} }
+    });
+  }
+}
+
+function renderServicesChart(){
+  const el = $('#servicesChart');
+  if(!el) return;
+  if(window.Chart){
+    if(servicesChart) servicesChart.destroy();
+    const tops = (state.topServices||[]).slice(0,5);
+    servicesChart = new Chart(el, {
+      type:'bar',
+      data:{
+        labels:(tops||[]).map(s=>s.name||'?'),
+        datasets:[{data:(tops||[]).map(s=>s.revenue||0), backgroundColor:'var(--accent)', borderRadius:6}]
+      },
+      options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
+        plugins:{legend:{display:false}},
+        scales:{x:{beginAtZero:true,ticks:{color:'#888'}},y:{ticks:{color:'#888'}}}
+      }
+    });
+  }
+}
+
+function renderBarberPerformance(){
+  const container = $('#barberPerformanceList');
+  if(!container) return;
+  const perf = state.barberPerf || [];
+  if(!perf.length){
+    container.innerHTML = '<div class="chart-fallback">Sin datos de rendimiento aóndiv>';
+    return;
+  }
+  container.innerHTML = perf.map(p => `
+    <div class="simple-row">
+      <strong>${esc(p.full_name||'?')}</strong>
+      <span class="muted">${p.completed||0} completadas</span>
+      <strong style="color:var(--accent)">$${Number(p.revenue||0).toFixed(0)}</strong>
+    </div>
+  `).join('');
+}
+
+function renderTopClients(){
+  const container = $('#topClientsList');
+  if(!container) return;
+  const clients = state.topClients || [];
+  if(!clients.length){
+    container.innerHTML = '<div class="chart-fallback">Sin datos aóndiv>';
+    return;
+  }
+  container.innerHTML = clients.slice(0,5).map(c => `
+    <div class="simple-row">
+      <strong>${esc(c.full_name||'Cliente')}</strong>
+      <span class="muted">${c.visits||0} visitas</span>
+      <strong style="color:var(--accent)">$${Number(c.total_spent||0).toFixed(0)}</strong>
+    </div>
+  `).join('');
+}
+
+function exportReportCsv(){
+  const rows = [['Fecha','Ingresos','Completadas','Canceladas','Pendientes','Reservas Totales']];
+  (state.revenueData||[]).forEach(r => {
+    rows.push([dateText(r.day), r.revenue||0, r.completed||0, r.cancelled||0, r.pending||0, r.appointments||0]);
+  });
+  const csv = rows.map(r => r.join(',')).join('\n');
+  const blob = new Blob(['\uFEFF'+csv], {type:'text/csv;charset=utf-8;'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `reportes_${todayStr()}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('CSV descargado','success');
+}
+
+/* ==========================================================
+   NOTIFICATIONS ónSprint 5
+   ========================================================== */
+const NOTIF_TYPES = [
+  { key:'reminder_24h', title:'Recordatorio 24h', sub:'Envíoorecordatorios automáticaticoos antes de cada cita' },
+  { key:'birthday', title:'Cumpleaños', sub:'Felicitaciones automáticas el cumpleaños del cliente' },
+  { key:'retention', title:'Retención', sub:'Mensajes para clientes que no han venido en 30-90 días' },
+  { key:'confirmation', title:'ConfirmaciónnConfirma la reserva inmediatamente despuónde agendar' },
+  { key:'review_request', title:'Solicitar reseña', sub:'Pide reseñas a clientes después de completar su cita' },
+];
+
+async function loadNotifications(){
+  if($('#notifSettings')?.classList.contains('loaded')) return;
+  await loadNotificationTemplates();
+  renderNotificationSettings();
+  await loadNotificationLog();
+  renderManualReminders();
+  renderNotificationTemplates();
+  $('#notifSettings').classList.add('loaded');
+}
+
+async function loadNotificationTemplates(){
+  try {
+    const { data, error } = await sb.from('notification_templates')
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID);
+    if(error && isMissingDbObject(error)){
+      state.notifTablesAvailable = false;
+      state.notifTemplates = getDefaultTemplates();
+      return;
+    }
+    if(error) throw error;
+    state.notifTemplates = data || [];
+    state.notifTablesAvailable = true;
+  } catch(err){
+    console.warn('Notificacion templates no disponibles:', err);
+    state.notifTemplates = getDefaultTemplates();
+    state.notifTablesAvailable = false;
+  }
+}
+
+function getDefaultTemplates(){
+  return [
+    {type:'reminder_24h',channel:'whatsapp',subject:'',body:'Hola {{cliente}} ónSâ¹ Te recordamos tu cita en {{barberia}} el {{fecha}} a las {{hora}} para {{servicio}}. ónTe esperamos!',active:true},
+    {type:'reminder_24h',channel:'email',subject:'Recordatorio de tu cita en {{barberia}}',body:'Hola {{cliente}}:\n\nTe recordamos tu cita en {{barberia}} el {{fecha}} a las {{hora}} para {{servicio}}.\n\nónTe esperamos!',active:true},
+    {type:'confirmation',channel:'whatsapp',subject:'',body:'Hola {{cliente}} ónSâ¦ Tu cita en {{barberia}} quedónregistrada para el {{fecha}} a las {{hora}}. Servicio: {{servicio}}.',active:true},
+    {type:'birthday',channel:'whatsapp',subject:'',body:'ónFeliz cumpleaón{cliente}}! ónEn {{barberia}} queremos celebrarlo contigo.',active:true}
+  ];
+}
+
+function renderNotificationSettings(){
+  const shop = state.barbershop || {};
+  const notifSettings = shop.notification_settings || {
+    reminder_24h:true, birthday:true, retention:true, confirmation:true, review_request:false,
+    send_time:'10:00'
+  };
+  const container = $('#notifSettings');
+  if(!container) return;
+  container.innerHTML = NOTIF_TYPES.map(t => {
+    const enabled = notifSettings[t.key] !== false;
+    return `
+      <div class="notif-toggle-row">
+        <div class="notif-toggle-main">
+          <div class="notif-toggle-title">${t.title}</div>
+          <div class="notif-toggle-sub">${t.sub}</div>
+        </div>
+        <label class="switch"><input type="checkbox" ${enabled?'checked':''} onchange="toggleNotifType('${t.key}',this.checked)"><span></span></label>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleNotifType(key, enabled){
+  const shop = state.barbershop || {};
+  const ns = {...(shop.notification_settings || {}), [key]: enabled};
+  applyShopSettings({ notification_settings: ns });
+}
+
+async function loadNotificationLog(){
+  try {
+    const { data, error } = await sb.from('notification_log')
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID)
+      .order('created_at', { ascending:false }).limit(20);
+    if(error && isMissingDbObject(error)) return;
+    if(error) throw error;
+    state.notifLog = data || [];
+    renderNotificationLog();
+  } catch(err){ console.warn('notif log error:', err); }
+}
+
+function renderNotificationLog(){
+  const container = $('#notifLog');
+  if(!container) return;
+  if(!state.notifLog.length){
+    container.innerHTML = '<div class="chart-fallback">Sin envónaóndiv>';
+    return;
+  }
+  container.innerHTML = state.notifLog.slice(0,10).map(n => `
+    <div class="history-row">
+      <div class="history-icon">${n.channel==='whatsapp'?'💬':'✉️'}</div>
+        <div class="history-title">${n.type} ónn.channel}</div>
+        <div class="history-sub">${dateText(n.sent_at||n.created_at)} ónn.recipient?.slice(0,8)||''}...</div>
+      </div>
+      <div class="muted" style="font-size:11px;text-transform:uppercase">${n.status}</div>
+    </div>
+  `).join('');
+}
+
+function renderManualReminders(){
+  const container = $('#manualReminders');
+  if(!container) return;
+  const tomorrow = addDaysYmd(1);
+  const tomAppts = state.appointments.filter(a => a.appointment_date === tomorrow && a.status !== 'cancelled');
+  if(!tomAppts.length){
+    container.innerHTML = '<div class="chart-fallback">Sin citas maóndiv>';
+    return;
+  }
+  container.innerHTML = `
+    <p class="hint" style="margin-bottom:10px">${tomAppts.length} cita(s) maónp>
+    ${tomAppts.slice(0,5).map(a => {
+      const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+      const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
+      const name = client ? [client.first_name, client.last_name].filter(Boolean).join(' ') : (a.client_name||'?');
+      return `<div style="display:flex;align-items:center;gap:8px;padding:8px;background:var(--surface-2);border-radius:10px;margin-bottom:6px">
+        <span style="font-size:18px">ónspan>
+        <div style="flex:1"><strong>${esc(name)}</strong> ónformatTime(a.appointment_time||'09:00')}</div>
+        <button class="btn-secondary btn-sm" style="font-size:11px;padding:5px 10px" onclick="sendManualReminder(${a.id},'${encodeURIComponent(a.client_phone||'')}', '${esc(name)}', '${esc(svc?.name||'')}', '${a.appointment_date}', '${a.appointment_time||''}')">Enviar</button>
+      </div>`;
+    }).join('')}
+    ${tomAppts.length > 5 ? `<p class="muted">+${tomAppts.length - 5} mónp>` : ''}
+  `;
+}
+
+function sendManualReminder(apptId, phone, name, service, date, time){
+  const cleanPhone = decodeURIComponent(phone).replace(/[^0-9]/g, '');
+  showToast('Error', 'error');
+  const text = `Hola ${name} ónSâ¹ Te recordamos tu cita en Barber Panel el ${date} a las ${time} para ${service}. ónTe esperamos!`;
+  const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
+  window.open(waUrl, '_blank');
+}
+
+function renderNotificationTemplates(){
+  const container = $('#notifTemplates');
+  if(!container) return;
+  const types = state.notifTemplates.length ? state.notifTemplates : getDefaultTemplates();
+  container.innerHTML = types.map(t => `
+    <div class="template-card">
+      <div class="template-head">
+        <span class="template-type">${t.type?.replace('_',' ')||t.type}</span>
+        <span class="template-channel">${t.channel||'whatsapp'}</span>
+        ${t.active === false ? '<span class="muted" style="font-size:11px">ónInactiva</span>' : ''}
+      </div>
+      <div class="template-body">${esc(t.body||'')}</div>
+      <div class="template-actions">
+        <button class="btn-secondary" style="font-size:11px" onclick="openTemplateModal('${t.type}','${t.channel}')">Editar</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openTemplateModal(type, channel){
+  const tpl = state.notifTemplates.find(t => t.type === type && t.channel === channel) || {};
+  $('#templateType').value = type;
+  $('#templateChannel').value = channel;
+  $('#templateSubject').value = tpl.subject || '';
+  $('#templateBody').value = tpl.body || '';
+  $('#templateActive').checked = tpl.active !== false;
+  $('#templateSubjectWrap').style.display = channel === 'email' ? 'block' : 'none';
+  $('#templateModalTitle').textContent = `Plantilla ${type} (${channel})`;
+  $('#templateModal').classList.remove('hidden');
+}
+
+async function saveTemplate(e){
+  e.preventDefault();
+  const type = $('#templateType').value;
+  const channel = $('#templateChannel').value;
+  const subject = $('#templateSubject').value.trim() || null;
+  const body = $('#templateBody').value.trim();
+  const active = $('#templateActive').checked;
+  if(!body){ showToast('El mensaje es obligatorio','error'); return; }
+
+  showFullscreenLoader('Guardando plantilla...');
+  try {
+    const payload = { barbershop_id: CURRENT_BARBERSHOP_ID, type, channel, body, active };
+    if(subject) payload.subject = subject;
+
+    let { data, error } = await sb.from('notification_templates')
+      .upsert(payload).eq('barbershop_id', CURRENT_BARBERSHOP_ID)
+      .eq('type', type).eq('channel', channel)
+      .select().maybeSingle();
+
+    if(error && isMissingDbObject(error)){
+      // Fallback: store in localStorage
+      const existing = (state.notifTemplates||[]).filter(t => !(t.type===type && t.channel===channel));
+      state.notifTemplates = [...existing, { type, channel, subject, body, active, _local:true }];
+    }
+
+    closeModal('templateModal');
+    showToast('Plantilla guardada','success');
+    state.notifTemplates = data || state.notifTemplates;
+    renderNotificationTemplates();
+    renderNotificationSettings();
+  } catch(err){
+    console.error(err);
+    showToast('Error guardando','error');
+  } finally { hideFullscreenLoader(); }
+}
+
+/* ==========================================================
+   SETTINGS ónPublic link, shop info
+   ========================================================== */
+function fillSettingsForm(){
+  const shop = state.barbershop;
+  if(!shop) return;
+  $('#shopName').value = shop.name || '';
+  $('#shopPhone').value = shop.phone || '';
+  $('#shopAddress').value = shop.address || '';
+  $('#shopCurrency').value = shop.currency || 'BOB';
+  $('#shopTimezone').value = shop.timezone || '';
+  $('#shopLogoUrl').value = shop.logo_url || '';
+  $('#publicSlugInput').value = shop.public_slug || '';
+  $('#publicLinkPreview').value = shop.public_slug
+    ? `${location.origin}/reservas.html#${normalizeSlug(shop.public_slug)}`
+    : '';
+  $('#bookingOpenTime').value = shop.booking_open_time?.slice(0,5) || '09:00';
+  $('#bookingCloseTime').value = shop.booking_close_time?.slice(0,5) || '19:00';
+  $('#bookingSlotMinutes').value = shop.booking_slot_minutes || 30;
+  $('#bookingDaysAhead').value = shop.booking_days_ahead || 60;
+  $('#publicBookingEnabled').checked = shop.public_booking_enabled !== false;
+  $('#paymentQrUrl').value = shop.payment_qr_url || '';
+  $('#paymentInstructions').value = shop.payment_instructions || '';
+
+  if(shop.public_slug){
+    generatePublicQR();
+  }
+}
+
+async function applyShopSettings(patch){
+  try {
+    // Try RPC first (handles new columns + RLS)
+    const rpcResult = await sb.rpc('update_barbershop_settings', { p_patch: patch });
+    if(!rpcResult.error && rpcResult.data?.success){
+      if(rpcResult.data.shop) state.barbershop = rpcResult.data.shop;
+      return;
+    }
+    // Fall back to direct update (pre-migration)
+    const { error } = await sb.from('barbershops')
+      .update(patch).eq('id', CURRENT_BARBERSHOP_ID);
+    if(error) throw error;
+    if(state.barbershop) Object.assign(state.barbershop, patch);
+  } catch(err){ console.error('applyShopSettings:', err); showToast(friendlyDbError(err), 'error'); }
+}
+
+function saveSettings(){
+  const patch = {
+    name: $('#shopName').value.trim() || null,
+    phone: $('#shopPhone').value.trim() || null,
+    address: $('#shopAddress').value.trim() || null,
+    currency: $('#shopCurrency').value.trim().toUpperCase() || null,
+    timezone: $('#shopTimezone').value.trim() || null,
+    logo_url: $('#shopLogoUrl').value.trim() || null,
+    updated_at: new Date().toISOString()
+  };
+  applyShopSettings(patch);
+  showToast('Ajustes guardados','success');
+}
+
+async function savePublicSlug(){
+  const slug = normalizeSlug($('#publicSlugInput').value);
+  if(!slug){
+    showToast('El link no puede estar vacónerror');
+    return;
+  }
+  showFullscreenLoader('Guardando link...');
+  try {
+    let result;
+    // Try RPC first
+    const rpcResult = await sb.rpc('set_public_slug', { p_slug: slug });
+    if(rpcResult.error){
+      if(rpcResult.error.message?.includes('SLUG_TAKEN')){
+        showToast('Ese link ya estónuso','error');
+        return;
+      }
+      if(rpcResult.error.message?.includes('RESERVED_SLUG')){
+        showToast('Ese link estónreservado','error');
+        return;
+      }
+      if(rpcResult.error.message?.includes('INVALID_SLUG')){
+        showToast('El link debe tener entre 3 y 48 caracteres','error');
+        return;
+      }
+      // Fall back to direct update
+      ({ error: result } = await sb.from('barbershops')
+        .update({ public_slug: slug }).eq('id', CURRENT_BARBERSHOP_ID));
+    } else {
+      result = rpcResult.error;
+      state.barbershop = state.barbershop || {};
+      state.barbershop.public_slug = slug;
+    }
+    if(result && result.message?.includes('duplicate')){
+      showToast('Ese link ya estónuso','error');
+      return;
+    }
+    if(result && result.message?.includes('SLUG_TAKEN')){
+      showToast('Ese link ya estónuso','error');
+      return;
+    }
+    if(result && result.message?.includes('RESERVED_SLUG')){
+      showToast('Ese link estónreservado','error');
+      return;
+    }
+    if(result && result.message?.includes('BILLING_READ_ONLY')){
+  showToast('Error', 'error');
+    }
+    if(result){
+      showToast(friendlyDbError(result),'error');
+      console.error(result);
+      return;
+    }
+    const preview = `${location.origin}/reservas.html#${slug}`;
+    $('#publicLinkPreview').value = preview;
+    $('#publicLinkHint').textContent = `Tu link pónblico: ${preview}`;
+    generatePublicQR();
+    showToast('Link guardado','success');
+  } catch(err){ console.error(err); showToast('Error guardando','error'); }
+  finally { hideFullscreenLoader(); }
+}
+
+function copyPublicLink(){
+  const link = $('#publicLinkPreview').value;
+  if(link) navigator.clipboard.writeText(link);
+  showToast('Link copiado','success');
+}
+
+function openPublicLink(){
+  const link = $('#publicLinkPreview').value;
+  if(link) window.open(link, '_blank');
+}
+
+function generatePublicQR(){
+  const slug = state.barbershop?.public_slug || '';
+  const img = $('#publicQrImg');
+  if(!img) return;
+  if(slug){
+    const url = `${location.origin}/reservas.html#${slug}`;
+    img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}&color=000&bgcolor=fff`;
+    img.alt = `QR para reservar en ${state.barbershop?.name || 'barbería'}`;
+  } else {
+    img.src = '';
+    img.alt = '';
+  }
+}
+
+function saveBookingSettings(){
+  const patch = {
+    booking_open_time: ($('#bookingOpenTime').value || '09:00') + ':00',
+    booking_close_time: ($('#bookingCloseTime').value || '19:00') + ':00',
+    booking_slot_minutes: parseInt($('#bookingSlotMinutes').value) || 30,
+    booking_days_ahead: parseInt($('#bookingDaysAhead').value) || 60,
+    public_booking_enabled: $('#publicBookingEnabled').checked
+  };
+  applyShopSettings(patch);
+  showToast('Horario guardado','success');
+}
+
+function savePaymentSettings(){
+  const patch = {
+    payment_qr_url: $('#paymentQrUrl').value.trim() || null,
+    payment_instructions: $('#paymentInstructions').value.trim() || null
+  };
+  applyShopSettings(patch);
+  showToast('Datos de pago guardados','success');
+}
+
+/* ==========================================================
+   BILLING VIEW
+   ========================================================== */
+async function loadBillingView(){
+  showFullscreenLoader('Cargando facturación');
+  try {
+    await loadBillingData();
+    renderBillingPlanCard();
+    renderBillingUsage();
+    renderBillingPlans();
+    renderBillingHistory();
+    renderBillingPaymentInfo();
+    updateBillingNotice();
+  } catch(err){
+    console.error('loadBillingView:', err);
+    showToast('Error cargando facturacion','error');
+  } finally { hideFullscreenLoader(); }
+}
+
+async function loadBillingData(){
+  try {
+    const { data, error } = await sb.from('subscriptions')
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('created_at', { ascending:false });
+    if(error && isMissingDbObject(error)){ state.subscriptions = []; state.payments = []; return; }
+    if(error) throw error;
+    state.subscriptions = data || [];
+  } catch(e){ console.warn('subscriptions load error:', e); state.subscriptions = []; }
+
+  try {
+    const { data, error } = await sb.from('payments')
+      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('paid_at', { ascending:false });
+    if(error && isMissingDbObject(error)){ state.payments = []; return; }
+    if(error) throw error;
+    state.payments = data || [];
+  } catch(e){ console.warn('payments load error:', e); state.payments = []; }
+}
+
+function renderBillingPlanCard(){
+  const card = $('#billingPlanCard');
+  if(!card) return;
+  const ps = state.planStatus;
+  if(!ps) { card.innerHTML = ''; return; }
+  const isActive = !ps.is_expired;
+  card.innerHTML = isActive
+    ? `<div class="notice success"><span class="i" data-i="check" data-size="17"></span><span>Tu plan <strong>${(ps.plan||'free').toUpperCase()}</strong> estónctivo${ps.subscription_ends_at ? ` hasta ${dateText(ps.subscription_ends_at)}` : ps.days_left_trial != null ? ` ónps.days_left_trial} dónrestantes` : ''}</span></div>`
+    : `<div class="notice warn"><span class="i" data-i="alert" data-size="17"></span><span>Tu plan ha vencido. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span></div>`;
+  renderIcons(card);
+}
+
+function renderBillingUsage(){
+  const container = $('#billingUsage');
+  if(!container) return;
+  const ps = state.planStatus || {};
+  const usages = [
+    { key:'services', label:'Servicios', used: ps.usage?.services||0, max: ps.limits?.max_services },
+    { key:'clients', label:'Clientes', used: ps.usage?.clients||0, max: ps.limits?.max_clients },
+    { key:'barbers', label:'Barberos', used: ps.usage?.barbers||0, max: ps.limits?.max_barbers },
+    { key:'appointments', label:'Reservas / mes', used: ps.usage?.appointments_this_month||0, max: ps.limits?.max_appointments_month }
+  ];
+  container.innerHTML = usages.map(u => {
+    const unlimited = u.max === null;
+    const pct = unlimited ? 0 : Math.min(100, Math.round((u.used / u.max) * 100));
+    const cls = (!unlimited && pct >= 90) ? 'full' : '';
+    const barCls = unlimited ? 'unlimited' : '';
+    return `
+      <div class="usage-row">
+        <div class="usage-label">
+          <span>${u.label}</span>
+          <strong>${u.used}${unlimited ? ' ∞' : '/' + u.max}</strong>
+        </div>
+        <div class="usage-bar">
+          <div class="usage-fill ${cls} ${barCls}" style="width:${unlimited ? '100' : pct}%"></div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderBillingPlans(){
+  const container = $('#billingPlans');
+  if(!container) return;
+  const current = state.planStatus?.plan || 'free';
+  container.innerHTML = [
+    renderPlanCard('free', current),
+    renderPlanCard('basic', current),
+    renderPlanCard('pro', current)
+  ].join('');
+}
+
+function renderBillingHistory(){
+  const container = $('#billingHistory');
+  if(!container) return;
+  const items = [...(state.payments||[])].map(p => ({
+    icon: 'credit-card', title: p.plan || p.status || 'Pago',
+    sub: `${dateText(p.paid_at||p.created_at)} ónp.provider||'manual'}${p.reference ? ` ónp.reference}` : ''}`,
+    amount: p.amount_cents ? `$${(p.amount_cents/100).toFixed(2)}` : '—',
+    iconBg: p.status === 'completed' || p.status === 'paid' ? 'var(--success)' : 'var(--accent)'
+  }));
+  // Also include subscriptions as history items
+  (state.subscriptions||[]).forEach(s => {
+    items.unshift({
+      icon: 'star', title: (s.plan||'').toUpperCase() + ' activado',
+      sub: `${dateText(s.current_period_start||s.created_at)} óndateText(s.current_period_end||'')}`,
+      amount: s.amount_cents ? `$${(s.amount_cents/100).toFixed(2)}` : '',
+      iconBg: 'var(--accent)'
+    });
+  });
+
+  if(!items.length){
+    container.innerHTML = '<div class="chart-fallback">Sin historial de pagos aóndiv>';
+    return;
+  }
+  container.innerHTML = items.slice(0, 10).map(item => `
+    <div class="history-row">
+      <div class="history-icon" style="background:${item.iconBg+'22'};color:${item.iconBg}">${icon('check', 17)}</div>
+      <div class="history-main">
+        <div class="history-title">${item.title}</div>
+        <div class="history-sub">${item.sub}</div>
+      </div>
+      <div class="history-amount">${item.amount}</div>
+    </div>
+  `).join('');
+}
+
+function renderBillingPaymentInfo(){
+  const container = $('#billingPaymentInfo');
+  if(!container) return;
+  const shop = state.barbershop;
+  const qrUrl = shop?.payment_qr_url;
+  const instructions = shop?.payment_instructions;
+  container.innerHTML = `
+    ${instructions ? `<p class="hint" style="margin-bottom:10px">${esc(instructions)}</p>` : ''}
+    <div class="notice"><span class="i" data-i="info" data-size="17"></span><span>Para activar tu plan, envónel comprobante de pago por WhatsApp al equipo. El cambio se aplicaránnualmente.</span></div>
+    ${qrUrl ? `<div style="text-align:center;margin-top:12px"><img src="${esc(qrUrl)}" alt="QR de pago" style="max-width:180px;border-radius:12px;border:1px solid var(--border)"></div>` : ''}
+  `;
+}
+
+function updateBillingNotice(){
+  const notice = $('#billingNotice');
+  if(!notice) return;
+  const ps = state.planStatus;
+  if(!ps) return;
+  if(ps.is_expired){
+    notice.innerHTML = '<div class="notice warn"><span class="i" data-i="alert" data-size="17"></span><span>Tu plan venció. Actualiza para recuperar el acceso completo al panel.</span></div>';
+  } else if(ps.is_trialing){
+    notice.innerHTML = `<div class="notice"><span class="i" data-i="star" data-size="17"></span><span>Estásnen prueba gratuita. ${ps.days_left_trial ?? 14} dónrestantes para elegir un plan.</span></div>`;
+  } else {
+    notice.innerHTML = '<div class="notice success"><span class="i" data-i="check" data-size="17"></span><span>Plan activo sin restricciones.</span></div>';
+  }
+}
+
+/* ==========================================================
+   BARBER RELATIONS LOADER
+   ========================================================== */
+async function loadBarberRelations(){
+  const barberIds = (state.barbers||[]).map(b => b.id);
+  if(!barberIds.length) return;
+
+  try {
+    const { data } = await sb.from('barber_schedules')
+      .select('*').in('barber_id', barberIds);
+    if(data) state.barberSchedules = data;
+  } catch(e){ state.barberRelationsAvailable = false; }
+
+  try {
+    const { data } = await sb.from('barber_services')
+      .select('*').in('barber_id', barberIds);
+    if(data) state.barberServices = data;
+  } catch(e){ state.barberRelationsAvailable = false; }
+
+  try {
+    const { data } = await sb.from('barber_time_off')
+      .select('*').in('barber_id', barberIds);
+    if(data) state.barberTimeOff = data;
+  } catch(e){ state.barberRelationsAvailable = false; }
+}
+
+/* ==========================================================
+   INIT & EVENT BINDINGS
+   ========================================================== */
+// These are bound separately inside bindEvents() below.
+
 
 /* ==========================================================
    EVENTOS
    ========================================================== */
 function bindEvents(){
-  $('#loginForm').addEventListener('submit', e => {
+  const lf = $('#loginForm'); if(lf) lf.addEventListener('submit', e => {
     e.preventDefault();
     loginWithPassword($('#loginEmail').value, $('#loginPassword').value);
   });
-  $('#fingerprintBtn').addEventListener('click', loginWithFingerprint);
-  $('#unlinkBioBtn').addEventListener('click', fullSignOutAndUnlink);
-  $('#fingerprintToggle').addEventListener('click', toggleOrEnableFingerprint);
-  $('#themeToggle').addEventListener('click', toggleTheme);
-  $('#logoutBtn').addEventListener('click', logout);
-  $$('.nav-btn').forEach(b => b.addEventListener('click', () => switchView(b.dataset.view)));
+  const fb = $('#fingerprintBtn'); if(fb) fb.addEventListener('click', loginWithFingerprint);
+  const ub = $('#unlinkBioBtn'); if(ub) ub.addEventListener('click', fullSignOutAndUnlink);
+  const ft = document.getElementById('fingerprintToggle'); if(ft) ft.addEventListener('click', toggleOrEnableFingerprint);
+  const tt = $('#themeToggle'); if(tt) tt.addEventListener('click', toggleTheme);
+  const lb = $('#logoutBtn'); if(lb) lb.addEventListener('click', logout);
+  $$('.nav-btn').forEach(b => {
+    if(b.dataset.more){
+      b.addEventListener('click', () => { const mm = document.getElementById('moreModal'); if(mm) mm.classList.remove('hidden'); });
+    } else if(b.dataset.view){
+      b.addEventListener('click', () => switchView(b.dataset.view));
+    }
+  });
 
-  $('#clientSearch').addEventListener('input', e => {
+  const cs = $('#clientSearch'); if(cs) cs.addEventListener('input', e => {
     state.searchQuery = e.target.value.trim();
     renderClients();
   });
 
-  $('#calendarGrid').addEventListener('click', e => {
+  const cg = $('#calendarGrid'); if(cg) cg.addEventListener('click', e => {
     const dayEl = e.target.closest('.cal-day[data-date]');
     if(dayEl) selectDate(dayEl.dataset.date);
   });
 
-  $('#serviceForm').addEventListener('submit', saveService);
-  $('#clientForm').addEventListener('submit', saveClient);
-  $('#appointmentForm').addEventListener('submit', saveAppointment);
+  const sf = $('#serviceForm'); if(sf) sf.addEventListener('submit', saveService);
+  const cf = $('#clientForm'); if(cf) cf.addEventListener('submit', saveClient);
+  const af = $('#appointmentForm'); if(af) af.addEventListener('submit', saveAppointment);
+  const bf = $('#barberForm'); if(bf) bf.addEventListener('submit', saveBarber);
+  const tf = $('#templateForm'); if(tf) tf.addEventListener('submit', saveTemplate);
+
+  const settingsForm = $('#settingsForm');
+  if(settingsForm) settingsForm.addEventListener('submit', e => { e.preventDefault(); saveSettings(); });
 
   $$('.modal').forEach(m => m.addEventListener('click', e => {
     if(e.target === m) m.classList.add('hidden');
   }));
+
+  const planBadge = $('#planBadge');
+  if(planBadge) planBadge.addEventListener('click', () => {
+    if(state.planStatus?.is_expired) openUpgradeModal('expired');
+    else switchView('billing');
+  });
+
+  const slugInput = $('#publicSlugInput');
+  if(slugInput) slugInput.addEventListener('input', () => {
+    const slug = normalizeSlug(slugInput.value);
+    const preview = slug ? (location.origin + '/reservas.html#' + slug) : '';
+    const previewInput = $('#publicLinkPreview');
+    if(previewInput) previewInput.value = preview;
+  });
 }
 
 /* ==========================================================
