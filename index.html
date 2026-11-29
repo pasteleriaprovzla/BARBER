@@ -1102,6 +1102,56 @@ form label input,form label textarea,form label select{margin-top:8px}
   .chip:hover{border-color:var(--accent); color:var(--accent)}
   .template-card:hover{border-color:var(--accent)}
 }
+
+/* ============================================================
+   HOME / RESUMEN
+   ============================================================ */
+.home-section-title{
+  display:flex; align-items:center; gap:8px;
+  margin:22px 0 12px;
+  font-family:'Playfair Display',serif; font-size:17px; font-weight:700;
+  color:var(--text);
+}
+.home-section-title:first-of-type{margin-top:8px}
+.home-section-title .i{color:var(--accent)}
+
+.home-today-card{
+  display:flex; align-items:center; gap:12px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:12px 14px;
+  cursor:pointer;
+  transition:border-color .18s, transform .12s;
+  animation:fadeUp .25s var(--ease-smooth) both;
+}
+.home-today-card:active{transform:scale(.98)}
+.home-today-card .activity-time{
+  flex-shrink:0; background:var(--accent-soft); color:var(--accent);
+  padding:6px 9px; border-radius:10px; font-size:12px; font-weight:600;
+  min-width:56px; text-align:center;
+}
+.home-today-card .home-today-main{flex:1; min-width:0}
+.home-today-card .home-today-title{
+  font-family:'Playfair Display',serif; font-weight:700; font-size:15px;
+  margin-bottom:2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.home-today-card .home-today-sub{
+  font-size:12px; color:var(--text-muted);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.home-today-card .activity-type{
+  font-size:10px; padding:3px 8px;
+}
+
+.home-empty{
+  text-align:center; padding:30px 20px;
+  color:var(--text-muted); font-size:13px;
+}
+.home-empty .i{width:36px; height:36px; opacity:.3; margin:0 auto 8px; display:block}
+
+@media (hover:hover) and (pointer:fine){
+  .home-today-card:hover{border-color:var(--accent); transform:translateY(-1px)}
+}
 </style>
 </head>
 <body>
@@ -1179,7 +1229,106 @@ form label input,form label textarea,form label select{margin-top:8px}
   </div>
 
   <main>
-    <section id="servicesView" class="view active">
+    <section id="homeView" class="view active">
+      <div class="view-header">
+        <div>
+          <h2 id="homeGreeting">Resumen</h2>
+          <p class="view-subtitle" id="homeDate">—</p>
+        </div>
+        <button class="btn-primary btn-sm" onclick="openAppointmentModal()">
+          <span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nueva reserva</span></span>
+        </button>
+      </div>
+
+      <!-- Banner plan trial -->
+      <div id="homePlanNotice"></div>
+
+      <!-- KPIs del día -->
+      <div class="home-section-title">
+        <span class="i" data-i="calendar" data-size="18"></span>
+        <span>Hoy</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Citas de hoy</div>
+          <div class="stat-value" id="homeTodayCount">—</div>
+          <div class="stat-sub" id="homeTodaySub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ingresos hoy</div>
+          <div class="stat-value" id="homeTodayRevenue">—</div>
+          <div class="stat-sub" id="homeTodayRevenueSub">—</div>
+        </div>
+      </div>
+
+      <!-- Lista de citas de hoy -->
+      <div id="homeTodayList" class="list" style="margin-bottom:20px"></div>
+
+      <!-- KPIs del mes -->
+      <div class="home-section-title">
+        <span class="i" data-i="award" data-size="18"></span>
+        <span>Este mes</span>
+      </div>
+      <div class="stat-grid">
+        <div class="stat-card">
+          <div class="stat-label">Reservas</div>
+          <div class="stat-value" id="homeMonthCount">—</div>
+          <div class="stat-sub" id="homeMonthSub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ingresos</div>
+          <div class="stat-value" id="homeMonthRevenue">—</div>
+          <div class="stat-sub" id="homeMonthRevenueSub">—</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Clientes nuevos</div>
+          <div class="stat-value" id="homeMonthClients">—</div>
+          <div class="stat-sub">este mes</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ticket promedio</div>
+          <div class="stat-value" id="homeMonthTicket">—</div>
+          <div class="stat-sub">por servicio</div>
+        </div>
+      </div>
+
+      <!-- Gráfico de ingresos (mini) -->
+      <div class="chart-card" style="margin-top:14px">
+        <h3>Ingresos por día</h3>
+        <p class="chart-sub">Últimos 14 días</p>
+        <div class="chart-wrap short"><canvas id="homeRevenueChart"></canvas></div>
+      </div>
+
+      <!-- Atajos -->
+      <div class="home-section-title">
+        <span class="i" data-i="scissors" data-size="18"></span>
+        <span>Atajos</span>
+      </div>
+      <div class="more-grid">
+        <button class="more-item" onclick="switchView('calendar')">
+          <span class="i" data-i="calendar" data-size="22"></span>
+          <strong>Calendario</strong>
+          <span>Ver y gestionar reservas</span>
+        </button>
+        <button class="more-item" onclick="switchView('clients')">
+          <span class="i" data-i="users" data-size="22"></span>
+          <strong>Clientes</strong>
+          <span>Tus clientes habituales</span>
+        </button>
+        <button class="more-item" onclick="switchView('services')">
+          <span class="i" data-i="scissors" data-size="22"></span>
+          <strong>Servicios</strong>
+          <span>Tu menú de precios</span>
+        </button>
+        <button class="more-item" onclick="switchView('reports')">
+          <span class="i" data-i="award" data-size="22"></span>
+          <strong>Reportes</strong>
+          <span>Métricas detalladas</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="servicesView" class="view">
       <div class="view-header">
         <div>
           <h2>Servicios</h2>
@@ -1450,17 +1599,17 @@ form label input,form label textarea,form label select{margin-top:8px}
   </main>
 
   <nav class="bottom-nav">
-    <button class="nav-btn active" data-view="services">
-      <span class="nav-icon"><span class="i" data-i="scissors" data-size="22"></span></span><span>Servicios</span>
-    </button>
-    <button class="nav-btn" data-view="clients">
-      <span class="nav-icon"><span class="i" data-i="users" data-size="22"></span></span><span>Clientes</span>
+    <button class="nav-btn active" data-view="home">
+      <span class="nav-icon"><span class="i" data-i="info" data-size="22"></span></span><span>Resumen</span>
     </button>
     <button class="nav-btn" data-view="calendar">
       <span class="nav-icon"><span class="i" data-i="calendar" data-size="22"></span></span><span>Calendario</span>
     </button>
-    <button class="nav-btn" data-view="barbers">
-      <span class="nav-icon"><span class="i" data-i="users" data-size="22"></span></span><span>Equipo</span>
+    <button class="nav-btn" data-view="clients">
+      <span class="nav-icon"><span class="i" data-i="users" data-size="22"></span></span><span>Clientes</span>
+    </button>
+    <button class="nav-btn" data-view="services">
+      <span class="nav-icon"><span class="i" data-i="scissors" data-size="22"></span></span><span>Servicios</span>
     </button>
     <button class="nav-btn" data-more="1">
       <span class="nav-icon"><span class="i" data-i="inbox" data-size="22"></span></span><span>Más</span>
@@ -1745,7 +1894,7 @@ const state = {
   user: null, profile: null,
   services: [], clients: [], appointments: [],
   servicesMap: new Map(), clientsMap: new Map(),
-  currentView: 'services', searchQuery: '',
+  currentView: 'home', searchQuery: '',
   loadingServices: false, loadingClients: false, loadingAppointments: false,
   calendarYear: new Date().getFullYear(),
   calendarMonth: new Date().getMonth(),
@@ -2111,6 +2260,7 @@ async function enterApp(){
   await loadBarberRelations();
   await loadPlanStatus();
   renderBarberFilterChips();
+  if(state.currentView === 'home') renderHome();
   if(state.currentView === 'settings') fillSettingsForm();
   if(state.currentView === 'notifications') await loadNotifications();
   subscribeAppointments();
@@ -2301,6 +2451,8 @@ function handleApptChange(payload){
   realtimeDebounce = setTimeout(async () => {
     await loadAppointments();
     if(wasNew){ await loadClients(); }
+    // Refresca el home si está visible
+    if(state.currentView === 'home') renderHome();
     const detailOpen = !$('#appointmentDetailModal').classList.contains('hidden');
     if(detailOpen){
       const openId = $('#appointmentDetailModal').dataset.apptId;
@@ -2363,6 +2515,7 @@ function switchView(view){
   if(moreBtn) moreBtn.classList.toggle('active', ['reports','billing','notifications','settings'].includes(view));
   window.scrollTo({ top: 0, behavior: 'instant' });
 
+  if(view === 'home'){ renderHome(); }
   if(view === 'barbers'){ renderBarbers(); renderBarberFilterChips(); }
   if(view === 'reports') loadReports();
   if(view === 'billing') loadBillingView();
@@ -3451,6 +3604,207 @@ async function activatePlan(plan, reason){
     showToast(`Plan ${plan.toUpperCase()} activado`,'success');
     await loadPlanStatus();
   } finally { hideFullscreenLoader(); }
+}
+
+/* ==========================================================
+   HOME / RESUMEN — panel principal
+   ========================================================== */
+let homeRevenueChart = null;
+
+function renderHome(){
+  // Saludo según hora del día
+  const hour = new Date().getHours();
+  let greeting = 'Buenas noches';
+  if(hour >= 5 && hour < 12) greeting = 'Buenos días';
+  else if(hour >= 12 && hour < 19) greeting = 'Buenas tardes';
+  const ownerName = state.profile?.full_name?.split(' ')[0];
+  $('#homeGreeting').textContent = ownerName ? `${greeting}, ${ownerName}` : greeting;
+
+  // Fecha larga
+  const now = new Date();
+  $('#homeDate').textContent = now.toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
+
+  renderHomePlanNotice();
+  renderHomeTodayKpis();
+  renderHomeTodayList();
+  renderHomeMonthKpis();
+  renderHomeRevenueChart();
+  renderIcons(document.getElementById('homeView'));
+}
+
+function renderHomePlanNotice(){
+  const container = $('#homePlanNotice');
+  if(!container) return;
+  const ps = state.planStatus || {};
+  if(ps.is_trialing){
+    const days = ps.days_left_trial != null ? ps.days_left_trial : 14;
+    const cls = days <= 3 ? 'warn' : '';
+    container.innerHTML = `
+      <div class="notice ${cls}">
+        <span class="i" data-i="star" data-size="17"></span>
+        <span>Estás en <strong>prueba gratuita</strong>. Te quedan <strong>${days} días</strong> para probar todas las funciones.</span>
+      </div>`;
+  } else if(ps.is_expired){
+    container.innerHTML = `
+      <div class="notice warn">
+        <span class="i" data-i="alert" data-size="17"></span>
+        <span>Tu plan ha vencido. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span>
+      </div>`;
+  } else {
+    container.innerHTML = '';
+  }
+}
+
+function renderHomeTodayKpis(){
+  const today = ymd(new Date());
+  const todayAppts = (state.appointments || []).filter(a => a.appointment_date === today);
+  const completed = todayAppts.filter(a => a.status === 'completed');
+  const revenue = completed.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+  const pending = todayAppts.filter(a => a.status === 'pending').length;
+  const confirmed = todayAppts.filter(a => a.status === 'confirmed').length;
+
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyFmt = v => (currency ? currency + ' ' : '$') + Number(v || 0).toFixed(0);
+
+  $('#homeTodayCount').textContent = todayAppts.length;
+  $('#homeTodaySub').textContent = todayAppts.length
+    ? `${completed.length} completadas · ${pending + confirmed} por atender`
+    : 'sin reservas para hoy';
+  $('#homeTodayRevenue').textContent = moneyFmt(revenue);
+  $('#homeTodayRevenueSub').textContent = completed.length
+    ? `${completed.length} ${completed.length === 1 ? 'servicio' : 'servicios'} completados`
+    : 'aún sin ingresos hoy';
+}
+
+function renderHomeTodayList(){
+  const container = $('#homeTodayList');
+  if(!container) return;
+  const today = ymd(new Date());
+  const todayAppts = (state.appointments || [])
+    .filter(a => a.appointment_date === today && a.status !== 'cancelled')
+    .sort((a, b) => (a.appointment_time || '99:99').localeCompare(b.appointment_time || '99:99'));
+
+  if(!todayAppts.length){
+    container.innerHTML = `
+      <div class="home-empty">
+        <span class="i" data-i="calendar" data-size="36" style="opacity:.3"></span>
+        <p>Sin citas para hoy. Toca <strong>+ Nueva reserva</strong> para agregar una.</p>
+      </div>`;
+    return;
+  }
+
+  container.innerHTML = todayAppts.map(a => {
+    const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
+    const time = a.appointment_time ? formatTime(a.appointment_time) : '—';
+    const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+    const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
+    const clientName = client
+      ? [client.first_name, client.last_name].filter(Boolean).join(' ')
+      : (a.client_name || 'Cliente');
+    const svcName = svc ? svc.name : 'Servicio';
+    return `<div class="home-today-card" onclick="openAppointmentDetail('${a.id}')">
+      <div class="activity-time">${time}</div>
+      <div class="home-today-main">
+        <div class="home-today-title">${esc(clientName)}</div>
+        <div class="home-today-sub">${esc(svcName)}${a.price != null ? ' · ' + money(a.price) : ''}</div>
+      </div>
+      <span class="activity-type ${st.cls}">${icon(st.icon, 11)}${st.label}</span>
+    </div>`;
+  }).join('');
+}
+
+function renderHomeMonthKpis(){
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  const startStr = startOfMonth.toISOString();
+  const endStr = now.toISOString();
+
+  const monthAppts = (state.appointments || []).filter(a => {
+    if(!a.appointment_date) return false;
+    const d = new Date(a.appointment_date + 'T00:00:00');
+    return d >= startOfMonth && d <= now;
+  });
+  const completed = monthAppts.filter(a => a.status === 'completed');
+  const revenue = completed.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+  const ticket = completed.length ? revenue / completed.length : 0;
+
+  const monthClients = (state.clients || []).filter(c => {
+    if(!c.created_at) return false;
+    try {
+      const d = new Date(c.created_at);
+      return d >= startOfMonth && d <= now;
+    } catch(e){ return false; }
+  }).length;
+
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyFmt = v => (currency ? currency + ' ' : '$') + Number(v || 0).toFixed(0);
+
+  $('#homeMonthCount').textContent = monthAppts.length;
+  $('#homeMonthSub').textContent = `${completed.length} completadas`;
+  $('#homeMonthRevenue').textContent = moneyFmt(revenue);
+  $('#homeMonthRevenueSub').textContent = `${monthAppts.filter(a => a.status === 'pending').length} pendientes`;
+  $('#homeMonthClients').textContent = monthClients;
+  $('#homeMonthTicket').textContent = moneyFmt(ticket);
+}
+
+function renderHomeRevenueChart(){
+  const el = $('#homeRevenueChart');
+  if(!el) return;
+
+  // Últimos 14 días
+  const today = new Date();
+  const days = [];
+  for(let i = 13; i >= 0; i--){
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    days.push(ymd(d));
+  }
+
+  const byDay = {};
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date || a.status !== 'completed') continue;
+    if(!days.includes(a.appointment_date)) continue;
+    byDay[a.appointment_date] = (byDay[a.appointment_date] || 0) + (Number(a.price) || 0);
+  }
+
+  const data = days.map(d => byDay[d] || 0);
+  const labels = days.map(d => {
+    const dt = new Date(d + 'T00:00:00');
+    return dt.toLocaleDateString('es', { day:'numeric', month:'short' });
+  });
+
+  if(window.Chart){
+    if(homeRevenueChart) homeRevenueChart.destroy();
+    homeRevenueChart = new Chart(el, {
+      type:'bar',
+      data:{
+        labels,
+        datasets:[{
+          label:'Ingresos',
+          data,
+          backgroundColor:'var(--accent)',
+          borderRadius:4,
+          maxBarThickness:24
+        }]
+      },
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        plugins:{legend:{display:false}},
+        scales:{
+          x:{ticks:{color:'#888',font:{size:9}}, grid:{display:false}},
+          y:{beginAtZero:true, ticks:{color:'#888', font:{size:9}}, grid:{color:'rgba(255,255,255,.04)'}}
+        }
+      }
+    });
+  } else {
+    const max = Math.max(...data, 1);
+    el.parentElement.innerHTML = days.map((d, i) => `
+      <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed var(--border)">
+        <span>${labels[i]}</span>
+        <strong>${money(data[i])}</strong>
+      </div>
+    `).join('');
+  }
 }
 
 /* ==========================================================
