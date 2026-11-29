@@ -773,7 +773,9 @@ input:focus,textarea:focus{
    ========================================================== */
 const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
-const BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
+let BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
+let PUBLIC_SLUG = null;
+let SHOP_DATA = null;
 
 /* ==========================================================
    ICONS — set de iconos SVG (Lucide/Feather style)
@@ -820,10 +822,13 @@ const state = {
   totalSteps: 5,
   barbershopName: 'Barber Panel',
   services: [],
+  barbers: [],
+  selectedBarberId: null,
   bookedTimes: [],
   calYear: new Date().getFullYear(),
   calMonth: new Date().getMonth(),
-  country: null, // se inicializa en initCountrySelect()
+  country: null,
+  shopSettings: {},
   booking: {
     name: '',
     phone: '',
@@ -831,7 +836,8 @@ const state = {
     serviceName: '',
     servicePrice: 0,
     date: '',
-    time: ''
+    time: '',
+    barberId: null
   }
 };
 
@@ -959,17 +965,25 @@ function afterNameEntered(){
    ========================================================== */
 async function loadServices(){
   const grid = $('#svcGrid');
-  // Skeleton
-  grid.innerHTML = `
-    <div class="skeleton-grid" style="margin:0">
-      ${[1,2,3].map(() => '<div class="skeleton-card"><div class="sk-icon"></div><div class="sk-line"></div></div>').join('')}
-    </div>`;
+  grid.innerHTML = `<div class="skeleton-grid" style="margin:0">${[1,2,3].map(() => '<div class="skeleton-card"><div class="sk-icon"></div><div class="sk-line"></div></div>').join('')}</div>`;
   try {
+    if(SHOP_DATA && SHOP_DATA.services && SHOP_DATA.services.length){
+      state.services = SHOP_DATA.services;
+      state.barbers = SHOP_DATA.barbers || [];
+      renderServices();
+      return;
+    }
     const { data, error } = await sb.from('services')
       .select('*').eq('barbershop_id', BARBERSHOP_ID)
       .eq('active', true).order('name');
     if(error){ console.error(error); showToast('Error cargando servicios','error'); grid.innerHTML = ''; return; }
     state.services = data || [];
+    // Load barbers
+    try {
+      const { data: barbers } = await sb.from('barbers')
+        .select('id,full_name,color,active').eq('barbershop_id', BARBERSHOP_ID).eq('active', true);
+      state.barbers = barbers || [];
+    } catch(e){ state.barbers = []; }
     renderServices();
   } catch(e){
     console.error(e);
@@ -1073,24 +1087,91 @@ function buildSlots(){
 async function renderTimeSlots(){
   const wrap = $('#slots');
   wrap.innerHTML = `<div class="skeleton-grid" style="margin:0;grid-column:1/-1"><div class="skeleton-card"><div class="sk-line"></div></div></div>`;
-  // Load booked times for this date
-  state.bookedTimes = await loadBookedTimes(state.booking.date);
-  const all = buildSlots();
-  // Today filter: hide past times
-  const todayStr = ymd(new Date());
-  const now = new Date();
-  wrap.innerHTML = all.map(t => {
-    const isBooked = state.bookedTimes.includes(t);
-    let isPast = false;
-    if(state.booking.date === todayStr){
-      const [h, m] = t.split(':').map(Number);
+  // Render barber picker if barbers available
+  renderBarberPicker();
+  // Load availability
+  let slots = [];
+  if(PUBLIC_SLUG){
+    try {
+      const { data, error } = await sb.rpc('get_public_availability', {
+        p_slug: PUBLIC_SLUG,
+        p_date: state.booking.date,
+        p_service_id: state.booking.serviceId,
+        p_barber_id: state.booking.barberId || null
+      });
+      if(!error && data && !data.error){
+        slots = (data.slots || []).map(s => ({
+          time: s.time,
+          barber_ids: s.barber_ids || [],
+          disabled: false
+        }));
+      }
+    } catch(e){ console.warn('Availability RPC failed:', e); }
+  }
+  // Fallback: build slots locally
+  if(!slots.length){
+    const all = buildSlots();
+    state.bookedTimes = await loadBookedTimes(state.booking.date);
+    const todayStr = ymd(new Date());
+    const now = new Date();
+    slots = all.map(t => {
+      const isBooked = state.bookedTimes.includes(t);
+      let isPast = false;
+      if(state.booking.date === todayStr){
+        const [h, m] = t.split(':').map(Number);
+        const slotDate = new Date(); slotDate.setHours(h, m, 0, 0);
+        isPast = slotDate <= now;
+      }
+      return { time: t, barber_ids: [], disabled: isBooked || isPast };
+    });
+  }
+  const todayStr2 = ymd(new Date());
+  const now2 = new Date();
+  wrap.innerHTML = slots.map(s => {
+    let disabled = s.disabled;
+    if(state.booking.date === todayStr2 && !disabled){
+      const [h, m] = s.time.split(':').map(Number);
       const slotDate = new Date(); slotDate.setHours(h, m, 0, 0);
-      isPast = slotDate <= now;
+      if(slotDate <= now2) disabled = true;
     }
-    const disabled = isBooked || isPast;
-    return `<button class="slot${state.booking.time === t ? ' selected' : ''}${disabled ? ' booked' : ''}" onclick="pickTime('${t}')" ${disabled?'disabled':''} type="button">${formatTimeLabel(t)}</button>`;
+    const isSelected = state.booking.time === s.time;
+    return `<button class="slot${isSelected?' selected':''}${disabled?' booked':''}" onclick="pickTime('${s.time}')" ${disabled?'disabled':''} type="button">${formatTimeLabel(s.time)}</button>`;
   }).join('');
+  // Store slot barber mapping
+  state.slotBarbers = {};
+  slots.forEach(s => { state.slotBarbers[s.time] = s.barber_ids || []; });
   $('#s4next').disabled = !state.booking.time;
+}
+
+function renderBarberPicker(){
+  const wrap = $('#slots');
+  // Insert barber picker before slots if barbers available
+  const existingPicker = document.getElementById('barberPicker');
+  if(existingPicker) existingPicker.remove();
+  if(!state.barbers || state.barbers.length <= 1) return;
+  const picker = document.createElement('div');
+  picker.id = 'barberPicker';
+  picker.style.cssText = 'display:flex;gap:8px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none;';
+  const allBtn = document.createElement('button');
+  allBtn.className = 'chip' + (!state.booking.barberId ? ' active' : '');
+  allBtn.style.cssText = 'flex-shrink:0;padding:8px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;';
+  allBtn.textContent = 'Cualquiera';
+  allBtn.onclick = () => { state.booking.barberId = null; state.booking.time = ''; renderTimeSlots(); };
+  picker.appendChild(allBtn);
+  state.barbers.forEach(b => {
+    const btn = document.createElement('button');
+    const isActive = state.booking.barberId === b.id;
+    btn.className = 'chip' + (isActive ? ' active' : '');
+    btn.style.cssText = 'flex-shrink:0;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:99px;background:var(--surface);border:1px solid var(--border);color:var(--text-muted);font-size:12px;font-weight:600;cursor:pointer;';
+    if(isActive){ btn.style.background = 'var(--accent-soft)'; btn.style.borderColor = 'var(--accent)'; btn.style.color = 'var(--accent)'; }
+    const dot = document.createElement('span');
+    dot.style.cssText = `width:8px;height:8px;border-radius:50%;background:${b.color||'var(--accent)'};flex-shrink:0;`;
+    btn.appendChild(dot);
+    btn.appendChild(document.createTextNode((b.full_name||'').split(' ')[0]));
+    btn.onclick = () => { state.booking.barberId = b.id; state.booking.time = ''; renderTimeSlots(); };
+    picker.appendChild(btn);
+  });
+  wrap.parentElement.insertBefore(picker, wrap);
 }
 async function loadBookedTimes(dateStr){
   try {
@@ -1108,6 +1189,12 @@ async function loadBookedTimes(dateStr){
 }
 function pickTime(t){
   state.booking.time = t;
+  // If slot has specific barbers, assign first available
+  const barbers = state.slotBarbers?.[t] || [];
+  if(barbers.length && !state.booking.barberId){
+    const first = barbers.find(b => b !== null);
+    state.booking.barberId = first || null;
+  }
   renderTimeSlots();
 }
 
@@ -1248,7 +1335,58 @@ async function confirmBooking(){
   showLoader('Confirmando tu reserva…');
 
   try {
-    // 1. Buscar o crear cliente por teléfono (si hay)
+    // If public slug available, use the public appointment RPC
+    if(PUBLIC_SLUG){
+      const { data, error } = await sb.rpc('create_public_appointment', {
+        p_slug: PUBLIC_SLUG,
+        p_client_name: s.name,
+        p_client_phone: s.phone || '',
+        p_service_id: s.serviceId,
+        p_barber_id: s.barberId || null,
+        p_appointment_date: s.date,
+        p_appointment_time: s.time + ':00',
+        p_notes: 'Reserva online'
+      });
+      if(error){
+        console.error(error);
+        showToast('Error al confirmar la reserva', 'error');
+        btn.disabled = false; btn.innerHTML = orig; hideLoader();
+        return;
+      }
+      if(data?.error){
+        const msgs = {
+          SLOT_UNAVAILABLE: 'Ese horario ya no está disponible. Elige otro.',
+          PLAN_LIMIT: 'La barbería alcanzó su límite de reservas del mes.',
+          RATE_LIMIT: data.message || 'Demasiadas reservas. Intenta más tarde.',
+          SERVICE_NOT_FOUND: 'Servicio no disponible.',
+          BOOKING_DISABLED: 'Las reservas online están desactivadas.',
+          PLAN_EXPIRED: 'La barbería no está aceptando reservas en este momento.'
+        };
+        showToast(msgs[data.error] || data.message || 'Error al confirmar', 'error');
+        btn.disabled = false; btn.innerHTML = orig; hideLoader();
+        return;
+      }
+      // Success
+      hideLoader();
+      $('#okName').textContent = s.name.split(/\s+/)[0];
+      const svc = state.services.find(x => x.id === s.serviceId);
+      $('#okSummary').innerHTML = `
+        <div class="summary-row"><span class="i" data-i="scissors"></span><span class="skey">Servicio</span><span class="sval">${esc(svc ? svc.name : '—')}</span></div>
+        <div class="summary-row"><span class="i" data-i="calendar"></span><span class="skey">Fecha</span><span class="sval">${esc(formatDateLabel(s.date))}</span></div>
+        <div class="summary-row"><span class="i" data-i="clock"></span><span class="skey">Hora</span><span class="sval">${formatTimeLabel(s.time)}</span></div>
+        ${svc ? `<div class="summary-row"><span class="i" data-i="info"></span><span class="skey">Total</span><span class="sval">$${Number(svc.price).toFixed(2)}</span></div>` : ''}
+      `;
+      renderIcons();
+      $$('.screen').forEach(x => x.classList.remove('active','prev'));
+      $('#success').classList.add('active');
+      state.step = 99;
+      updateProgress();
+      $('#progressFill').style.width = '100%';
+      btn.disabled = false; btn.innerHTML = orig;
+      return;
+    }
+
+    // Fallback: direct insert (demo mode without slug)
     let clientId = null;
     if(s.phone){
       const { data: existing } = await sb.from('clients')
@@ -1374,16 +1512,63 @@ function restart(){
    LOAD BARBERSHOP NAME
    ========================================================== */
 async function loadBarbershop(){
-  try {
-    const { data, error } = await sb.from('barbershops')
-      .select('name').eq('id', BARBERSHOP_ID).single();
-    if(!error && data && data.name){
-      state.barbershopName = data.name;
-      document.title = `Reservar | ${data.name}`;
-      $('#shopName').textContent = data.name;
-    }
-  } catch(e){
-    console.warn('No se pudo cargar nombre de barbershop:', e);
+  // Parse slug from URL
+  const params = new URLSearchParams(location.search);
+  const pathParts = location.pathname.split('/').filter(Boolean);
+  let slug = params.get('slug') || params.get('r');
+  if(!slug && pathParts.length >= 2 && pathParts[pathParts.length-2] === 'r'){
+    slug = pathParts[pathParts.length-1];
+  }
+  if(!slug && location.hash && location.hash.length > 1){
+    slug = location.hash.slice(1);
+  }
+  PUBLIC_SLUG = slug;
+
+  if(slug){
+    // Try RPC first
+    try {
+      const { data, error } = await sb.rpc('get_public_booking_data', { p_slug: slug });
+      if(!error && data && !data.error){
+        SHOP_DATA = data;
+        state.barbershopName = data.shop?.name || 'Barber Panel';
+        state.shopSettings = data.settings || {};
+        state.publicBarbers = data.barbers || [];
+        document.title = `Reservar | ${state.barbershopName}`;
+        $('#shopName').textContent = state.barbershopName;
+        if(data.shop?.plan === 'free'){
+          // Show subtle branding
+        }
+        return;
+      }
+      if(data?.error === 'PLAN_EXPIRED' || data?.error === 'BOOKING_DISABLED'){
+        showToast(data.error === 'PLAN_EXPIRED' ? 'Esta barbería no está aceptando reservas en este momento' : 'Las reservas online están desactivadas', 'error');
+        return;
+      }
+    } catch(e){ console.warn('RPC no disponible:', e); }
+    // Fallback: direct query by slug
+    try {
+      const { data: shop } = await sb.from('barbershops')
+        .select('id,name,public_slug,currency,timezone,booking_open_time,booking_close_time,booking_slot_minutes,booking_days_ahead,public_booking_enabled,plan,subscription_status,subscription_ends_at,trial_ends_at')
+        .eq('public_slug', slug).maybeSingle();
+      if(shop){
+        BARBERSHOP_ID = shop.id;
+        SHOP_DATA = { shop, services: [], barbers: [], settings: {} };
+        state.barbershopName = shop.name;
+        document.title = `Reservar | ${shop.name}`;
+        $('#shopName').textContent = shop.name;
+      }
+    } catch(e){ console.warn('Direct shop query failed:', e); }
+  } else {
+    // Default: demo shop
+    try {
+      const { data: shop } = await sb.from('barbershops')
+        .select('name').eq('id', BARBERSHOP_ID).single();
+      if(shop && shop.name){
+        state.barbershopName = shop.name;
+        document.title = `Reservar | ${shop.name}`;
+        $('#shopName').textContent = shop.name;
+      }
+    } catch(e){ console.warn('No se pudo cargar nombre de barbershop:', e); }
   }
 }
 
