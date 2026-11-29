@@ -1149,8 +1149,57 @@ form label input,form label textarea,form label select{margin-top:8px}
 }
 .home-empty .i{width:36px; height:36px; opacity:.3; margin:0 auto 8px; display:block}
 
+/* Tarjetas de citas pasadas por cerrar */
+.home-pending-card{
+  display:flex; align-items:center; gap:10px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:12px 12px 12px 14px;
+  animation:fadeUp .25s var(--ease-smooth) both;
+}
+.home-pending-card + .home-pending-card{margin-top:8px}
+.home-pending-info{
+  flex:1; min-width:0; display:flex; align-items:center; gap:12px;
+}
+.home-pending-time{
+  flex-shrink:0; min-width:60px;
+  font-size:12px; font-weight:700; color:var(--text-muted);
+  text-align:center; line-height:1.3;
+}
+.home-pending-main{flex:1; min-width:0}
+.home-pending-title{
+  font-family:'Playfair Display',serif; font-weight:700; font-size:15px;
+  margin-bottom:2px;
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.home-pending-sub{
+  font-size:12px; color:var(--text-muted);
+  overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.home-pending-actions{
+  display:flex; gap:6px; flex-shrink:0;
+}
+.home-action-btn{
+  width:36px; height:36px; border-radius:10px;
+  display:grid; place-items:center;
+  border:1px solid var(--border);
+  transition:background .15s, transform .12s var(--ease-spring), border-color .15s;
+}
+.home-action-btn:active{transform:scale(.9)}
+.home-action-btn.complete{
+  background:rgba(46,204,113,.12); border-color:rgba(46,204,113,.4); color:var(--success);
+}
+.home-action-btn.reschedule{
+  background:var(--accent-soft); border-color:color-mix(in srgb, var(--accent) 38%, var(--border)); color:var(--accent);
+}
+.home-action-btn.cancel{
+  background:rgba(231,76,60,.1); border-color:rgba(231,76,60,.35); color:var(--danger);
+}
+
 @media (hover:hover) and (pointer:fine){
   .home-today-card:hover{border-color:var(--accent); transform:translateY(-1px)}
+  .home-action-btn.complete:hover{background:var(--success); color:#fff; border-color:var(--success)}
+  .home-action-btn.reschedule:hover{background:var(--accent); color:var(--bg); border-color:var(--accent)}
+  .home-action-btn.cancel:hover{background:var(--danger); color:#fff; border-color:var(--danger)}
 }
 </style>
 </head>
@@ -1262,7 +1311,17 @@ form label input,form label textarea,form label select{margin-top:8px}
       </div>
 
       <!-- Lista de citas de hoy -->
-      <div id="homeTodayList" class="list" style="margin-bottom:20px"></div>
+      <div id="homeTodayList" class="list" style="margin-bottom:6px"></div>
+
+      <!-- Citas pasadas pendientes de cerrar (completar / reprogramar / eliminar) -->
+      <div id="homePendingWrap" class="hidden">
+        <div class="home-section-title" style="margin-top:18px">
+          <span class="i" data-i="clock" data-size="18"></span>
+          <span>Citas pasadas por cerrar</span>
+        </div>
+        <p class="view-subtitle" style="margin-top:-6px;margin-bottom:10px">Marca qué pasó con cada cita para actualizar tus métricas</p>
+        <div id="homePendingList" class="list" style="margin-bottom:20px"></div>
+      </div>
 
       <!-- KPIs del mes -->
       <div class="home-section-title">
@@ -1414,9 +1473,10 @@ form label input,form label textarea,form label select{margin-top:8px}
         </button>
       </div>
       <div class="filter-chips">
-        <button class="chip active" data-report-range="month" onclick="setReportRange('month')">Este mes</button>
-        <button class="chip" data-report-range="last30" onclick="setReportRange('last30')">Últimos 30 días</button>
-        <button class="chip" data-report-range="year" onclick="setReportRange('year')">Este año</button>
+        <button class="chip active" data-report-range="today" onclick="setReportRange('today')">Hoy</button>
+        <button class="chip" data-report-range="yesterday" onclick="setReportRange('yesterday')">Ayer</button>
+        <button class="chip" data-report-range="month" onclick="setReportRange('month')">Este mes</button>
+        <button class="chip" data-report-range="trial" onclick="setReportRange('trial')">Desde activación</button>
         <button class="chip" data-report-range="all" onclick="setReportRange('all')">Todo</button>
       </div>
       <div id="reportsNotice"></div>
@@ -1428,8 +1488,8 @@ form label input,form label textarea,form label select{margin-top:8px}
       </div>
 
       <div class="chart-card">
-        <h3>Ingresos por mes</h3>
-        <p class="chart-sub">Últimos 6 meses — solo reservas completadas</p>
+        <h3 id="revenueChartTitle">Ingresos por día</h3>
+        <p class="chart-sub" id="revenueChartSub">Solo reservas completadas</p>
         <div class="chart-wrap"><canvas id="revenueChart"></canvas></div>
       </div>
 
@@ -1895,6 +1955,8 @@ const state = {
   services: [], clients: [], appointments: [],
   servicesMap: new Map(), clientsMap: new Map(),
   currentView: 'home', searchQuery: '',
+  reportRange: 'today',
+  trialStartedAt: null,
   loadingServices: false, loadingClients: false, loadingAppointments: false,
   calendarYear: new Date().getFullYear(),
   calendarMonth: new Date().getMonth(),
@@ -3465,25 +3527,41 @@ async function loadPlanStatus(){
     const { data, error } = await sb.rpc('get_plan_status');
     if(error && isMissingDbObject(error)){
       state.planStatus = fallbackPlanStatus();
+      setTrialStartedAt(state.planStatus);
       updatePlanBadge(null);
       updateTrialBanner(null);
       return;
     }
     if(error) throw error;
     state.planStatus = data;
+    setTrialStartedAt(data);
     updatePlanBadge(data);
     updateTrialBanner(data);
     showExpiredOverlay(data);
   } catch(err){
     state.planStatus = fallbackPlanStatus();
+    setTrialStartedAt(state.planStatus);
     updatePlanBadge(null);
     updateTrialBanner(null);
   }
 }
 
+/* Calcula la fecha de inicio del trial (7 días atrás desde hoy si está en trial).
+   Sirve para el filtro "Desde activación" del reporte. */
+function setTrialStartedAt(ps){
+  if(ps && ps.is_trialing){
+    const days = ps.days_left_trial != null ? ps.days_left_trial : 7;
+    const startedAt = new Date();
+    startedAt.setDate(startedAt.getDate() - (7 - days));
+    state.trialStartedAt = startedAt.toISOString();
+  } else if(ps && ps.trial_started_at){
+    state.trialStartedAt = ps.trial_started_at;
+  }
+}
+
 function fallbackPlanStatus(){
   return {
-    plan:'free', subscription_status:'trialing', days_left_trial:14,
+    plan:'free', subscription_status:'trialing', days_left_trial:7,
     limits:{max_barbers:1,max_services:5,max_clients:30,max_appointments_month:50},
     usage:{services:state.services.length,clients:state.clients.length,barbers:state.barbers.length,appointments_this_month:0},
     can_add:{service:true,client:true,barber:true,appointment:true},
@@ -3496,7 +3574,7 @@ function fallbackPlanStatus(){
       reports_top_services: true,    // top servicios
       reports_barber_perf: true,     // rendimiento por barbero
       reports_csv_export: true,      // exportar CSV
-      reports_range_filters: true    // filtros de fecha (mes / 30d / año / todo)
+      reports_range_filters: true    // filtros de fecha (hoy / ayer / mes / desde activación / todo)
     }
   };
 }
@@ -3547,33 +3625,48 @@ function openUpgradeModal(reason){
   if(!modal) return;
   const body = $('#planModalBody');
   const current = state.planStatus?.plan || 'free';
+  const isTrialing = state.planStatus?.is_trialing;
   body.innerHTML = `
+    ${isTrialing ? `
+      <div class="notice" style="margin-bottom:14px">
+        <span class="i" data-i="star" data-size="17"></span>
+        <span>Estás en <strong>prueba gratuita</strong>. Disfrutas de todas las funciones hasta que termine el periodo. Cuando venza, podrás elegir un plan.</span>
+      </div>
+    ` : ''}
     <div class="plan-grid">
-      ${renderPlanCard('free', current, reason)}
-      ${renderPlanCard('basic', current, reason)}
-      ${renderPlanCard('pro', current, reason)}
+      ${renderPlanCard('free', current, reason, isTrialing)}
+      ${renderPlanCard('basic', current, reason, isTrialing)}
+      ${renderPlanCard('pro', current, reason, isTrialing)}
     </div>
   `;
   modal.classList.remove('hidden');
+  renderIcons(body);
 }
 
-function renderPlanCard(plan, current, reason){
+function renderPlanCard(plan, current, reason, isTrialing){
   const configs = {
     free:  { name:'Gratuito', price:'$0', small:'para siempre', featured:'',
       features:['1 barbero','5 servicios','30 clientes','50 reservas/mes'] },
     basic: { name:'Básico', price:'$9<small>/mes</small>', featured:'featured',
-      features:['Hasta 3 barberos','Servicios ilimitados','Clientes ilimitados','Reservas ilimitadas','WhatsApp automáticaticoo'] },
+      features:['Hasta 3 barberos','Servicios ilimitados','Clientes ilimitados','Reservas ilimitadas','WhatsApp automático'] },
     pro:   { name:'Pro', price:'$19<small>/mes</small>', featured:'',
       features:['Barberos ilimitados','Todo lo de Básico','Reportes avanzados','Branding personalizado','Multi-sucursal'] }
   };
   const c = configs[plan];
   const isCurrent = plan === current;
-  const isUpgraded = ['basic','pro'].includes(plan) && ['free','basic'].includes(current) && plan === 'basic';
-  const needsUpgrade = ['basic','pro'].includes(plan) && (current === 'free' || plan !== current);
 
-  const currentTag = isCurrent
-    ? '<div class="plan-current-tag">' + icon('check', 14) + ' Plan actual</div>'
-    : '<button class="btn-primary" style="width:100%" onclick="activatePlan(\'' + plan + '\',\'' + (reason||'') + '\')">Activar plan</button>';
+  let actionTag;
+  if(isCurrent){
+    actionTag = '<div class="plan-current-tag">' + icon('check', 14) + ' Plan actual</div>';
+  } else if(isTrialing && plan !== 'free'){
+    // Durante el trial: NO se puede activar otro plan. Mostrar aviso.
+    actionTag = '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:10px;background:var(--surface-2);border-radius:10px">Disponible cuando termine la prueba</div>';
+  } else if(plan === 'free'){
+    actionTag = '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:10px;background:var(--surface-2);border-radius:10px">Plan por defecto</div>';
+  } else {
+    actionTag = '<button class="btn-primary" style="width:100%" onclick="activatePlan(\'' + plan + '\',\'' + (reason||'') + '\')">Activar plan</button>';
+  }
+
   return `
     <div class="plan-card${isCurrent?' current':''}${c.featured?' featured':''}">
       <div class="plan-name">${c.name}</div>
@@ -3581,7 +3674,7 @@ function renderPlanCard(plan, current, reason){
       <ul class="plan-features">
         ${c.features.map(f => '<li><span class="i" data-i="check" data-size="14"></span><span>' + f + '</span></li>').join('')}
       </ul>
-      ${currentTag}
+      ${actionTag}
     </div>
   `;
 }
@@ -3627,6 +3720,7 @@ function renderHome(){
   renderHomePlanNotice();
   renderHomeTodayKpis();
   renderHomeTodayList();
+  renderHomePendingList();
   renderHomeMonthKpis();
   renderHomeRevenueChart();
   renderIcons(document.getElementById('homeView'));
@@ -3711,6 +3805,111 @@ function renderHomeTodayList(){
       <span class="activity-type ${st.cls}">${icon(st.icon, 11)}${st.label}</span>
     </div>`;
   }).join('');
+}
+
+/* Renderiza las citas de HOY que ya pasaron (hora anterior a ahora) y NO están
+   completadas ni canceladas. El usuario puede marcarlas como:
+   - Completada (suma al ingreso)
+   - Reprogramar (abre el modal para cambiar fecha/hora)
+   - No asistió (elimina la reserva) */
+function renderHomePendingList(){
+  const wrap = $('#homePendingWrap');
+  const container = $('#homePendingList');
+  if(!wrap || !container) return;
+
+  const now = new Date();
+  const todayStr = ymd(now);
+
+  // Citas de HOY (o anteriores) cuya hora ya pasó, pendientes o confirmadas
+  const pastPending = (state.appointments || []).filter(a => {
+    if(a.status !== 'pending' && a.status !== 'confirmed') return false;
+    if(!a.appointment_date) return false;
+    // Es de hoy con hora pasada, o de un día anterior
+    if(a.appointment_date === todayStr){
+      const dt = apptDateTime(a);
+      return dt < now;
+    }
+    // Días anteriores
+    return a.appointment_date < todayStr;
+  }).sort((a, b) => (a.appointment_date + (a.appointment_time || '')).localeCompare(b.appointment_date + (b.appointment_time || '')));
+
+  if(!pastPending.length){
+    wrap.classList.add('hidden');
+    container.innerHTML = '';
+    return;
+  }
+  wrap.classList.remove('hidden');
+
+  container.innerHTML = pastPending.map(a => {
+    const st = STATUS_TYPES[a.status] || STATUS_TYPES.pending;
+    const time = a.appointment_time ? formatTime(a.appointment_time) : '—';
+    const svc = a.service_id ? state.servicesMap.get(a.service_id) : null;
+    const client = a.client_id ? state.clientsMap.get(a.client_id) : null;
+    const clientName = client
+      ? [client.first_name, client.last_name].filter(Boolean).join(' ')
+      : (a.client_name || 'Cliente');
+    const svcName = svc ? svc.name : 'Servicio';
+    const price = a.price != null ? money(a.price) : '';
+    // Indicador de hace cuántos días (si es de día anterior)
+    let dayLabel = '';
+    if(a.appointment_date < todayStr){
+      const diffDays = Math.floor((new Date(todayStr + 'T00:00:00') - new Date(a.appointment_date + 'T00:00:00')) / 86400000);
+      if(diffDays === 1) dayLabel = ' · <span style="color:var(--danger)">Ayer</span>';
+      else dayLabel = ` · <span style="color:var(--danger)">hace ${diffDays} días</span>`;
+    }
+    return `<div class="home-pending-card" data-id="${a.id}">
+      <div class="home-pending-info">
+        <div class="home-pending-time">${time}${dayLabel}</div>
+        <div class="home-pending-main">
+          <div class="home-pending-title">${esc(clientName)}</div>
+          <div class="home-pending-sub">${esc(svcName)}${price ? ' · ' + price : ''}</div>
+        </div>
+      </div>
+      <div class="home-pending-actions">
+        <button class="home-action-btn complete" onclick="homeMarkComplete('${a.id}')" title="Marcar como completada">
+          ${icon('check', 18)}
+        </button>
+        <button class="home-action-btn reschedule" onclick="homeReschedule('${a.id}')" title="Reprogramar">
+          ${icon('calendar', 18)}
+        </button>
+        <button class="home-action-btn cancel" onclick="homeMarkNoShow('${a.id}')" title="No asistió / Eliminar">
+          ${icon('trash', 18)}
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+  renderIcons(container);
+}
+
+async function homeMarkComplete(id){
+  showFullscreenLoader('Marcando como completada…');
+  try {
+    await apptUpdate(id, { status: 'completed' });
+    showToast('Cita marcada como completada', 'success');
+    await loadAppointments();
+    renderHome();
+  } catch(err){
+    console.error(err);
+    showToast('Error al actualizar', 'error');
+  } finally { hideFullscreenLoader(); }
+}
+
+function homeReschedule(id){
+  openAppointmentModal(id);
+}
+
+async function homeMarkNoShow(id){
+  if(!confirm('¿Eliminar esta cita? El cliente no asistió.')) return;
+  showFullscreenLoader('Eliminando…');
+  try {
+    await apptDelete(id);
+    showToast('Cita eliminada', 'success');
+    await loadAppointments();
+    renderHome();
+  } catch(err){
+    console.error(err);
+    showToast('Error al eliminar', 'error');
+  } finally { hideFullscreenLoader(); }
 }
 
 function renderHomeMonthKpis(){
@@ -3867,34 +4066,33 @@ function renderReportNotice(){
 }
 
 async function loadReportData(){
-  const start = reportDateRange();
-  const end = new Date();
-  const startDate = new Date(start);
-  const endDate = end;
+  const range = reportDateRange();
+  const { start, end, isHourly, isSingleDay, startDate, endDate } = range;
 
   /* Estrategia: SIEMPRE calcular localmente desde state.appointments / state.clients / state.services.
-     Esto funciona para cualquier plan (incluido free / trial) sin depender de RPCs.
-     Solo usamos los RPCs si el cálculo local devuelve vacío Y los RPCs existen. */
+     Esto funciona para cualquier plan (incluido free / trial) sin depender de RPCs. */
 
-  state.reportKpis = computeKpisLocal(startDate, endDate);
-  state.revenueData = computeRevenueLocal(startDate, endDate);
-  state.topClients = computeTopClientsLocal(startDate, endDate);
-  state.topServices = computeTopServicesLocal(startDate, endDate);
-  state.barberPerf = computeBarberPerfLocal(startDate, endDate);
+  state.reportKpis = computeKpisLocal(startDate, endDate, isHourly);
+  state.revenueData = isHourly
+    ? computeRevenueByHourLocal(startDate, endDate)
+    : computeRevenueLocal(startDate, endDate);
+  state.topClients = computeTopClientsLocal(startDate, endDate, isHourly);
+  state.topServices = computeTopServicesLocal(startDate, endDate, isHourly);
+  state.barberPerf = computeBarberPerfLocal(startDate, endDate, isHourly);
 
-  // Si el cálculo local no encontró nada, intentamos los RPCs como respaldo
+  // Si no hay datos locales, intentamos los RPCs como respaldo
   const hasLocalData = state.reportKpis.appointments > 0 || state.revenueData.length > 0 || state.topClients.length > 0 || state.topServices.length > 0;
 
   if(!hasLocalData){
     try {
-      const kpiResp = await sb.rpc('get_dashboard_kpis', { p_start: start, p_end: end.toISOString() });
+      const kpiResp = await sb.rpc('get_dashboard_kpis', { p_start: start, p_end: end });
       if(kpiResp.data && !kpiResp.error && kpiResp.data.appointments > 0){
         state.reportKpis = kpiResp.data;
       }
     } catch(e){ /* keep local */ }
 
     try {
-      const revResp = await sb.rpc('get_revenue_report', { p_start: start, p_end: end.toISOString() });
+      const revResp = await sb.rpc('get_revenue_report', { p_start: start, p_end: end });
       if(revResp.data && !revResp.error && Array.isArray(revResp.data) && revResp.data.length){
         state.revenueData = revResp.data;
       }
@@ -3915,25 +4113,41 @@ async function loadReportData(){
     } catch(e){ /* keep local */ }
 
     try {
-      const perfResp = await sb.rpc('get_barber_performance', { p_start: start, p_end: end.toISOString() });
+      const perfResp = await sb.rpc('get_barber_performance', { p_start: start, p_end: end });
       if(perfResp.data && !perfResp.error && Array.isArray(perfResp.data) && perfResp.data.length){
         state.barberPerf = perfResp.data;
       }
     } catch(e){ /* keep local */ }
   }
+
+  // Guarda info del rango para que los renders lo usen
+  state.reportIsHourly = isHourly;
+  state.reportIsSingleDay = isSingleDay;
 }
 
 /* ============================================================
    Cálculo local de métricas (fallback cuando no hay RPCs)
    Funciona con los datos ya cargados en state.appointments,
-   state.clients, state.services — perfecto para plan free / trial
+   state.clients, state.services — perfecto para plan free / trial.
+   El parámetro isHourly activa comparación precisa por fecha+hora.
    ============================================================ */
-function computeKpisLocal(start, end){
-  const appts = (state.appointments || []).filter(a => {
-    if(!a.appointment_date) return false;
-    const d = new Date(a.appointment_date + 'T00:00:00');
-    return d >= start && d <= end;
-  });
+
+/* Construye un objeto Date a partir de appointment_date + appointment_time,
+   para comparación precisa dentro de un día (filtros Hoy / Ayer) */
+function apptDateTime(a){
+  const dateStr = a.appointment_date;
+  const timeStr = a.appointment_time || '00:00';
+  return new Date(`${dateStr}T${timeStr}:00`);
+}
+
+function inRange(a, start, end, isHourly){
+  if(!a.appointment_date) return false;
+  const d = isHourly ? apptDateTime(a) : new Date(a.appointment_date + 'T00:00:00');
+  return d >= start && d <= end;
+}
+
+function computeKpisLocal(start, end, isHourly){
+  const appts = (state.appointments || []).filter(a => inRange(a, start, end, isHourly));
   const completed = appts.filter(a => a.status === 'completed');
   const cancelled = appts.filter(a => a.status === 'cancelled');
   const pending = appts.filter(a => a.status === 'pending');
@@ -3941,9 +4155,6 @@ function computeKpisLocal(start, end){
   const revenue = completed.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
   const ticket = completed.length ? revenue / completed.length : 0;
 
-  // Clientes nuevos en el período
-  const startStr = ymd(start);
-  const endStr = ymd(end);
   const newClients = (state.clients || []).filter(c => {
     if(!c.created_at) return false;
     try {
@@ -3964,8 +4175,36 @@ function computeKpisLocal(start, end){
   };
 }
 
+/* Agrupa ingresos por HORA del día (para filtros Hoy / Ayer).
+   Devuelve 24 entradas (de 00:00 a 23:00), incluso si la hora no tiene reservas. */
+function computeRevenueByHourLocal(start, end){
+  const byHour = {};
+  // Inicializa las 24 horas
+  for(let h = 0; h < 24; h++){
+    const key = pad2(h) + ':00';
+    byHour[key] = { hour: key, hourNum: h, revenue: 0, completed: 0, appointments: 0, cancelled: 0, pending: 0 };
+  }
+  for(const a of (state.appointments || [])){
+    if(!a.appointment_date) continue;
+    if(!inRange(a, start, end, true)) continue;
+    const time = a.appointment_time || '00:00';
+    const h = parseInt(time.split(':')[0], 10);
+    if(h < 0 || h > 23) continue;
+    const key = pad2(h) + ':00';
+    byHour[key].appointments += 1;
+    if(a.status === 'completed'){
+      byHour[key].revenue += Number(a.price) || 0;
+      byHour[key].completed += 1;
+    } else if(a.status === 'cancelled'){
+      byHour[key].cancelled += 1;
+    } else if(a.status === 'pending'){
+      byHour[key].pending += 1;
+    }
+  }
+  return Object.values(byHour);
+}
+
 function computeRevenueLocal(start, end){
-  // Agrupa por día dentro del rango, solo reservas completadas
   const byDay = {};
   for(const a of (state.appointments || [])){
     if(!a.appointment_date || a.status !== 'completed') continue;
@@ -3976,7 +4215,6 @@ function computeRevenueLocal(start, end){
     byDay[key].revenue += Number(a.price) || 0;
     byDay[key].completed += 1;
   }
-  // También cuenta otras estados por día para enriquecer
   for(const a of (state.appointments || [])){
     if(!a.appointment_date) continue;
     const d = new Date(a.appointment_date + 'T00:00:00');
@@ -3990,13 +4228,11 @@ function computeRevenueLocal(start, end){
   return Object.values(byDay).sort((a, b) => a.day.localeCompare(b.day));
 }
 
-function computeTopClientsLocal(start, end){
+function computeTopClientsLocal(start, end, isHourly){
   const map = {};
   for(const a of (state.appointments || [])){
     if(!a.appointment_date || a.status === 'cancelled') continue;
-    const d = new Date(a.appointment_date + 'T00:00:00');
-    if(d < start || d > end) continue;
-    // Identifica al cliente: por client_id, o por client_name como fallback
+    if(!inRange(a, start, end, isHourly)) continue;
     const clientId = a.client_id || ('name:' + (a.client_name || 'unknown'));
     if(!map[clientId]){
       let name = a.client_name || 'Cliente';
@@ -4012,12 +4248,11 @@ function computeTopClientsLocal(start, end){
   return Object.values(map).sort((a, b) => b.total_spent - a.total_spent).slice(0, 10);
 }
 
-function computeTopServicesLocal(start, end){
+function computeTopServicesLocal(start, end, isHourly){
   const map = {};
   for(const a of (state.appointments || [])){
     if(!a.appointment_date || a.status !== 'completed') continue;
-    const d = new Date(a.appointment_date + 'T00:00:00');
-    if(d < start || d > end) continue;
+    if(!inRange(a, start, end, isHourly)) continue;
     if(!a.service_id) continue;
     const svc = state.servicesMap?.get(a.service_id);
     if(!svc) continue;
@@ -4030,12 +4265,11 @@ function computeTopServicesLocal(start, end){
   return Object.values(map).sort((a, b) => b.revenue - a.revenue).slice(0, 10);
 }
 
-function computeBarberPerfLocal(start, end){
+function computeBarberPerfLocal(start, end, isHourly){
   const map = {};
   for(const a of (state.appointments || [])){
     if(!a.appointment_date) continue;
-    const d = new Date(a.appointment_date + 'T00:00:00');
-    if(d < start || d > end) continue;
+    if(!inRange(a, start, end, isHourly)) continue;
     if(!a.barber_id) continue;
     const b = state.barbersMap?.get(a.barber_id);
     if(!b) continue;
@@ -4051,15 +4285,57 @@ function computeBarberPerfLocal(start, end){
   return Object.values(map).sort((a, b) => b.revenue - a.revenue);
 }
 
+/* Calcula el rango (start, end) según el filtro seleccionado.
+   Retorna también si el rango es intradía (hoy/ayer) para usar gráfica por hora. */
 function reportDateRange(){
   const now = new Date();
+  let start, end, isHourly = false, isSingleDay = false;
+
   switch(state.reportRange){
-    case 'month': return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
-    case 'last30': { const d = new Date(); d.setDate(d.getDate()-30); return d.toISOString(); }
-    case 'year': return new Date(now.getFullYear(), 0, 1).toISOString();
-    case 'all': return '2000-01-01T00:00:00Z';
-    default: return new Date(now.getFullYear(), now.getMonth(), 1).toISOString();
+    case 'today': {
+      start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+      end = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59);
+      isHourly = true; isSingleDay = true;
+      break;
+    }
+    case 'yesterday': {
+      const y = new Date(now);
+      y.setDate(y.getDate() - 1);
+      start = new Date(y.getFullYear(), y.getMonth(), y.getDate(), 0, 0, 0);
+      end = new Date(y.getFullYear(), y.getMonth(), y.getDate(), 23, 59, 59);
+      isHourly = true; isSingleDay = true;
+      break;
+    }
+    case 'month': {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+      end = now;
+      break;
+    }
+    case 'trial': {
+      // Desde el inicio del DÍA de activación del trial hasta ahora
+      if(state.trialStartedAt){
+        const ts = new Date(state.trialStartedAt);
+        start = new Date(ts.getFullYear(), ts.getMonth(), ts.getDate(), 0, 0, 0);
+      } else {
+        // Fallback: 7 días atrás (duración del trial)
+        start = new Date(now);
+        start.setDate(start.getDate() - 7);
+        start.setHours(0, 0, 0, 0);
+      }
+      end = now;
+      break;
+    }
+    case 'all': {
+      start = new Date('2000-01-01T00:00:00Z');
+      end = now;
+      break;
+    }
+    default: {
+      start = new Date(now.getFullYear(), now.getMonth(), 1);
+      end = now;
+    }
   }
+  return { start: start.toISOString(), end: end.toISOString(), isHourly, isSingleDay, startDate: start, endDate: end };
 }
 
 function setReportRange(range){
@@ -4084,7 +4360,74 @@ function renderReportKpis(){
 function renderRevenueChart(){
   const el = $('#revenueChart');
   if(!el) return;
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyPrefix = currency ? currency + ' ' : '$';
 
+  // Actualiza títulos según el modo
+  const titleEl = document.getElementById('revenueChartTitle');
+  const subEl = document.getElementById('revenueChartSub');
+  if(titleEl && subEl){
+    if(state.reportIsHourly){
+      titleEl.textContent = state.reportRange === 'today' ? 'Ingresos por hora — Hoy' : 'Ingresos por hora — Ayer';
+      subEl.textContent = 'Reservas completadas, hora por hora';
+    } else if(state.reportRange === 'trial'){
+      titleEl.textContent = 'Ingresos por día';
+      subEl.textContent = 'Desde que activaste la prueba — solo reservas completadas';
+    } else {
+      titleEl.textContent = 'Ingresos por día';
+      subEl.textContent = 'Solo reservas completadas';
+    }
+  }
+
+  // Modo por hora (Hoy / Ayer)
+  if(state.reportIsHourly){
+    const hourlyData = (state.revenueData || []);
+    const labels = hourlyData.map(r => r.hour);
+    const dataValues = hourlyData.map(r => r.revenue || 0);
+
+    if(window.Chart){
+      if(revenueChart) revenueChart.destroy();
+      revenueChart = new Chart(el, {
+        type:'bar',
+        data:{ labels, datasets:[{
+          label:'Ingresos por hora',
+          data: dataValues,
+          backgroundColor:'var(--accent)', borderRadius:4, maxBarThickness:18
+        }]},
+        options:{
+          responsive:true, maintainAspectRatio:false,
+          plugins:{
+            legend:{display:false},
+            tooltip:{
+              callbacks:{
+                title: items => 'Hora ' + items[0].label,
+                label: ctx => moneyPrefix + Number(ctx.parsed.y || 0).toFixed(2)
+              }
+            }
+          },
+          scales:{
+            x:{ ticks:{ color:'#888', font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:12 }, grid:{display:false} },
+            y:{ beginAtZero:true, ticks:{ color:'#888', font:{size:9}, callback: v => moneyPrefix + Number(v).toFixed(0) }, grid:{color:'rgba(255,255,255,.04)'} }
+          }
+        }
+      });
+    } else {
+      // Fallback: lista por hora
+      const max = Math.max(...dataValues, 1);
+      el.parentElement.querySelector('.chart-wrap').innerHTML = hourlyData.map(r => `
+        <div style="display:flex;align-items:center;gap:10px;padding:4px 0;border-bottom:1px dashed var(--border);font-size:12px">
+          <span style="min-width:50px;color:var(--text-muted)">${r.hour}</span>
+          <div style="flex:1;height:6px;border-radius:99px;background:var(--surface-2);overflow:hidden">
+            <div style="height:100%;width:${((r.revenue||0)/max)*100}%;background:var(--accent);border-radius:99px"></div>
+          </div>
+          <strong style="min-width:60px;text-align:right">${moneyPrefix}${Number(r.revenue||0).toFixed(0)}</strong>
+        </div>
+      `).join('');
+    }
+    return;
+  }
+
+  // Modo por día (mes / desde activación / todo)
   if(window.Chart){
     if(revenueChart) revenueChart.destroy();
     const days = state.revenueData.map(r => {
@@ -4746,7 +5089,7 @@ function updateBillingNotice(){
   if(ps.is_expired){
     notice.innerHTML = '<div class="notice warn"><span class="i" data-i="alert" data-size="17"></span><span>Tu plan venció. Actualiza para recuperar el acceso completo al panel.</span></div>';
   } else if(ps.is_trialing){
-    notice.innerHTML = `<div class="notice"><span class="i" data-i="star" data-size="17"></span><span>Estásnen prueba gratuita. ${ps.days_left_trial ?? 14} días restantes para elegir un plan.</span></div>`;
+    notice.innerHTML = `<div class="notice"><span class="i" data-i="star" data-size="17"></span><span>Estás en prueba gratuita. ${ps.days_left_trial ?? 7} días restantes para elegir un plan.</span></div>`;
   } else {
     notice.innerHTML = '<div class="notice success"><span class="i" data-i="check" data-size="17"></span><span>Plan activo sin restricciones.</span></div>';
   }
