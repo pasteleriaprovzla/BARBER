@@ -24,7 +24,6 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-          
 
       - name: Setup Java 17
         uses: actions/setup-java@v4
@@ -32,8 +31,20 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
+      # ✅ 1. Setup Android (la acción puede seguir usándose, pero NO confiamos en su auto-accept)
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+
+      # ✅ 2. Aceptar licencias MANUALMENTE (esto resuelve el bloqueo)
+      - name: Accept Android SDK licenses
+        run: |
+          # Pre-crear archivos de licencia por si el prompt sigue apareciendo
+          mkdir -p $ANDROID_HOME/licenses
+          echo -e "\n8933bad161af4b6a5b573652ffc7aaf3aee85a47" > $ANDROID_HOME/licenses/android-sdk-license
+          echo -e "\nd56f5187479451eabf01fb78af6dfcb131b33910" > $ANDROID_HOME/licenses/android-sdk-preview-license
+          echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > $ANDROID_HOME/licenses/google-tv-preview-license
+          # Forzar la aceptación vía sdkmanager (el `|| true` evita fallos por SIGPIPE)
+          yes | sdkmanager --licenses || true
 
       - name: Install npm dependencies
         run: npm install
