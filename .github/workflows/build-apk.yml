@@ -16,6 +16,11 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
 
+    # Forzamos el uso del SDK preinstalado en el runner
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -31,20 +36,18 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # ✅ 1. Setup Android (la acción puede seguir usándose, pero NO confiamos en su auto-accept)
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      # ✅ 2. Aceptar licencias MANUALMENTE (esto resuelve el bloqueo)
+      # --- ACEPTAR LICENCIAS MANUALMENTE (SIN LA ACCIÓN) ---
+      # Usamos el sdkmanager que ya está en el runner.
       - name: Accept Android SDK licenses
         run: |
-          # Pre-crear archivos de licencia por si el prompt sigue apareciendo
+          echo "Aceptando licencias del SDK preinstalado..."
+          # Pre-crear archivos de licencia como respaldo
           mkdir -p $ANDROID_HOME/licenses
           echo -e "\n8933bad161af4b6a5b573652ffc7aaf3aee85a47" > $ANDROID_HOME/licenses/android-sdk-license
           echo -e "\nd56f5187479451eabf01fb78af6dfcb131b33910" > $ANDROID_HOME/licenses/android-sdk-preview-license
           echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > $ANDROID_HOME/licenses/google-tv-preview-license
-          # Forzar la aceptación vía sdkmanager (el `|| true` evita fallos por SIGPIPE)
-          yes | sdkmanager --licenses || true
+          # Forzar la aceptación con `yes` y el sdkmanager preinstalado
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Install npm dependencies
         run: npm install
@@ -61,6 +64,7 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
+      # --- CONSTRUIR EL APK ---
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
