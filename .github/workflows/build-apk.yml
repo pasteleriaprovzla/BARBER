@@ -16,7 +16,6 @@ jobs:
     name: Build APK
     runs-on: ubuntu-latest
 
-    # Forzamos el uso del SDK preinstalado en el runner
     env:
       ANDROID_HOME: /usr/local/lib/android/sdk
       ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
@@ -36,17 +35,13 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # --- ACEPTAR LICENCIAS MANUALMENTE (SIN LA ACCIÓN) ---
-      # Usamos el sdkmanager que ya está en el runner.
       - name: Accept Android SDK licenses
         run: |
           echo "Aceptando licencias del SDK preinstalado..."
-          # Pre-crear archivos de licencia como respaldo
           mkdir -p $ANDROID_HOME/licenses
           echo -e "\n8933bad161af4b6a5b573652ffc7aaf3aee85a47" > $ANDROID_HOME/licenses/android-sdk-license
           echo -e "\nd56f5187479451eabf01fb78af6dfcb131b33910" > $ANDROID_HOME/licenses/android-sdk-preview-license
           echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > $ANDROID_HOME/licenses/google-tv-preview-license
-          # Forzar la aceptación con `yes` y el sdkmanager preinstalado
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
 
       - name: Install npm dependencies
@@ -58,13 +53,28 @@ jobs:
             npx cap add android
           fi
 
+      # --- NUEVO PASO 1: Inyectar google-services.json ---
+      - name: Inject google-services.json
+        run: |
+          mkdir -p android/app
+          echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -di > android/app/google-services.json
+      # ---------------------------------------------------
+
+      # --- NUEVO PASO 2: Configurar Gradle para Firebase ---
+      - name: Patch Gradle for Firebase
+        run: |
+          # Añadir el classpath de Google Services al build.gradle principal
+          sed -i "/classpath 'com.android.tools.build:gradle/a \        classpath 'com.google.gms:google-services:4.4.2'" android/build.gradle
+          # Aplicar el plugin en el build.gradle de la app
+          echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
+      # -----------------------------------------------------
+
       - name: Sync web assets into Android
         run: npx cap sync android
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      # --- CONSTRUIR EL APK ---
       - name: Build Debug APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon --stacktrace
