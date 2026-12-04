@@ -1902,7 +1902,7 @@ form label input,form label textarea,form label select{margin-top:8px}
 <!-- Fullscreen loader -->
 <div id="fullscreenLoader" class="fullscreen-loader hidden">
   <div class="fl-spinner"></div>
-  <div class="fl-text" id="fullscreenLoaderText">Procesandondiv>
+  <div class="fl-text" id="fullscreenLoaderText">Procesando...</div>
 </div>
 
 <script>
@@ -1913,12 +1913,14 @@ const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
 let CURRENT_BARBERSHOP_ID = '11111111-1111-1111-1111-111111111111';
 
-/* Claves de persistencia biométricoca */
-const BIO_CRED_KEY    = 'webauthn_cred_id';
-const BIO_REFRESH_KEY = 'webauthn_refresh_token';
-const BIO_ACCESS_KEY  = 'webauthn_access_token';
-const BIO_EMAIL_KEY   = 'webauthn_user_email';
-const APP_LOCKED_KEY  = 'barber_app_locked';
+/* Claves de persistencia biométrica */
+const BIO_CRED_KEY      = 'webauthn_cred_id';
+const BIO_REFRESH_KEY   = 'webauthn_refresh_token';
+const BIO_ACCESS_KEY    = 'webauthn_access_token';
+const BIO_EMAIL_KEY     = 'webauthn_user_email';
+const APP_LOCKED_KEY    = 'barber_app_locked';
+const BIO_NATIVE_CRED   = 'native_biometric';
+const BIO_NATIVE_SERVER = 'com.barberpanel.app';
 
 /* ===== Validaciones de entorno ===== */
 if (typeof window.supabase === 'undefined') {
@@ -2190,6 +2192,10 @@ function clearBiometricData(){
   localStorage.removeItem(BIO_ACCESS_KEY);
   localStorage.removeItem(BIO_EMAIL_KEY);
   localStorage.removeItem(APP_LOCKED_KEY);
+  const nativeBio = getNativeBiometricPlugin();
+  if(nativeBio && typeof nativeBio.deleteCredentials === 'function'){
+    nativeBio.deleteCredentials({ server: BIO_NATIVE_SERVER }).catch(() => {});
+  }
 }
 
 function hideSplash(){
@@ -2262,10 +2268,10 @@ async function loginWithPassword(email, password){
 
 /* Si tiene huella activa, bloquea la app conservando el token para reingresar con huella */
 async function logout(){
-   await removeDeviceToken();
   const hasBio = !!localStorage.getItem(BIO_CRED_KEY);
   showFullscreenLoader(hasBio ? 'Bloqueando panel...' : 'Cerrando sesión...');
   try {
+    try { await removeDeviceToken(); } catch(e){ console.warn('removeDeviceToken:', e); }
     unsubscribeAppointments();
     if(hasBio){
       const { data:{ session } } = await sb.auth.getSession();
@@ -2291,14 +2297,14 @@ async function logout(){
 /* Cerrar cuenta completamente y desvincular huella */
 async function fullSignOutAndUnlink(){
   if(!confirm('¿Cerrar la cuenta por completo y desvincular el acceso con huella?')) return;
-    await removeDeviceToken();
   showFullscreenLoader('Desvinculando cuenta...');
-   
   try {
+    try { await removeDeviceToken(); } catch(e){ console.warn('removeDeviceToken:', e); }
     clearBiometricData();
     await sb.auth.signOut();
     state.user = null; state.profile = null;
-    checkFingerprintAvailable();
+    $('#appScreen').classList.add('hidden');
+    showLogin();
     showToast('Cuenta cerrada y huella desvinculada', 'info');
   } finally {
     hideFullscreenLoader();
@@ -2415,7 +2421,29 @@ async function enterApp(){
    setupNativePush();
 }
 
-/* ===== Huella (WebAuthn + Restauración de Token Supabase) ===== */
+/* ===== Huella (Capacitor NativeBiometric en Android + WebAuthn en Web) ===== */
+function getNativeBiometricPlugin(){
+  const cap = window.Capacitor;
+  if(!cap || typeof cap.isNativePlatform !== 'function' || !cap.isNativePlatform()) return null;
+  if(typeof cap.isPluginAvailable === 'function' && !cap.isPluginAvailable('NativeBiometric')) return null;
+  return cap.Plugins?.NativeBiometric || null;
+}
+
+function getBiometricErrorMessage(err, fallback = 'Operación cancelada o no disponible'){
+  const code = String(err?.code ?? err?.errorCode ?? '');
+  const name = String(err?.name ?? '');
+  if(code === '1')  return 'El sensor de huella no está disponible en este dispositivo';
+  if(code === '2')  return 'Huella bloqueada por demasiados intentos. Desbloquea con tu PIN del teléfono';
+  if(code === '3')  return 'No hay huellas registradas en los ajustes del teléfono';
+  if(code === '4')  return 'Demasiados intentos. Espera unos segundos e inténtalo de nuevo';
+  if(code === '10') return 'Huella no reconocida';
+  if(code === '14') return 'Configura un PIN o bloqueo de pantalla en tu teléfono primero';
+  if(code === '15' || code === '16' || name === 'AbortError') return 'Verificación cancelada';
+  if(name === 'NotAllowedError') return 'Operación cancelada o permiso denegado';
+  if(name === 'NotSupportedError' || name === 'SecurityError') return 'Este dispositivo o navegador no soporta biometría web';
+  return fallback;
+}
+
 function checkFingerprintAvailable(){
   const hasCred = !!localStorage.getItem(BIO_CRED_KEY);
   const bioWrap = $('#biometricWrap');
@@ -2454,6 +2482,66 @@ async function toggleOrEnableFingerprint(){
     return;
   }
 
+  const nativeBio = getNativeBiometricPlugin();
+
+  if(nativeBio){
+    showFullscreenLoader('Verificando biometría...');
+    try {
+      const avail = await nativeBio.isAvailable({ useFallback: false });
+      if(!avail?.isAvailable){
+        const msg = getBiometricErrorMessage({ code: avail?.errorCode }, 'Huella no disponible en este dispositivo');
+        const sub = String(avail?.errorCode) === '3' ? 'Agrega una huella en Ajustes > Seguridad' : '';
+        showToast(msg, 'error', sub);
+        return;
+      }
+
+      hideFullscreenLoader();
+      await nativeBio.verifyIdentity({
+        reason: 'Confirma tu huella para activar el acceso rápido',
+        title: 'Registrar huella',
+        subtitle: state.user?.email || 'Barber Panel',
+        description: 'Coloca tu dedo en el sensor de huellas',
+        negativeButtonText: 'Cancelar',
+        maxAttempts: 3,
+        useFallback: false
+      });
+
+      showFullscreenLoader('Guardando acceso...');
+      localStorage.setItem(BIO_CRED_KEY, BIO_NATIVE_CRED);
+      const { data:{ session } } = await sb.auth.getSession();
+      if(session){
+        saveBiometricSessionBackup(session);
+        if(typeof nativeBio.setCredentials === 'function' && session.refresh_token){
+          try {
+            await nativeBio.setCredentials({
+              username: session.user?.email || state.user?.email || '',
+              password: session.refresh_token,
+              server: BIO_NATIVE_SERVER
+            });
+          } catch(storeErr){
+            console.warn('Keystore backup omitido:', storeErr);
+          }
+        }
+      } else if(state.user?.email){
+        localStorage.setItem(BIO_EMAIL_KEY, state.user.email);
+      }
+
+      showToast('Huella activada', 'success', 'Ya puedes desbloquear con un toque');
+      checkFingerprintAvailable();
+    } catch(err){
+      console.error('Error registrando huella nativa:', err);
+      showToast(getBiometricErrorMessage(err), 'error');
+    } finally {
+      hideFullscreenLoader();
+    }
+    return;
+  }
+
+  // Respaldo WebAuthn cuando se usa desde navegador web (no APK nativo)
+  if(window.Capacitor?.isNativePlatform?.()){
+    showToast('Plugin de huella no disponible en este APK', 'error', 'Recompila la app con npx cap sync android');
+    return;
+  }
   if(!window.PublicKeyCredential){ showToast('Este dispositivo no soporta huella','error'); return; }
   if(!window.isSecureContext){ showToast('La huella requiere HTTPS o localhost','error'); return; }
 
@@ -2462,7 +2550,7 @@ async function toggleOrEnableFingerprint(){
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name:'Barber Panel', id: location.hostname },
+        rp: { name:'Barber Panel', id: location.hostname || 'localhost' },
         user: {
           id: new TextEncoder().encode(state.user.id),
           name: state.user.email,
@@ -2490,7 +2578,7 @@ async function toggleOrEnableFingerprint(){
     }
   } catch(err){
     console.error(err);
-    showToast('Operación cancelada o no disponible', 'error');
+    showToast(getBiometricErrorMessage(err), 'error');
   } finally {
     hideFullscreenLoader();
   }
@@ -2500,27 +2588,59 @@ async function loginWithFingerprint(){
   const credId = localStorage.getItem(BIO_CRED_KEY);
   if(!credId) return;
   const btn = $('#fingerprintBtn');
+  const nativeBio = getNativeBiometricPlugin();
+  const savedEmail = localStorage.getItem(BIO_EMAIL_KEY);
+
   try {
     btn.style.opacity = '.75';
-    const assertion = await navigator.credentials.get({
-      publicKey: {
-        challenge: crypto.getRandomValues(new Uint8Array(32)),
-        allowCredentials: [{ type:'public-key', id: b64ToBuf(credId) }],
-        userVerification:'required',
-        timeout: 60000
-      }
-    });
-    if(!assertion) return;
 
-  showFullscreenLoader('Procesando...');
+    if(nativeBio){
+      const avail = await nativeBio.isAvailable({ useFallback: false });
+      if(!avail?.isAvailable){
+        showToast(getBiometricErrorMessage({ code: avail?.errorCode }, 'Huella no disponible'), 'error');
+        return;
+      }
+      await nativeBio.verifyIdentity({
+        reason: 'Verifica tu identidad para desbloquear el panel',
+        title: 'Desbloquear con huella',
+        subtitle: savedEmail || 'Barber Panel',
+        description: 'Coloca tu dedo en el sensor de huellas',
+        negativeButtonText: 'Usar contraseña',
+        maxAttempts: 3,
+        useFallback: false
+      });
+    } else {
+      if(credId === BIO_NATIVE_CRED || !window.PublicKeyCredential || !window.isSecureContext){
+        showToast('Huella no disponible en este navegador', 'error', 'Ingresa con tu contraseña');
+        return;
+      }
+      const assertion = await navigator.credentials.get({
+        publicKey: {
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          rpId: location.hostname || undefined,
+          allowCredentials: [{ type:'public-key', id: b64ToBuf(credId) }],
+          userVerification:'required',
+          timeout: 60000
+        }
+      });
+      if(!assertion) return;
+    }
+
+    showFullscreenLoader('Procesando...');
 
     // 1. Intentar obtener sesión activa en memoria/storage de Supabase
     let { data:{ session } } = await sb.auth.getSession();
 
     // 2. Si no existe o expiró, restaurarla usando el refresh_token respaldado
     if(!session){
-      const savedRefresh = localStorage.getItem(BIO_REFRESH_KEY);
+      let savedRefresh = localStorage.getItem(BIO_REFRESH_KEY);
       const savedAccess  = localStorage.getItem(BIO_ACCESS_KEY) || '';
+      if(!savedRefresh && nativeBio && typeof nativeBio.getCredentials === 'function'){
+        try {
+          const creds = await nativeBio.getCredentials({ server: BIO_NATIVE_SERVER });
+          if(creds?.password) savedRefresh = creds.password;
+        } catch(e){ /* sin respaldo en keystore */ }
+      }
       if(savedRefresh){
         const restored = await sb.auth.setSession({
           access_token: savedAccess,
@@ -2551,7 +2671,7 @@ async function loginWithFingerprint(){
     }
   } catch(err){
     console.error(err);
-    showToast('Verificación cancelada', 'error');
+    showToast(getBiometricErrorMessage(err, 'Verificación cancelada'), 'error');
   } finally {
     btn.style.opacity = '1';
     hideFullscreenLoader();
