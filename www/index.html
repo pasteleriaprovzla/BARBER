@@ -2308,6 +2308,88 @@ function showLogin(){
   checkFingerprintAvailable();
 }
 
+   /* ==========================================================
+   NOTIFICACIONES PUSH NATIVAS (CAPACITOR + FCM + SUPABASE)
+   ========================================================== */
+
+async function setupNativePush() {
+  // 1. Verificamos si estamos dentro del APK (Capacitor)
+  if (!window.Capacitor || !window.Capacitor.isNativePlatform()) {
+    console.log('Push Notifications: Ejecutando en navegador web (omitido).');
+    return;
+  }
+
+  const { PushNotifications } = window.Capacitor.Plugins;
+
+  // 2. Pedir permisos (Obligatorio en Android 13+)
+  let perm = await PushNotifications.requestPermissions();
+  if (perm.receive !== 'granted') {
+    console.warn('El usuario denegó los permisos de notificaciones.');
+    return;
+  }
+
+  // 3. Registrar el dispositivo en Firebase (FCM)
+  await PushNotifications.register();
+
+  // 4. Escuchar cuando Firebase nos devuelve el Token
+  PushNotifications.addListener('registration', async (token) => {
+    console.log('✅ FCM Token obtenido:', token.value);
+    await saveDeviceToken(token.value);
+  });
+
+  // 5. Manejar errores de registro
+  PushNotifications.addListener('registrationError', (err) => {
+    console.error('❌ Error al registrar FCM:', err);
+  });
+
+  // 6. Notificación recibida con la app ABIERTA (Primer plano)
+  PushNotifications.addListener('pushNotificationReceived', (notif) => {
+    // En lugar de una notificación del sistema, mostramos tu toast personalizado
+    showToast(notif.title || 'Nueva Notificación', 'info', notif.body || '');
+  });
+
+  // 7. El usuario TOCA la notificación (App en segundo plano o cerrada)
+  PushNotifications.addListener('pushNotificationActionPerformed', (action) => {
+    const data = action.notification.data || {};
+    
+    // Si la notificación trae la instrucción de abrir el calendario
+    if (data.view === 'calendar') {
+      switchView('calendar');
+    }
+    // Si trae el ID de una cita, abrimos su detalle
+    if (data.appointmentId && typeof openAppointmentDetail === 'function') {
+      openAppointmentDetail(data.appointmentId);
+    }
+  });
+}
+
+// Guardar el Token en la base de datos de Supabase
+async function saveDeviceToken(token) {
+  if (!state.user || !CURRENT_BARBERSHOP_ID) return;
+  
+  const { error } = await sb.from('device_tokens').upsert({
+    user_id: state.user.id,
+    barbershop_id: CURRENT_BARBERSHOP_ID,
+    token: token,
+    platform: 'android',
+    updated_at: new Date().toISOString()
+  }, { onConflict: 'user_id,token' }); // Evita duplicados si el usuario entra varias veces
+  
+  if (error) {
+    console.error('Error guardando el token en Supabase:', error);
+  } else {
+    console.log('✅ Token guardado en Supabase correctamente');
+  }
+}
+
+// Eliminar el Token cuando el usuario cierra sesión
+async function removeDeviceToken() {
+  if (!state.user) return;
+  
+  await sb.from('device_tokens').delete().eq('user_id', state.user.id);
+  console.log('🗑️ Token eliminado de Supabase (Sesión cerrada)');
+}
+
 async function enterApp(){
   localStorage.removeItem(APP_LOCKED_KEY);
   $('#loginScreen').classList.add('hidden');
