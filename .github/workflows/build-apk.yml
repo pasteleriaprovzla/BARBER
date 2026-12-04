@@ -53,6 +53,28 @@ jobs:
             npx cap add android
           fi
 
+      - name: Apply app icons, splash screens and notification icon
+        run: |
+          cp -r resources/android/res/. android/app/src/main/res/
+          node << 'EOF'
+            const fs = require('fs');
+            const p = 'android/app/src/main/AndroidManifest.xml';
+            let xml = fs.readFileSync(p, 'utf8');
+            if (!xml.includes('default_notification_icon')) {
+              const meta = [
+                '        <meta-data',
+                '            android:name="com.google.firebase.messaging.default_notification_icon"',
+                '            android:resource="@drawable/ic_stat_notification" />',
+                '        <meta-data',
+                '            android:name="com.google.firebase.messaging.default_notification_color"',
+                '            android:resource="@color/notification_accent" />',
+                '    </application>'
+              ].join('\n');
+              xml = xml.replace(/<\/application>/, meta);
+              fs.writeFileSync(p, xml, 'utf8');
+            }
+          EOF
+
       # --- NUEVO PASO 1: Inyectar google-services.json ---
       - name: Inject google-services.json
         run: |
