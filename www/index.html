@@ -193,125 +193,146 @@ select{
    AUTH SCREEN + BOTÓN DE HUELLA ELEGANTE (TEMA NEGRO + FONDO)
    ============================================================ */
 .auth-screen{
-  --bg:#050505; --surface:#0c0c0c; --surface-2:#141414;
-  --text:#f5f0e8; --text-muted:rgba(245,240,232,.64);
-  --accent:#c9a961; --accent-hover:#dfc078; --accent-soft:rgba(201,169,97,.16);
-  --accent-glow:rgba(201,169,97,.36); --border:rgba(255,255,255,.12);
+  --bg:#050505; --surface:#0e0e0e; --surface-2:#161616;
+  --text:#ffffff; --text-muted:rgba(255,255,255,.78);
+  --accent:#e5b95c; --accent-hover:#f0ca72; --accent-soft:rgba(229,185,92,.18);
+  --accent-glow:rgba(229,185,92,.38); --border:rgba(255,255,255,.16);
   position:relative; isolation:isolate; overflow:hidden;
   min-height:100dvh; display:grid; place-items:center;
   padding:24px; padding-top:calc(24px + env(safe-area-inset-top));
-  background:#050505; color:#f5f0e8;
+  background:#050505; color:#ffffff;
   animation:fadeIn .25s var(--ease-smooth) both;
 }
 .auth-screen::before{
   content:''; position:absolute; inset:0; z-index:-2;
   background:url('fondo.png') center center / cover no-repeat;
-  opacity:.88;
-  filter:brightness(.88) contrast(1.05);
+  opacity:1;
   pointer-events:none;
 }
 .auth-screen::after{
   content:''; position:absolute; inset:0; z-index:-1;
-  background:
-    radial-gradient(ellipse at 50% 18%, rgba(201,169,97,.12), transparent 56%),
-    radial-gradient(circle at center, rgba(5,5,5,.28) 0%, rgba(5,5,5,.78) 100%);
+  background:radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.16) 0%, rgba(0,0,0,.46) 100%);
   pointer-events:none;
 }
 .auth-card{
-  width:100%; max-width:400px; padding:42px 28px 30px;
-  background:rgba(8,8,8,.48);
-  backdrop-filter:blur(7px) saturate(112%);
-  -webkit-backdrop-filter:blur(7px) saturate(112%);
-  border:1px solid rgba(201,169,97,.24);
-  border-radius:28px;
-  box-shadow:0 24px 64px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.07);
+  width:100%; max-width:368px; padding:16px 12px 12px;
+  background:transparent;
+  border:none;
+  box-shadow:none;
   text-align:center;
   animation:fadeUpSpring .38s var(--ease-spring) both;
-  position:relative; overflow:hidden;
-}
-.auth-card::before{
-  content:''; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg, transparent, rgba(201,169,97,.85), transparent);
+  position:relative;
 }
 .auth-logo{
-  width:72px; height:72px; margin:0 auto 16px;
+  width:80px; height:80px; margin:0 auto 14px;
   border-radius:22px;
   background:#000;
-  border:1px solid rgba(201,169,97,.45);
+  border:1px solid rgba(255,255,255,.08);
   display:grid; place-items:center; overflow:hidden;
-  box-shadow:0 12px 32px rgba(0,0,0,.65), 0 0 28px rgba(201,169,97,.22);
+  box-shadow:0 0 36px rgba(229,185,92,.34), 0 14px 30px rgba(0,0,0,.55);
 }
 .auth-card h1{
-  font-family:'Bebas Neue',sans-serif; font-size:46px; letter-spacing:.08em;
-  margin-bottom:4px; color:#f5f0e8;
-  text-shadow:0 2px 14px rgba(0,0,0,.55);
+  font-family:'Bebas Neue',sans-serif; font-size:48px; letter-spacing:.12em;
+  margin-bottom:0; color:#ffffff;
+  text-shadow:0 3px 16px rgba(0,0,0,.68);
+}
+.auth-gold-line{
+  width:210px; max-width:74%; height:1.5px;
+  margin:6px auto 12px;
+  background:linear-gradient(90deg, transparent, rgba(235,198,110,.95), transparent);
+  box-shadow:0 0 12px rgba(235,198,110,.72);
+  border-radius:99px;
 }
 .auth-subtitle{
   font-family:'Playfair Display',serif; font-style:italic;
-  color:rgba(245,240,232,.70); margin-bottom:28px; font-size:15px;
+  color:rgba(255,255,255,.90); margin-bottom:26px; font-size:15px;
+  text-shadow:0 2px 10px rgba(0,0,0,.72);
 }
-.auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
+.auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:14px}
+.auth-field{
+  position:relative;
+  display:flex; align-items:center;
+}
+.auth-field-icon{
+  position:absolute; left:16px; top:50%; transform:translateY(-50%);
+  color:rgba(255,255,255,.90);
+  pointer-events:none; z-index:2;
+  display:inline-flex; align-items:center; justify-content:center;
+}
 .auth-card input{
-  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(0,0,0,.20));
-  color:#f5f0e8;
-  border:1px solid rgba(255,255,255,.14);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), inset 0 2px 10px rgba(0,0,0,.28);
+  padding:15px 18px 15px 46px;
+  border-radius:16px;
+  background:rgba(14,14,14,.64);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  color:#ffffff;
+  border:1px solid rgba(255,255,255,.16);
+  box-shadow:0 8px 22px rgba(0,0,0,.38);
   transition:border-color .2s var(--ease-smooth), background .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth);
 }
 .auth-card input::placeholder{
-  color:rgba(245,240,232,.46);
+  color:rgba(255,255,255,.54);
 }
 .auth-card input:focus{
-  background:linear-gradient(180deg, rgba(201,169,97,.08), rgba(10,10,10,.26));
-  border-color:rgba(201,169,97,.82);
-  box-shadow:0 0 0 3px rgba(201,169,97,.16), inset 0 1px 0 rgba(255,255,255,.09);
+  background:rgba(14,14,14,.76);
+  border-color:rgba(229,185,92,.85);
+  box-shadow:0 8px 24px rgba(0,0,0,.45), 0 0 0 3px rgba(229,185,92,.16);
 }
 .auth-card input:-webkit-autofill,
 .auth-card input:-webkit-autofill:hover,
 .auth-card input:-webkit-autofill:focus{
-  -webkit-text-fill-color:#f5f0e8;
-  caret-color:#f5f0e8;
-  border-color:rgba(201,169,97,.45);
-  -webkit-box-shadow:0 0 0 1000px rgba(10,10,10,.72) inset;
+  -webkit-text-fill-color:#ffffff;
+  caret-color:#ffffff;
+  border-color:rgba(255,255,255,.22);
+  -webkit-box-shadow:0 0 0 1000px rgba(14,14,14,.84) inset, 0 8px 22px rgba(0,0,0,.38);
   transition:background-color 9999s ease-in-out 0s;
 }
 .auth-card .btn-primary{
-  background:linear-gradient(135deg, #c9a961, #dfc078);
-  color:#080808;
-  box-shadow:0 8px 24px rgba(0,0,0,.45), 0 4px 18px rgba(201,169,97,.28);
+  padding:15px 20px; border-radius:16px; margin-top:2px;
+  background:linear-gradient(135deg, #ecc264, #d9a944);
+  color:#111111; font-weight:700; font-size:16px;
+  box-shadow:0 10px 26px rgba(0,0,0,.44), 0 4px 16px rgba(229,185,92,.24);
 }
 .auth-hint{
-  font-size:12px; color:rgba(245,240,232,.66); margin-top:18px; line-height:1.5;
-  padding:12px; border-radius:12px;
-  background:rgba(0,0,0,.28);
-  border:1px dashed rgba(255,255,255,.14);
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  font-size:12px; color:rgba(255,255,255,.88); margin-top:14px; line-height:1.4;
+  padding:12px 16px; border-radius:16px;
+  background:rgba(14,14,14,.64);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 8px 22px rgba(0,0,0,.36);
 }
+.auth-hint .i{flex-shrink:0; opacity:.92}
 
 /* Separador elegante para biometría */
 .biometric-wrap{
-  margin-top:4px;
+  margin-top:6px;
   display:flex;
   flex-direction:column;
   gap:10px;
 }
 .auth-divider{
   display:flex; align-items:center; gap:12px;
-  color:rgba(245,240,232,.56); font-size:11px;
+  color:rgba(255,255,255,.70); font-size:11px;
   text-transform:uppercase; letter-spacing:.08em;
-  margin:4px 0 6px;
+  margin:4px 0 4px;
+  text-shadow:0 1px 6px rgba(0,0,0,.7);
 }
 .auth-divider::before,.auth-divider::after{
-  content:''; flex:1; height:1px; background:rgba(255,255,255,.12);
+  content:''; flex:1; height:1px; background:rgba(255,255,255,.18);
 }
 
 /* Nuevo botón biométrico de lujo */
 .btn-biometric{
-  width:100%; padding:12px 16px; border-radius:18px;
-  background:linear-gradient(145deg, rgba(255,255,255,.055), rgba(0,0,0,.24));
-  border:1px solid rgba(201,169,97,.36);
+  width:100%; padding:12px 16px; border-radius:16px;
+  background:rgba(14,14,14,.68);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+  border:1px solid rgba(229,185,92,.38);
   display:flex; align-items:center; gap:14px; text-align:left;
   position:relative; overflow:hidden;
-  box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
+  box-shadow:0 8px 22px rgba(0,0,0,.40);
   transition:transform .14s var(--ease-spring), border-color .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth), background .2s;
 }
 .btn-biometric:active{transform:scale(.97)}
@@ -1305,10 +1326,17 @@ form label input,form label textarea,form label select{margin-top:8px}
   <div class="auth-card">
     <div class="auth-logo"><img src="icons/icon-192.png" alt="KAMAY"></div>
     <h1>KAMAY</h1>
+    <div class="auth-gold-line"></div>
     <p class="auth-subtitle">Tu barbería, organizada</p>
     <form id="loginForm">
-      <input type="email" id="loginEmail" placeholder="tu@email.com" required autocomplete="email">
-      <input type="password" id="loginPassword" placeholder="Contraseña" required autocomplete="current-password">
+      <div class="auth-field">
+        <span class="auth-field-icon"><span class="i" data-i="mail" data-size="18"></span></span>
+        <input type="email" id="loginEmail" placeholder="tu@email.com" required autocomplete="email">
+      </div>
+      <div class="auth-field">
+        <span class="auth-field-icon"><span class="i" data-i="lock" data-size="18"></span></span>
+        <input type="password" id="loginPassword" placeholder="Contraseña" required autocomplete="current-password">
+      </div>
       <button type="submit" class="btn-primary" id="loginSubmitBtn">Ingresar</button>
     </form>
 
@@ -1328,7 +1356,7 @@ form label input,form label textarea,form label select{margin-top:8px}
       <button type="button" id="unlinkBioBtn" class="btn-unlink-bio">Cerrar cuenta por completo</button>
     </div>
 
-    <p class="auth-hint">Demo: ospinoarnel@gmail.com / Barber2024!</p>
+    <p class="auth-hint"><span class="i" data-i="users" data-size="16"></span><span>Demo: ospinoarnel@gmail.com / Barber2024!</span></p>
   </div>
 </section>
 
@@ -2093,7 +2121,9 @@ const ICONS = {
   bell: '<svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
   pin: '<svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
   inbox: '<svg viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11L2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>',
-  user: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>'
+  user: '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
+  mail: '<svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="22,6 12,13 2,6"/></svg>',
+  lock: '<svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
 };
 
 function renderIcons(root = document){
