@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0a">
-<title>Barber Panel</title>
+<title>KAMAY</title>
 
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -190,38 +190,102 @@ select{
 }
 
 /* ============================================================
-   AUTH SCREEN + BOTÓNNSN DE HUELLA ELEGANTE
+   AUTH SCREEN + BOTÓN DE HUELLA ELEGANTE (TEMA NEGRO + FONDO)
    ============================================================ */
 .auth-screen{
+  --bg:#050505; --surface:#0c0c0c; --surface-2:#141414;
+  --text:#f5f0e8; --text-muted:rgba(245,240,232,.64);
+  --accent:#c9a961; --accent-hover:#dfc078; --accent-soft:rgba(201,169,97,.16);
+  --accent-glow:rgba(201,169,97,.36); --border:rgba(255,255,255,.12);
+  position:relative; isolation:isolate; overflow:hidden;
   min-height:100dvh; display:grid; place-items:center;
-  padding:24px; padding-top:env(safe-area-inset-top);
-  background:radial-gradient(ellipse at top, var(--accent-soft), transparent 60%), var(--bg);
+  padding:24px; padding-top:calc(24px + env(safe-area-inset-top));
+  background:#050505; color:#f5f0e8;
   animation:fadeIn .25s var(--ease-smooth) both;
+}
+.auth-screen::before{
+  content:''; position:absolute; inset:0; z-index:-2;
+  background:url('fondo.png') center center / cover no-repeat;
+  opacity:.88;
+  filter:brightness(.88) contrast(1.05);
+  pointer-events:none;
+}
+.auth-screen::after{
+  content:''; position:absolute; inset:0; z-index:-1;
+  background:
+    radial-gradient(ellipse at 50% 18%, rgba(201,169,97,.12), transparent 56%),
+    radial-gradient(circle at center, rgba(5,5,5,.28) 0%, rgba(5,5,5,.78) 100%);
+  pointer-events:none;
 }
 .auth-card{
   width:100%; max-width:400px; padding:42px 28px 30px;
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:28px; box-shadow:var(--shadow-lg);
+  background:rgba(8,8,8,.48);
+  backdrop-filter:blur(7px) saturate(112%);
+  -webkit-backdrop-filter:blur(7px) saturate(112%);
+  border:1px solid rgba(201,169,97,.24);
+  border-radius:28px;
+  box-shadow:0 24px 64px rgba(0,0,0,.78), inset 0 1px 0 rgba(255,255,255,.07);
   text-align:center;
   animation:fadeUpSpring .38s var(--ease-spring) both;
   position:relative; overflow:hidden;
 }
 .auth-card::before{
   content:''; position:absolute; top:0; left:0; right:0; height:1px;
-  background:linear-gradient(90deg, transparent, var(--accent), transparent);
+  background:linear-gradient(90deg, transparent, rgba(201,169,97,.85), transparent);
 }
 .auth-logo{
   width:72px; height:72px; margin:0 auto 16px;
   border-radius:22px;
   background:#000;
-  border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border:1px solid rgba(201,169,97,.45);
   display:grid; place-items:center; overflow:hidden;
-  box-shadow:0 12px 32px var(--accent-glow);
+  box-shadow:0 12px 32px rgba(0,0,0,.65), 0 0 28px rgba(201,169,97,.22);
 }
-.auth-card h1{font-family:'Bebas Neue',sans-serif;font-size:44px;letter-spacing:.06em;margin-bottom:4px}
-.auth-subtitle{font-family:'Playfair Display',serif;font-style:italic;color:var(--text-muted);margin-bottom:28px;font-size:15px}
+.auth-card h1{
+  font-family:'Bebas Neue',sans-serif; font-size:46px; letter-spacing:.08em;
+  margin-bottom:4px; color:#f5f0e8;
+  text-shadow:0 2px 14px rgba(0,0,0,.55);
+}
+.auth-subtitle{
+  font-family:'Playfair Display',serif; font-style:italic;
+  color:rgba(245,240,232,.70); margin-bottom:28px; font-size:15px;
+}
 .auth-card form{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}
-.auth-hint{font-size:12px;color:var(--text-muted);margin-top:18px;line-height:1.5;padding:12px;border-radius:12px;background:var(--surface-2);border:1px dashed var(--border)}
+.auth-card input{
+  background:linear-gradient(180deg, rgba(255,255,255,.045), rgba(0,0,0,.20));
+  color:#f5f0e8;
+  border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06), inset 0 2px 10px rgba(0,0,0,.28);
+  transition:border-color .2s var(--ease-smooth), background .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth);
+}
+.auth-card input::placeholder{
+  color:rgba(245,240,232,.46);
+}
+.auth-card input:focus{
+  background:linear-gradient(180deg, rgba(201,169,97,.08), rgba(10,10,10,.26));
+  border-color:rgba(201,169,97,.82);
+  box-shadow:0 0 0 3px rgba(201,169,97,.16), inset 0 1px 0 rgba(255,255,255,.09);
+}
+.auth-card input:-webkit-autofill,
+.auth-card input:-webkit-autofill:hover,
+.auth-card input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#f5f0e8;
+  caret-color:#f5f0e8;
+  border-color:rgba(201,169,97,.45);
+  -webkit-box-shadow:0 0 0 1000px rgba(10,10,10,.72) inset;
+  transition:background-color 9999s ease-in-out 0s;
+}
+.auth-card .btn-primary{
+  background:linear-gradient(135deg, #c9a961, #dfc078);
+  color:#080808;
+  box-shadow:0 8px 24px rgba(0,0,0,.45), 0 4px 18px rgba(201,169,97,.28);
+}
+.auth-hint{
+  font-size:12px; color:rgba(245,240,232,.66); margin-top:18px; line-height:1.5;
+  padding:12px; border-radius:12px;
+  background:rgba(0,0,0,.28);
+  border:1px dashed rgba(255,255,255,.14);
+}
 
 /* Separador elegante para biometría */
 .biometric-wrap{
@@ -232,37 +296,37 @@ select{
 }
 .auth-divider{
   display:flex; align-items:center; gap:12px;
-  color:var(--text-muted); font-size:11px;
+  color:rgba(245,240,232,.56); font-size:11px;
   text-transform:uppercase; letter-spacing:.08em;
   margin:4px 0 6px;
 }
 .auth-divider::before,.auth-divider::after{
-  content:''; flex:1; height:1px; background:var(--border);
+  content:''; flex:1; height:1px; background:rgba(255,255,255,.12);
 }
 
 /* Nuevo botón biométrico de lujo */
 .btn-biometric{
   width:100%; padding:12px 16px; border-radius:18px;
-  background:linear-gradient(145deg, var(--surface-2), var(--surface));
-  border:1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  background:linear-gradient(145deg, rgba(255,255,255,.055), rgba(0,0,0,.24));
+  border:1px solid rgba(201,169,97,.36);
   display:flex; align-items:center; gap:14px; text-align:left;
   position:relative; overflow:hidden;
-  box-shadow:0 6px 22px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04);
+  box-shadow:0 8px 24px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.06);
   transition:transform .14s var(--ease-spring), border-color .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth), background .2s;
 }
 .btn-biometric:active{transform:scale(.97)}
 .biometric-orb{
   position:relative;
   flex-shrink:0; width:46px; height:46px; border-radius:14px;
-  background:radial-gradient(circle at 30% 25%, var(--accent-soft), transparent 75%), var(--bg);
-  border:1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  color:var(--accent);
+  background:radial-gradient(circle at 30% 25%, rgba(201,169,97,.22), transparent 75%), rgba(5,5,5,.65);
+  border:1px solid rgba(201,169,97,.55);
+  color:#c9a961;
   display:grid; place-items:center;
-  box-shadow:0 0 20px var(--accent-soft);
+  box-shadow:0 0 20px rgba(201,169,97,.18);
 }
 .biometric-orb::after{
   content:''; position:absolute; inset:-3px; border-radius:17px;
-  border:1px solid var(--accent); opacity:.22;
+  border:1px solid #c9a961; opacity:.22;
   animation:bioPulse 2.4s var(--ease-in-out) infinite;
   pointer-events:none;
 }
@@ -274,20 +338,20 @@ select{
   flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;
 }
 .biometric-title{
-  font-size:14.5px; font-weight:600; color:var(--text); letter-spacing:-.01em;
+  font-size:14.5px; font-weight:600; color:#f5f0e8; letter-spacing:-.01em;
 }
 .biometric-sub{
-  font-size:12px; color:var(--text-muted);
+  font-size:12px; color:rgba(245,240,232,.62);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
 .biometric-arrow{
-  color:var(--accent); opacity:.75; flex-shrink:0;
+  color:#c9a961; opacity:.8; flex-shrink:0;
 }
 .btn-unlink-bio{
-  font-size:11.5px; color:var(--text-muted);
+  font-size:11.5px; color:rgba(245,240,232,.60);
   padding:4px 8px; align-self:center;
   text-decoration:underline; text-underline-offset:3px;
-  opacity:.75;
+  opacity:.8;
 }
 .btn-unlink-bio:active{opacity:1}
 
@@ -854,8 +918,16 @@ form label input,form label textarea,form label select{margin-top:8px}
 .stat-sub{font-size:11px; color:var(--text-muted); margin-top:2px}
 
 .chart-card{
+  position:relative; overflow:hidden;
   background:var(--surface); border:1px solid var(--border);
-  border-radius:18px; padding:16px; margin-bottom:14px;
+  border-radius:20px; padding:18px 16px 16px; margin-bottom:14px;
+  box-shadow:var(--shadow);
+  transition:background .25s var(--ease-smooth), border-color .25s var(--ease-smooth);
+}
+.chart-card::before{
+  content:''; position:absolute; top:0; left:18px; right:18px; height:1px;
+  background:linear-gradient(90deg, transparent, color-mix(in srgb, var(--accent) 45%, transparent), transparent);
+  pointer-events:none;
 }
 .chart-card h3{font-family:'Playfair Display',serif; font-size:16px; margin-bottom:2px}
 .chart-card .chart-sub{font-size:12px; color:var(--text-muted); margin-bottom:12px}
@@ -1216,9 +1288,9 @@ form label input,form label textarea,form label select{margin-top:8px}
      ============================================================ -->
 <section id="splashScreen" class="splash">
   <div class="splash-brand">
-    <div class="splash-logo"><img src="icons/icon-192.png" alt="Barber Panel"></div>
+    <div class="splash-logo"><img src="icons/icon-192.png" alt="KAMAY"></div>
     <div>
-      <div class="splash-title">Barber Panel</div>
+      <div class="splash-title">KAMAY</div>
       <div class="splash-subtitle">Tu barbería, organizada</div>
     </div>
   </div>
@@ -1231,8 +1303,8 @@ form label input,form label textarea,form label select{margin-top:8px}
      ============================================================ -->
 <section id="loginScreen" class="auth-screen hidden">
   <div class="auth-card">
-    <div class="auth-logo"><img src="icons/icon-192.png" alt="Barber Panel"></div>
-    <h1>Barber Panel</h1>
+    <div class="auth-logo"><img src="icons/icon-192.png" alt="KAMAY"></div>
+    <h1>KAMAY</h1>
     <p class="auth-subtitle">Tu barbería, organizada</p>
     <form id="loginForm">
       <input type="email" id="loginEmail" placeholder="tu@email.com" required autocomplete="email">
@@ -1266,8 +1338,8 @@ form label input,form label textarea,form label select{margin-top:8px}
 <section id="appScreen" class="app hidden">
   <header class="topbar">
     <div class="brand">
-      <span class="brand-icon"><img src="icons/icon-192.png" alt="Barber Panel"></span>
-      <h1>Barber Panel</h1>
+      <span class="brand-icon"><img src="icons/icon-192.png" alt="KAMAY"></span>
+      <h1>KAMAY</h1>
     </div>
     <div class="topbar-actions">
       <button id="planBadge" class="plan-badge" title="Ver plan y facturación">FREE</button>
@@ -2167,9 +2239,14 @@ function bufToB64(b){ return btoa(String.fromCharCode(...new Uint8Array(b))); }
 function b64ToBuf(b){ return Uint8Array.from(atob(b), c => c.charCodeAt(0)).buffer; }
 
 /* ===== Theme ===== */
+function syncThemeMeta(t){
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if(meta) meta.setAttribute('content', t === 'light' ? '#faf7f2' : '#0a0a0a');
+}
 function initTheme(){
   const t = localStorage.getItem('theme') || 'dark';
   document.documentElement.setAttribute('data-theme', t);
+  syncThemeMeta(t);
   updateThemeIcon();
 }
 function toggleTheme(){
@@ -2177,11 +2254,114 @@ function toggleTheme(){
   const next = cur==='dark' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', next);
   localStorage.setItem('theme', next);
+  syncThemeMeta(next);
   updateThemeIcon();
+  refreshChartsForTheme();
 }
 function updateThemeIcon(){
   const isDark = document.documentElement.getAttribute('data-theme')==='dark';
   $('#themeToggle').innerHTML = icon(isDark ? 'sun' : 'moon', 18);
+}
+
+/* ===== Chart Theme & Premium Helpers ===== */
+function getChartTheme(){
+  const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+  return isLight ? {
+    isLight: true,
+    accent: '#9a7116',
+    accentBright: '#b5861e',
+    accentSoftTop: 'rgba(154, 113, 22, 0.26)',
+    accentSoftMid: 'rgba(154, 113, 22, 0.08)',
+    accentSoftBottom: 'rgba(154, 113, 22, 0.0)',
+    barTop: '#9a7116',
+    barBottom: 'rgba(181, 134, 30, 0.62)',
+    barHover: '#7a580d',
+    pointBg: '#ffffff',
+    pointBorder: '#9a7116',
+    tick: 'rgba(26, 26, 26, 0.66)',
+    tickStrong: 'rgba(26, 26, 26, 0.86)',
+    grid: 'rgba(26, 26, 26, 0.07)',
+    surface: '#ffffff',
+    tooltipBg: 'rgba(255, 255, 255, 0.96)',
+    tooltipBorder: 'rgba(154, 113, 22, 0.35)',
+    tooltipTitle: '#1a1a1a',
+    tooltipBody: '#8b6914',
+    statusColors: ['#229954', '#9a7116', '#d97706', '#c0392b']
+  } : {
+    isLight: false,
+    accent: '#e2c478',
+    accentBright: '#f2da96',
+    accentSoftTop: 'rgba(226, 196, 120, 0.34)',
+    accentSoftMid: 'rgba(201, 169, 97, 0.10)',
+    accentSoftBottom: 'rgba(201, 169, 97, 0.0)',
+    barTop: '#e8cc84',
+    barBottom: 'rgba(201, 169, 97, 0.42)',
+    barHover: '#f5dfa2',
+    pointBg: '#141414',
+    pointBorder: '#f2da96',
+    tick: 'rgba(245, 240, 232, 0.65)',
+    tickStrong: 'rgba(245, 240, 232, 0.88)',
+    grid: 'rgba(255, 255, 255, 0.07)',
+    surface: '#141414',
+    tooltipBg: 'rgba(14, 14, 14, 0.94)',
+    tooltipBorder: 'rgba(226, 196, 120, 0.45)',
+    tooltipTitle: '#f5f0e8',
+    tooltipBody: '#e8cc84',
+    statusColors: ['#2ecc71', '#e2c478', '#f59e0b', '#e74c3c']
+  };
+}
+
+function chartAreaGradient(ctx, topColor, midColor, bottomColor){
+  const { chart } = ctx;
+  const { ctx: c, chartArea } = chart;
+  if(!chartArea) return topColor;
+  const g = c.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+  g.addColorStop(0, topColor);
+  if(midColor) g.addColorStop(0.55, midColor);
+  g.addColorStop(1, bottomColor);
+  return g;
+}
+
+function chartHorizontalGradient(ctx, leftColor, rightColor){
+  const { chart } = ctx;
+  const { ctx: c, chartArea } = chart;
+  if(!chartArea) return rightColor;
+  const g = c.createLinearGradient(chartArea.left, 0, chartArea.right, 0);
+  g.addColorStop(0, leftColor);
+  g.addColorStop(1, rightColor);
+  return g;
+}
+
+function chartTooltipOptions(t, callbacks){
+  return {
+    backgroundColor: t.tooltipBg,
+    borderColor: t.tooltipBorder,
+    borderWidth: 1,
+    titleColor: t.tooltipTitle,
+    bodyColor: t.tooltipBody,
+    titleFont: { family: "'Inter', sans-serif", size: 11, weight: '500' },
+    bodyFont: { family: "'Inter', sans-serif", size: 13, weight: '700' },
+    padding: { x: 12, y: 8 },
+    cornerRadius: 10,
+    displayColors: false,
+    caretSize: 5,
+    callbacks
+  };
+}
+
+function refreshChartsForTheme(){
+  if(typeof homeRevenueChart !== 'undefined' && (homeRevenueChart || state.currentView === 'home')){
+    renderHomeRevenueChart();
+  }
+  if(typeof revenueChart !== 'undefined' && (revenueChart || state.currentView === 'reports')){
+    renderRevenueChart();
+  }
+  if(typeof statusChart !== 'undefined' && (statusChart || state.currentView === 'reports')){
+    renderStatusChart();
+  }
+  if(typeof servicesChart !== 'undefined' && (servicesChart || state.currentView === 'reports')){
+    renderServicesChart();
+  }
 }
 
 /* ==========================================================
@@ -2505,7 +2685,7 @@ async function toggleOrEnableFingerprint(){
       await nativeBio.verifyIdentity({
         reason: 'Confirma tu huella para activar el acceso rápido',
         title: 'Registrar huella',
-        subtitle: state.user?.email || 'Barber Panel',
+        subtitle: state.user?.email || 'KAMAY',
         description: 'Coloca tu dedo en el sensor de huellas',
         negativeButtonText: 'Cancelar',
         maxAttempts: 3,
@@ -2556,7 +2736,7 @@ async function toggleOrEnableFingerprint(){
     const cred = await navigator.credentials.create({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
-        rp: { name:'Barber Panel', id: location.hostname || 'localhost' },
+        rp: { name:'KAMAY', id: location.hostname || 'localhost' },
         user: {
           id: new TextEncoder().encode(state.user.id),
           name: state.user.email,
@@ -2609,7 +2789,7 @@ async function loginWithFingerprint(){
       await nativeBio.verifyIdentity({
         reason: 'Verifica tu identidad para desbloquear el panel',
         title: 'Desbloquear con huella',
-        subtitle: savedEmail || 'Barber Panel',
+        subtitle: savedEmail || 'KAMAY',
         description: 'Coloca tu dedo en el sensor de huellas',
         negativeButtonText: 'Usar contraseña',
         maxAttempts: 3,
@@ -4187,32 +4367,72 @@ function renderHomeRevenueChart(){
     const dt = new Date(d + 'T00:00:00');
     return dt.toLocaleDateString('es', { day:'numeric', month:'short' });
   });
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyPrefix = currency ? currency + ' ' : '$';
+  const maxVal = Math.max(...data, 0);
 
   if(window.Chart){
     if(homeRevenueChart) homeRevenueChart.destroy();
+    const t = getChartTheme();
     homeRevenueChart = new Chart(el, {
-      type:'bar',
+      type:'line',
       data:{
         labels,
         datasets:[{
           label:'Ingresos',
           data,
-          backgroundColor:'var(--accent)',
-          borderRadius:4,
-          maxBarThickness:24
+          borderColor: t.accent,
+          borderWidth: 2.5,
+          tension: 0.42,
+          cubicInterpolationMode: 'monotone',
+          fill: true,
+          backgroundColor: ctx => chartAreaGradient(ctx, t.accentSoftTop, t.accentSoftMid, t.accentSoftBottom),
+          pointRadius: ctx => ((ctx.raw || 0) > 0 ? 3 : 0),
+          pointBackgroundColor: t.pointBg,
+          pointBorderColor: t.pointBorder,
+          pointBorderWidth: 2,
+          pointHoverRadius: 6,
+          pointHoverBackgroundColor: t.accentBright,
+          pointHoverBorderColor: t.surface,
+          pointHoverBorderWidth: 2.5,
+          pointHitRadius: 18
         }]
       },
       options:{
-        responsive:true, maintainAspectRatio:false,
-        plugins:{legend:{display:false}},
+        responsive:true,
+        maintainAspectRatio:false,
+        animation:{ duration:750, easing:'easeOutQuart' },
+        interaction:{ mode:'index', intersect:false },
+        layout:{ padding:{ top:8, right:6, left:0, bottom:0 } },
+        plugins:{
+          legend:{ display:false },
+          tooltip: chartTooltipOptions(t, {
+            title: items => items[0]?.label || '',
+            label: ctx => moneyPrefix + Number(ctx.parsed.y || 0).toFixed(0)
+          })
+        },
         scales:{
-          x:{ticks:{color:'#888',font:{size:9}}, grid:{display:false}},
-          y:{beginAtZero:true, ticks:{color:'#888', font:{size:9}}, grid:{color:'rgba(255,255,255,.04)'}}
+          x:{
+            ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxRotation:0, autoSkip:true, maxTicksLimit:7 },
+            grid:{ display:false },
+            border:{ display:false }
+          },
+          y:{
+            beginAtZero:true,
+            suggestedMax: maxVal === 0 ? 100 : undefined,
+            ticks:{
+              color:t.tick,
+              font:{ family:"'Inter', sans-serif", size:10 },
+              maxTicksLimit:5,
+              callback: v => moneyPrefix + Number(v).toFixed(0)
+            },
+            grid:{ color:t.grid, drawTicks:false },
+            border:{ display:false }
+          }
         }
       }
     });
   } else {
-    const max = Math.max(...data, 1);
     el.parentElement.innerHTML = days.map((d, i) => `
       <div style="display:flex;justify-content:space-between;font-size:11px;padding:3px 0;border-bottom:1px dashed var(--border)">
         <span>${labels[i]}</span>
@@ -4600,30 +4820,45 @@ function renderRevenueChart(){
     const hourlyData = (state.revenueData || []);
     const labels = hourlyData.map(r => r.hour);
     const dataValues = hourlyData.map(r => r.revenue || 0);
+    const maxHour = Math.max(...dataValues, 0);
 
     if(window.Chart){
       if(revenueChart) revenueChart.destroy();
+      const t = getChartTheme();
       revenueChart = new Chart(el, {
         type:'bar',
         data:{ labels, datasets:[{
           label:'Ingresos por hora',
           data: dataValues,
-          backgroundColor:'var(--accent)', borderRadius:4, maxBarThickness:18
+          backgroundColor: ctx => chartAreaGradient(ctx, t.barTop, null, t.barBottom),
+          hoverBackgroundColor: t.barHover,
+          borderRadius:6,
+          borderSkipped:false,
+          maxBarThickness:20
         }]},
         options:{
           responsive:true, maintainAspectRatio:false,
+          animation:{ duration:650, easing:'easeOutQuart' },
           plugins:{
             legend:{display:false},
-            tooltip:{
-              callbacks:{
-                title: items => 'Hora ' + items[0].label,
-                label: ctx => moneyPrefix + Number(ctx.parsed.y || 0).toFixed(2)
-              }
-            }
+            tooltip: chartTooltipOptions(t, {
+              title: items => 'Hora ' + (items[0]?.label || ''),
+              label: ctx => moneyPrefix + Number(ctx.parsed.y || 0).toFixed(2)
+            })
           },
           scales:{
-            x:{ ticks:{ color:'#888', font:{size:9}, maxRotation:0, autoSkip:true, maxTicksLimit:12 }, grid:{display:false} },
-            y:{ beginAtZero:true, ticks:{ color:'#888', font:{size:9}, callback: v => moneyPrefix + Number(v).toFixed(0) }, grid:{color:'rgba(255,255,255,.04)'} }
+            x:{
+              ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxRotation:0, autoSkip:true, maxTicksLimit:10 },
+              grid:{ display:false },
+              border:{ display:false }
+            },
+            y:{
+              beginAtZero:true,
+              suggestedMax: maxHour === 0 ? 100 : undefined,
+              ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxTicksLimit:5, callback: v => moneyPrefix + Number(v).toFixed(0) },
+              grid:{ color:t.grid, drawTicks:false },
+              border:{ display:false }
+            }
           }
         }
       });
@@ -4646,24 +4881,62 @@ function renderRevenueChart(){
   // Modo por día (mes / desde activación / todo)
   if(window.Chart){
     if(revenueChart) revenueChart.destroy();
+    const t = getChartTheme();
     const days = state.revenueData.map(r => {
       try {
         const d = new Date(String(r.day)+'T00:00:00');
         return d.toLocaleDateString('es',{day:'numeric',month:'short'});
       } catch(e){ return String(r.day); }
     });
+    const dailyValues = (state.revenueData||[]).map(r=>r.revenue||0);
+    const maxDay = Math.max(...dailyValues, 0);
     revenueChart = new Chart(el, {
       type:'line',
       data:{ labels:days, datasets:[{
         label:'Ingresos',
-        data:(state.revenueData||[]).map(r=>r.revenue||0),
-        borderColor:'var(--accent)', backgroundColor:'rgba(201,169,97,.1)',
-        fill:true, tension:.4, pointRadius:2
+        data:dailyValues,
+        borderColor: t.accent,
+        borderWidth: 2.5,
+        backgroundColor: ctx => chartAreaGradient(ctx, t.accentSoftTop, t.accentSoftMid, t.accentSoftBottom),
+        fill:true,
+        tension:0.42,
+        cubicInterpolationMode:'monotone',
+        pointRadius: ctx => ((ctx.raw || 0) > 0 ? 3 : 0),
+        pointBackgroundColor: t.pointBg,
+        pointBorderColor: t.pointBorder,
+        pointBorderWidth: 2,
+        pointHoverRadius: 6,
+        pointHoverBackgroundColor: t.accentBright,
+        pointHoverBorderColor: t.surface,
+        pointHoverBorderWidth: 2.5,
+        pointHitRadius: 18
       }]},
       options:{
         responsive:true, maintainAspectRatio:false,
-        plugins:{legend:{display:false}},
-        scales:{x:{ticks:{color:'#888',font:{size:10}}},y:{beginAtZero:true,ticks:{color:'#888'}}}
+        animation:{ duration:750, easing:'easeOutQuart' },
+        interaction:{ mode:'index', intersect:false },
+        layout:{ padding:{ top:8, right:6, left:0, bottom:0 } },
+        plugins:{
+          legend:{display:false},
+          tooltip: chartTooltipOptions(t, {
+            title: items => items[0]?.label || '',
+            label: ctx => moneyPrefix + Number(ctx.parsed.y || 0).toFixed(0)
+          })
+        },
+        scales:{
+          x:{
+            ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxRotation:0, autoSkip:true, maxTicksLimit:8 },
+            grid:{ display:false },
+            border:{ display:false }
+          },
+          y:{
+            beginAtZero:true,
+            suggestedMax: maxDay === 0 ? 100 : undefined,
+            ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxTicksLimit:5, callback: v => moneyPrefix + Number(v).toFixed(0) },
+            grid:{ color:t.grid, drawTicks:false },
+            border:{ display:false }
+          }
+        }
       }
     });
   } else {
@@ -4679,13 +4952,31 @@ function renderStatusChart(){
   const kpis = state.reportKpis || {};
   const labels = ['Completadas','Confirmadas','Pendientes','Canceladas'];
   const data = [kpis.completed||0, kpis.confirmed||0, kpis.pending||0, kpis.cancelled||0];
-  const colors = ['#2ecc71','var(--accent)','#f59e0b','var(--danger)'];
+  const t = getChartTheme();
+  const colors = t.statusColors;
   if(window.Chart){
     if(statusChart) statusChart.destroy();
     statusChart = new Chart(el, {
       type:'doughnut',
-      data:{ labels, datasets:[{ data, backgroundColor:colors, borderWidth:0 }]},
-      options:{ responsive:true, maintainAspectRatio:false, plugins:{legend:{position:'bottom',labels:{color:'#888',boxWidth:12,padding:8}}} }
+      data:{ labels, datasets:[{ data, backgroundColor:colors, borderColor:t.surface, borderWidth:3, hoverOffset:6 }]},
+      options:{
+        responsive:true, maintainAspectRatio:false,
+        cutout:'68%',
+        animation:{ duration:700, easing:'easeOutQuart' },
+        plugins:{
+          legend:{
+            position:'bottom',
+            labels:{ color:t.tickStrong, usePointStyle:true, pointStyle:'circle', boxWidth:8, padding:14, font:{ family:"'Inter', sans-serif", size:11.5, weight:'500' } }
+          },
+          tooltip:{
+            ...chartTooltipOptions(t, {
+              title: items => items[0]?.label || '',
+              label: ctx => `${ctx.parsed || 0} reservas`
+            }),
+            displayColors: true
+          }
+        }
+      }
     });
   } else {
     // Fallback: lista de estados con barras
@@ -4708,17 +4999,47 @@ function renderServicesChart(){
   const el = $('#servicesChart');
   if(!el) return;
   const tops = (state.topServices||[]).slice(0,5);
+  const currency = (state.barbershop && state.barbershop.currency) || '';
+  const moneyPrefix = currency ? currency + ' ' : '$';
   if(window.Chart){
     if(servicesChart) servicesChart.destroy();
+    const t = getChartTheme();
     servicesChart = new Chart(el, {
       type:'bar',
       data:{
         labels:(tops||[]).map(s=>s.name||'?'),
-        datasets:[{data:(tops||[]).map(s=>s.revenue||0), backgroundColor:'var(--accent)', borderRadius:6}]
+        datasets:[{
+          data:(tops||[]).map(s=>s.revenue||0),
+          backgroundColor: ctx => chartHorizontalGradient(ctx, t.barBottom, t.barTop),
+          hoverBackgroundColor: t.barHover,
+          borderRadius:7,
+          borderSkipped:false,
+          maxBarThickness:20
+        }]
       },
-      options:{ responsive:true, maintainAspectRatio:false, indexAxis:'y',
-        plugins:{legend:{display:false}},
-        scales:{x:{beginAtZero:true,ticks:{color:'#888'}},y:{ticks:{color:'#888'}}}
+      options:{
+        responsive:true, maintainAspectRatio:false, indexAxis:'y',
+        animation:{ duration:650, easing:'easeOutQuart' },
+        plugins:{
+          legend:{display:false},
+          tooltip: chartTooltipOptions(t, {
+            title: items => items[0]?.label || '',
+            label: ctx => moneyPrefix + Number(ctx.parsed.x || 0).toFixed(0)
+          })
+        },
+        scales:{
+          x:{
+            beginAtZero:true,
+            ticks:{ color:t.tick, font:{ family:"'Inter', sans-serif", size:10 }, maxTicksLimit:5, callback: v => moneyPrefix + Number(v).toFixed(0) },
+            grid:{ color:t.grid, drawTicks:false },
+            border:{ display:false }
+          },
+          y:{
+            ticks:{ color:t.tickStrong, font:{ family:"'Inter', sans-serif", size:11, weight:'500' } },
+            grid:{ display:false },
+            border:{ display:false }
+          }
+        }
       }
     });
   } else {
@@ -4922,7 +5243,8 @@ function renderManualReminders(){
 function sendManualReminder(apptId, phone, name, service, date, time){
   const cleanPhone = decodeURIComponent(phone).replace(/[^0-9]/g, '');
   showToast('Error', 'error');
-  const text = `Hola ${name} 👋 Te recordamos tu cita en Barber Panel el ${date} a las ${time} para ${service}. ¡Te esperamos!`;
+  const shopName = state.barbershop?.name || 'KAMAY';
+  const text = `Hola ${name} 👋 Te recordamos tu cita en ${shopName} el ${date} a las ${time} para ${service}. ¡Te esperamos!`;
   const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(text)}`;
   window.open(waUrl, '_blank');
 }
