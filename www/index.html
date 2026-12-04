@@ -2262,6 +2262,7 @@ async function loginWithPassword(email, password){
 
 /* Si tiene huella activa, bloquea la app conservando el token para reingresar con huella */
 async function logout(){
+   await removeDeviceToken();
   const hasBio = !!localStorage.getItem(BIO_CRED_KEY);
   showFullscreenLoader(hasBio ? 'Bloqueando panel...' : 'Cerrando sesión...');
   try {
@@ -2290,7 +2291,9 @@ async function logout(){
 /* Cerrar cuenta completamente y desvincular huella */
 async function fullSignOutAndUnlink(){
   if(!confirm('¿Cerrar la cuenta por completo y desvincular el acceso con huella?')) return;
+    await removeDeviceToken();
   showFullscreenLoader('Desvinculando cuenta...');
+   
   try {
     clearBiometricData();
     await sb.auth.signOut();
@@ -2409,6 +2412,7 @@ async function enterApp(){
   if(state.currentView === 'notifications') await loadNotifications();
   subscribeAppointments();
   checkFingerprintAvailable();
+   setupNativePush();
 }
 
 /* ===== Huella (WebAuthn + Restauración de Token Supabase) ===== */
