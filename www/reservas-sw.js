@@ -1,6 +1,5 @@
-const CACHE_NAME = 'kamay-reservas-v1';
+const CACHE_NAME = 'kamay-reservas-v2';
 const SHELL_ASSETS = [
-  './reservas.html',
   './reservas-manifest.json',
   './icons/icon-192.png',
   './icons/icon-512.png',
@@ -30,15 +29,15 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('reservas.html')) {
+  if (req.mode === 'navigate' || url.pathname.endsWith('reservas.html') || url.pathname.endsWith('/reservas')) {
     event.respondWith(
-      fetch(req)
+      fetch(new Request(req, { cache: 'no-store' }))
         .then(res => {
           const copy = res.clone();
           caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match('./reservas.html'))
+        .catch(() => caches.match(req).then(c => c || caches.match('./reservas.html')))
     );
     return;
   }
