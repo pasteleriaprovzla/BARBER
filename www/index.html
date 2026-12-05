@@ -1696,8 +1696,8 @@ form label input,form label textarea,form label select{margin-top:8px}
             <button type="button" class="btn-primary btn-sm" onclick="savePublicSlug()">Guardar</button>
           </div>
         </label>
-        <label style="display:block;margin-top:12px">Dominio web público (opcional si usas APK)
-          <input type="url" id="publicWebBaseUrl" placeholder="https://tu-dominio.com" style="margin-top:6px">
+        <label style="display:block;margin-top:12px">Dominio web público (opcional)
+          <input type="url" id="publicWebBaseUrl" placeholder="https://kamay.barberz.workers.dev" style="margin-top:6px">
         </label>
         <div class="small-actions">
           <button type="button" class="btn-secondary" onclick="copyPublicLink()">Copiar link</button>
@@ -5463,18 +5463,19 @@ async function saveTemplate(e){
 /* ==========================================================
    SETTINGS — Public link, shop info
    ========================================================== */
+const DEFAULT_PUBLIC_WEB_URL = 'https://kamay.barberz.workers.dev';
+
 function getPublicWebBaseUrl(){
   const inputVal = $('#publicWebBaseUrl')?.value?.trim() || '';
   const savedVal = state.barbershop?.notification_settings?.public_page?.web_base_url || '';
   const raw = (inputVal || savedVal || '').replace(/\/+$/, '');
   if(raw && /^https?:\/\//i.test(raw)) return raw;
-  if(location.origin && location.origin !== 'null' && !location.origin.startsWith('file:')) return location.origin;
-  return 'https://localhost';
+  return DEFAULT_PUBLIC_WEB_URL;
 }
 
 function buildPublicBookingUrl(slug){
   const clean = normalizeSlug(slug || '');
-  return clean ? `${getPublicWebBaseUrl()}/reservas.html#${clean}` : '';
+  return clean ? `${getPublicWebBaseUrl()}/${clean}` : '';
 }
 
 function refreshPublicLinkPreview(){
@@ -5484,13 +5485,9 @@ function refreshPublicLinkPreview(){
   if(previewInput) previewInput.value = preview;
   const hintEl = $('#publicLinkHint');
   if(hintEl){
-    if(!preview){
-      hintEl.textContent = 'Escribe un identificador corto (ej: kamay-barber) y pulsa Guardar.';
-    } else if(preview.startsWith('https://localhost') || preview.startsWith('http://localhost')){
-      hintEl.textContent = 'Vista previa local. Para compartir con clientes, ingresa tu dominio web público arriba y guarda la personalización.';
-    } else {
-      hintEl.textContent = `Tu link público: ${preview}`;
-    }
+    hintEl.textContent = preview
+      ? `Tu link único de reservas: ${preview}`
+      : 'Escribe el nombre corto de tu barbería (ej: ospinobarber) y pulsa Guardar.';
   }
 }
 
@@ -5735,15 +5732,12 @@ async function copyPublicLink(){
 
 function openPublicLink(){
   const slug = normalizeSlug($('#publicSlugInput')?.value || state.barbershop?.public_slug || '');
-  const link = $('#publicLinkPreview').value.trim();
-  if(!link && !slug){
+  const link = $('#publicLinkPreview').value.trim() || buildPublicBookingUrl(slug);
+  if(!link){
     showToast('Primero guarda un link personalizado','error');
     return;
   }
-  const webUrl = getPublicWebBaseUrl();
-  const isLocal = webUrl.startsWith('https://localhost') || webUrl.startsWith('http://localhost');
-  const target = isLocal ? `reservas.html#${slug}` : link;
-  window.open(target, '_blank');
+  window.open(link, '_blank');
 }
 
 function generatePublicQR(){

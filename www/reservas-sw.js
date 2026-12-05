@@ -1,10 +1,10 @@
-const CACHE_NAME = 'kamay-reservas-v2';
+const CACHE_NAME = 'kamay-reservas-v3';
 const SHELL_ASSETS = [
-  './reservas-manifest.json',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png',
-  './icons/icon-32.png'
+  '/reservas-manifest.json',
+  '/icons/icon-192.png',
+  '/icons/icon-512.png',
+  '/icons/apple-touch-icon.png',
+  '/icons/icon-32.png'
 ];
 
 self.addEventListener('install', event => {
@@ -29,7 +29,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
 
-  if (req.mode === 'navigate' || url.pathname.endsWith('reservas.html') || url.pathname.endsWith('/reservas')) {
+  if (req.mode === 'navigate' || url.pathname === '/' || url.pathname.endsWith('.html')) {
     event.respondWith(
       fetch(new Request(req, { cache: 'no-store' }))
         .then(res => {
@@ -37,7 +37,7 @@ self.addEventListener('fetch', event => {
           caches.open(CACHE_NAME).then(c => c.put(req, copy)).catch(() => {});
           return res;
         })
-        .catch(() => caches.match(req).then(c => c || caches.match('./reservas.html')))
+        .catch(() => caches.match(req).then(c => c || caches.match('/index.html') || caches.match('/reservas.html')))
     );
     return;
   }

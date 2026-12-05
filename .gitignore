@@ -1,6 +1,7 @@
 node_modules/
 /android/
 /ios/
+/reservas-web/
 *.apk
 *.aab
 *.keystore
