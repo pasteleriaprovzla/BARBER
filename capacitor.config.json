@@ -10,13 +10,13 @@
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
-    "backgroundColor": "#0a0a0a"
+    "backgroundColor": "#000000"
   },
   "plugins": {
     "SplashScreen": {
-      "launchShowDuration": 1500,
+      "launchShowDuration": 350,
       "launchAutoHide": true,
-      "backgroundColor": "#0a0a0a",
+      "backgroundColor": "#000000",
       "androidScaleType": "CENTER_CROP",
       "showSpinner": false,
       "splashFullScreen": true,
@@ -24,7 +24,7 @@
     },
     "StatusBar": {
       "style": "DARK",
-      "backgroundColor": "#0a0a0a"
+      "backgroundColor": "#000000"
     },
     "PushNotifications": {
       "presentationOptions": ["badge", "sound", "alert"]
