@@ -6,9 +6,9 @@
 <meta name="theme-color" content="#0a0a0a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KAMAY">
+<meta name="apple-mobile-web-app-title" content="Reservas">
 <meta name="mobile-web-app-capable" content="yes">
-<title>KAMAY — Reservas Online</title>
+<title>Reservas Online</title>
 
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
@@ -22,31 +22,43 @@
 
 <style>
 :root[data-theme="dark"]{
-  --bg:#080808; --surface:#121212; --surface-2:#1a1a1a; --surface-hover:#232323;
-  --text:#f5f0e8; --text-muted:#9b9486;
+  --bg:#060606; --surface:rgba(16,16,18,.88); --surface-2:rgba(26,26,30,.92); --surface-hover:#252529;
+  --text:#f5f0e8; --text-muted:#a39b8c;
   --accent:#c9a961; --accent-contrast:#0a0a0a;
-  --accent-soft:rgba(201,169,97,.15); --accent-glow:rgba(201,169,97,.32);
-  --border:#262626; --success:#2ecc71; --danger:#e74c3c;
-  --shadow:0 12px 32px rgba(0,0,0,.45);
+  --accent-soft:rgba(201,169,97,.16); --accent-glow:rgba(201,169,97,.32);
+  --border:rgba(255,255,255,.11); --success:#2ecc71; --danger:#e74c3c;
+  --bg-overlay:radial-gradient(ellipse at 50% 15%, var(--accent-soft), transparent 55%), linear-gradient(180deg, rgba(6,6,6,.68) 0%, rgba(6,6,6,.86) 100%);
+  --shadow:0 12px 34px rgba(0,0,0,.52);
 }
 :root[data-theme="light"]{
-  --bg:#faf7f2; --surface:#ffffff; --surface-2:#f1ece4; --surface-hover:#e8e1d5;
+  --bg:#faf7f2; --surface:rgba(255,255,255,.90); --surface-2:rgba(241,236,228,.92); --surface-hover:#e8e1d5;
   --text:#171717; --text-muted:#6c665d;
   --accent:#9a7116; --accent-contrast:#ffffff;
   --accent-soft:rgba(154,113,22,.12); --accent-glow:rgba(154,113,22,.24);
-  --border:#e4ddd0; --success:#229954; --danger:#c0392b;
-  --shadow:0 10px 28px rgba(0,0,0,.08);
+  --border:rgba(0,0,0,.10); --success:#229954; --danger:#c0392b;
+  --bg-overlay:linear-gradient(180deg, rgba(250,247,242,.84) 0%, rgba(250,247,242,.93) 100%);
+  --shadow:0 10px 28px rgba(0,0,0,.09);
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%;touch-action:manipulation}
 body{
+  position:relative; isolation:isolate;
   font-family:'Inter',sans-serif;
   background:var(--bg); color:var(--text);
   -webkit-font-smoothing:antialiased;
-  background-image:radial-gradient(ellipse at top, var(--accent-soft), transparent 55%);
   padding-top:env(safe-area-inset-top);
   padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+body::before{
+  content:''; position:fixed; inset:0; z-index:-2;
+  background:url('fondo2.png') center center / cover no-repeat;
+  pointer-events:none;
+}
+body::after{
+  content:''; position:fixed; inset:0; z-index:-1;
+  background:var(--bg-overlay);
+  pointer-events:none;
 }
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:none;background:none}
@@ -59,11 +71,13 @@ button{cursor:pointer;border:none;background:none}
   transition:opacity .28s ease, visibility .28s ease;
 }
 .page-loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
-.loader-logo{
-  width:92px; height:92px; border-radius:24px; overflow:hidden; background:#000;
-  box-shadow:0 0 36px rgba(201,169,97,.28);
+.loader-ring{
+  width:46px; height:46px; border-radius:50%;
+  border:3px solid rgba(255,255,255,.14);
+  border-top-color:var(--accent);
+  animation:spin .75s linear infinite;
 }
-.loader-logo img{width:100%;height:100%;object-fit:cover;display:block}
+@keyframes spin{to{transform:rotate(360deg)}}
 .loader-bar{width:120px;height:2px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;position:relative}
 .loader-bar::after{
   content:''; position:absolute; top:0; left:0; width:45%; height:100%;
@@ -83,7 +97,10 @@ button{cursor:pointer;border:none;background:none}
   font-size:12.5px; line-height:1.4;
 }
 .ios-banner-icon{
-  width:38px; height:38px; border-radius:10px; overflow:hidden; flex-shrink:0; background:#000;
+  width:38px; height:38px; border-radius:10px; overflow:hidden; flex-shrink:0;
+  background:#111; border:1px solid var(--border);
+  display:grid; place-items:center;
+  font-family:'Syncopate',sans-serif; font-weight:700; font-size:13px; color:var(--accent);
 }
 .ios-banner-icon img{width:100%;height:100%;object-fit:cover;display:block}
 .ios-banner-text{flex:1;min-width:0}
@@ -105,12 +122,15 @@ button{cursor:pointer;border:none;background:none}
 }
 .hero-logo{
   width:76px; height:76px; border-radius:22px; margin:0 auto 14px;
-  background:#000; overflow:hidden; flex-shrink:0;
+  background:var(--surface-2); overflow:hidden; flex-shrink:0;
   border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
   box-shadow:0 12px 32px var(--accent-glow);
+  display:grid; place-items:center;
+  font-family:'Syncopate',sans-serif; font-weight:700; font-size:24px; color:var(--accent);
 }
 .hero.compact .hero-logo{
   width:46px; height:46px; border-radius:14px; margin:0;
+  font-size:15px;
   box-shadow:0 6px 18px var(--accent-glow);
 }
 .hero-logo img{width:100%;height:100%;object-fit:cover;display:block}
@@ -202,6 +222,7 @@ button{cursor:pointer;border:none;background:none}
 .card{
   background:var(--surface); border:1px solid var(--border);
   border-radius:22px; padding:18px; margin-bottom:14px;
+  backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
   box-shadow:var(--shadow);
 }
 .card-title{
@@ -327,17 +348,52 @@ input:focus,textarea:focus,select:focus{
 .date-pill.selected{border-color:var(--accent);background:var(--accent-soft)}
 .date-pill.selected .dow,.date-pill.selected .mon{color:var(--accent)}
 
+.slots-legend{
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;
+  margin-top:10px; padding:9px 12px; border-radius:12px;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-size:11.5px; color:var(--text-muted);
+}
+.slots-activity{font-weight:600; color:var(--text); display:inline-flex; align-items:center; gap:6px}
+.slots-activity-dot{width:7px; height:7px; border-radius:50%; background:var(--accent); box-shadow:0 0 8px var(--accent)}
+.slots-keys{display:inline-flex; align-items:center; gap:10px; font-size:11px}
+.slots-key{display:inline-flex; align-items:center; gap:4px}
+.key-dot{width:8px; height:8px; border-radius:50%}
+.key-dot.free{background:var(--accent)}
+.key-dot.busy{background:var(--danger)}
+
 .slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
 @media(min-width:460px){.slots-grid{grid-template-columns:repeat(4,1fr)}}
 .slot-btn{
-  padding:11px 6px; border-radius:12px; text-align:center;
+  padding:9px 6px; min-height:52px; border-radius:12px; text-align:center;
   background:var(--surface-2); border:1px solid var(--border);
-  font-size:13px; font-weight:600;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+  transition:transform .1s, border-color .15s, background .15s;
 }
+.slot-btn:active:not(:disabled){transform:scale(.96)}
+.slot-time{font-size:13.5px; font-weight:700; line-height:1.1}
+.slot-tag{font-size:9.5px; font-weight:600; letter-spacing:.02em; line-height:1.1}
+.slot-tag.free-tag{color:var(--text-muted); opacity:.85}
+.slot-tag.partial-tag{color:var(--accent)}
+.slot-tag.reserved-tag{color:var(--danger)}
+.slot-tag.past-tag{color:var(--text-muted)}
+
 .slot-btn.selected{
   background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);
+  box-shadow:0 4px 14px var(--accent-glow);
 }
-.slot-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.slot-btn.selected .slot-tag{color:var(--accent-contrast); opacity:.9}
+.slot-btn.reserved{
+  background:rgba(231,76,60,.09);
+  border:1px dashed rgba(231,76,60,.34);
+  color:var(--text-muted);
+  cursor:not-allowed;
+}
+.slot-btn.past{
+  opacity:.32;
+  cursor:not-allowed;
+}
+.slot-btn.past .slot-time{text-decoration:line-through}
 
 /* Resumen & Confirmación */
 .summary-box{
@@ -379,16 +435,16 @@ input:focus,textarea:focus,select:focus{
 <body>
 
 <div id="pageLoader" class="page-loader">
-  <div class="loader-logo"><img src="icons/icon-192.png" alt="KAMAY"></div>
+  <div class="loader-ring"></div>
   <div class="loader-bar"></div>
 </div>
 
 <div class="wrap">
   <!-- Guía para instalar como PWA en iOS Safari -->
   <div id="iosInstallBanner" class="ios-banner hidden">
-    <div class="ios-banner-icon"><img src="icons/icon-192.png" alt="KAMAY"></div>
+    <div class="ios-banner-icon" id="iosBannerLogo"></div>
     <div class="ios-banner-text">
-      <strong>Instala KAMAY en tu iPhone</strong>
+      <strong id="iosBannerTitle">Instala esta app en tu iPhone</strong>
       <span>Toca el botón <strong>Compartir</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>.</span>
     </div>
     <button type="button" class="ios-banner-close" onclick="dismissIosBanner()" aria-label="Cerrar">✕</button>
@@ -396,10 +452,10 @@ input:focus,textarea:focus,select:focus{
 
   <!-- Cabecera personalizable -->
   <header class="hero" id="heroHeader">
-    <div class="hero-logo"><img id="heroLogoImg" src="icons/icon-192.png" alt="KAMAY"></div>
+    <div class="hero-logo" id="heroLogo"></div>
     <div class="hero-info">
-      <h1 class="hero-brand" id="heroName">KAMAY</h1>
-      <p class="hero-tagline" id="heroTagline">Tu barbería, organizada</p>
+      <h1 class="hero-brand" id="heroName">Cargando...</h1>
+      <p class="hero-tagline" id="heroTagline">Reservas online</p>
       <p class="hero-welcome hidden" id="heroWelcome"></p>
       <div class="hero-meta" id="heroMeta"></div>
     </div>
@@ -489,6 +545,7 @@ input:focus,textarea:focus,select:focus{
           <h2 class="card-title">Fecha y horario</h2>
           <p class="card-sub">Escoge el día y la hora disponible.</p>
           <div id="dateStrip" class="date-strip"></div>
+          <div id="slotsLegend" class="slots-legend hidden"></div>
           <div id="slotsContainer" class="slots-grid"></div>
           <div class="wizard-actions">
             <button type="button" id="nextFromDatetimeBtn" class="btn-primary hidden" onclick="nextStep()">Continuar →</button>
@@ -617,6 +674,25 @@ function registerPwaServiceWorker(){
   }
 }
 
+function getShopInitials(name){
+  const parts = String(name || 'B').trim().split(/\s+/).filter(Boolean);
+  return parts.length >= 2
+    ? (parts[0][0] + parts[1][0]).toUpperCase()
+    : (parts[0] || 'B').slice(0, 2).toUpperCase();
+}
+
+function renderShopLogoSlot(el, logoUrl, brandName){
+  if(!el) return;
+  const initials = getShopInitials(brandName);
+  if(logoUrl){
+    el.innerHTML = `<img src="${esc(logoUrl)}" alt="${esc(brandName)}">`;
+    const img = el.querySelector('img');
+    if(img) img.onerror = () => { el.textContent = initials; };
+  } else {
+    el.textContent = initials;
+  }
+}
+
 function applyBranding(){
   const shop = pubState.shop;
   const cfg = pubState.config || {};
@@ -636,18 +712,25 @@ function applyBranding(){
     document.documentElement.style.setProperty('--accent-glow', `rgba(${r},${g},${b},0.34)`);
   }
 
-  const brandName = (shop?.name || 'KAMAY').trim();
+  const brandName = (shop?.name || 'Barbería').trim();
+  const logoUrl = (shop?.logo_url || '').trim();
   $('#heroName').textContent = brandName;
   document.title = `${brandName} — Reservas`;
   const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
   if(appleTitle) appleTitle.setAttribute('content', brandName.slice(0, 14));
 
-  if(shop?.logo_url){
-    $('#heroLogoImg').src = shop.logo_url;
-    $('#heroLogoImg').onerror = () => { $('#heroLogoImg').src = 'icons/icon-192.png'; };
+  renderShopLogoSlot($('#heroLogo'), logoUrl, brandName);
+  renderShopLogoSlot($('#iosBannerLogo'), logoUrl, brandName);
+  const iosTitle = $('#iosBannerTitle');
+  if(iosTitle) iosTitle.textContent = `Instala ${brandName} en tu iPhone`;
+
+  if(logoUrl){
+    const appleIcon = document.querySelector('link[rel="apple-touch-icon"]');
+    if(appleIcon) appleIcon.setAttribute('href', logoUrl);
+    document.querySelectorAll('link[rel="icon"]').forEach(l => l.setAttribute('href', logoUrl));
   }
 
-  $('#heroTagline').textContent = cfg.tagline || 'Tu barbería, organizada';
+  $('#heroTagline').textContent = cfg.tagline || 'Reservas online';
   if(cfg.welcome_text){
     $('#heroWelcome').textContent = cfg.welcome_text;
     $('#heroWelcome').classList.remove('hidden');
@@ -696,7 +779,7 @@ function showConstructionState(){
     const digits = cleanDigits(shop.phone);
     if(digits){
       const btn = $('#constructionWhatsappBtn');
-      btn.href = `https://wa.me/${digits}?text=${encodeURIComponent(`Hola ${shop.name || 'KAMAY'}, quisiera consultar disponibilidad para una cita.`)}`;
+      btn.href = `https://wa.me/${digits}?text=${encodeURIComponent(`Hola ${shop.name || 'la barbería'}, quisiera consultar disponibilidad para una cita.`)}`;
       btn.classList.remove('hidden');
     }
   }
@@ -1036,10 +1119,12 @@ function selectDate(ds){
 
 async function loadBusySlotsAndRender(){
   const container = $('#slotsContainer');
+  const legend = $('#slotsLegend');
+  if(legend) legend.classList.add('hidden');
   container.innerHTML = '<div class="empty-note" style="grid-column:1/-1">Cargando horarios...</div>';
   try {
     let q = sb.from('appointments')
-      .select('appointment_time, barber_id, status')
+      .select('appointment_time, duration_minutes, barber_id, status')
       .eq('barbershop_id', pubState.shop.id)
       .eq('appointment_date', pubState.selectedDate)
       .neq('status', 'cancelled');
@@ -1049,7 +1134,7 @@ async function loadBusySlotsAndRender(){
       q = ids.length > 1 ? q.in('barber_id', ids) : q.eq('barber_id', pubState.selectedBarberId);
     }
     const { data } = await q;
-    pubState.busySlots = (data || []).map(a => String(a.appointment_time || '').slice(0, 5));
+    pubState.busySlots = data || [];
   } catch(e){
     pubState.busySlots = [];
   }
@@ -1064,10 +1149,21 @@ function toHhmm(mins){
   return `${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
 }
 
+function getEligibleBarberCount(){
+  if(pubState.selectedBarberId) return 1;
+  let barbers = pubState.barbers || [];
+  if(pubState.selectedServiceId && pubState.barberServices.length){
+    const allowed = new Set(pubState.barberServices.filter(x => String(x.service_id) === String(pubState.selectedServiceId)).map(x => String(x.barber_id)));
+    if(allowed.size) barbers = barbers.filter(b => allowed.has(String(b.id)));
+  }
+  return Math.max(barbers.length, 1);
+}
+
 function renderTimeSlots(){
   const openStr = (pubState.shop?.booking_open_time || '09:00').slice(0, 5);
   const closeStr = (pubState.shop?.booking_close_time || '19:00').slice(0, 5);
   const step = Math.max(parseInt(pubState.shop?.booking_slot_minutes) || 30, 10);
+  const legend = $('#slotsLegend');
 
   let startMin = toMin(openStr);
   let endMin = toMin(closeStr);
@@ -1079,6 +1175,7 @@ function renderTimeSlots(){
     const row = pubState.barberSchedules.find(s => String(s.barber_id) === String(pubState.selectedBarberId) && Number(s.weekday) === jsDay);
     if(row){
       if(row.active === false){
+        if(legend) legend.classList.add('hidden');
         $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">El barbero seleccionado no atiende este día.</div>';
         return;
       }
@@ -1092,30 +1189,83 @@ function renderTimeSlots(){
     String(t.barber_id) === String(pubState.selectedBarberId) &&
     pubState.selectedDate >= t.start_date && pubState.selectedDate <= t.end_date
   )){
+    if(legend) legend.classList.add('hidden');
     $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">El barbero no está disponible en esta fecha.</div>';
     return;
   }
 
+  // Contar ocupación real por cada bloque horario considerando duración
+  const busyCountMap = {};
+  for(const appt of (pubState.busySlots || [])){
+    const apptStart = toMin(String(appt.appointment_time || '').slice(0, 5));
+    const apptDur = Math.max(Number(appt.duration_minutes) || step, step);
+    const apptEnd = apptStart + apptDur;
+    for(let m = startMin; m < endMin; m += step){
+      if(m >= apptStart && m < apptEnd){
+        const key = toHhmm(m);
+        busyCountMap[key] = (busyCountMap[key] || 0) + 1;
+      }
+    }
+  }
+
+  const capacity = getEligibleBarberCount();
   const now = new Date();
   const isToday = pubState.selectedDate === ymd(now);
   const nowMin = now.getHours() * 60 + now.getMinutes();
 
   const slots = [];
+  let reservedTotal = 0;
+  let freeTotal = 0;
   for(let m = startMin; m < endMin; m += step){
     const hhmm = toHhmm(m);
-    const taken = pubState.busySlots.includes(hhmm);
-    const past = isToday && m <= nowMin + 15;
-    slots.push({ hhmm, disabled: taken || past });
+    const busyCount = busyCountMap[hhmm] || 0;
+    const isFull = busyCount >= capacity;
+    const isPartial = !isFull && busyCount > 0;
+    const isPast = isToday && m <= nowMin + 15;
+    if(isFull || isPartial) reservedTotal += 1;
+    if(!isFull && !isPast) freeTotal += 1;
+    slots.push({ hhmm, isFull, isPartial, busyCount, isPast, disabled: isFull || isPast });
   }
 
   if(!slots.length){
+    if(legend) legend.classList.add('hidden');
     $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">Sin horarios disponibles para este día.</div>';
     return;
   }
 
-  $('#slotsContainer').innerHTML = slots.map(s => `
-    <button type="button" class="slot-btn ${pubState.selectedTime===s.hhmm?'selected':''}" ${s.disabled?'disabled':''} onclick="selectTime('${s.hhmm}')">${s.hhmm}</button>
-  `).join('');
+  if(legend){
+    const activityText = reservedTotal > 0
+      ? `${reservedTotal} ${reservedTotal === 1 ? 'horario con reserva' : 'horarios con reservas'} · ${freeTotal} disp.`
+      : `${freeTotal} horarios disponibles`;
+    legend.innerHTML = `
+      <span class="slots-activity"><span class="slots-activity-dot"></span>${activityText}</span>
+      <span class="slots-keys">
+        <span class="slots-key"><span class="key-dot free"></span>Libre</span>
+        <span class="slots-key"><span class="key-dot busy"></span>Reservado</span>
+      </span>
+    `;
+    legend.classList.remove('hidden');
+  }
+
+  $('#slotsContainer').innerHTML = slots.map(s => {
+    const isSelected = pubState.selectedTime === s.hhmm;
+    let cls = 'slot-btn';
+    let tagHtml = '<span class="slot-tag free-tag">Libre</span>';
+    if(isSelected){
+      cls += ' selected';
+      tagHtml = '<span class="slot-tag">Elegido</span>';
+    } else if(s.isFull){
+      cls += ' reserved';
+      tagHtml = '<span class="slot-tag reserved-tag">Reservado</span>';
+    } else if(s.isPast){
+      cls += ' past';
+      tagHtml = '<span class="slot-tag past-tag">Pasó</span>';
+    } else if(s.isPartial){
+      cls += ' partial';
+      tagHtml = `<span class="slot-tag partial-tag">${s.busyCount} reserv.</span>`;
+    }
+    return `<button type="button" class="${cls}" ${s.disabled?'disabled':''} onclick="selectTime('${s.hhmm}')"><span class="slot-time">${s.hhmm}</span>${tagHtml}</button>`;
+  }).join('');
 }
 
 function selectTime(hhmm){
@@ -1240,7 +1390,7 @@ function showSuccessScreen(svc, barb, savedInDb){
   const shopDigits = cleanDigits(pubState.shop?.phone);
   const waBtn = $('#successWhatsappBtn');
   if(shopDigits){
-    const msg = `Hola ${pubState.shop.name || 'KAMAY'} 👋 Soy ${pubState.client.name} (${pubState.client.phone}). Acabo de reservar ${svc.name}${barbText} el ${pubState.selectedDate} a las ${pubState.selectedTime}.`;
+    const msg = `Hola ${pubState.shop.name || 'la barbería'} 👋 Soy ${pubState.client.name} (${pubState.client.phone}). Acabo de reservar ${svc.name}${barbText} el ${pubState.selectedDate} a las ${pubState.selectedTime}.`;
     waBtn.href = `https://wa.me/${shopDigits}?text=${encodeURIComponent(msg)}`;
     waBtn.classList.remove('hidden');
   } else {

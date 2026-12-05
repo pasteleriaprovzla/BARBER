@@ -1,7 +1,7 @@
 {
-  "name": "KAMAY — Reservas",
-  "short_name": "KAMAY",
-  "description": "Reserva tu cita online en KAMAY",
+  "name": "Reservas Online",
+  "short_name": "Reservas",
+  "description": "Reserva tu cita online",
   "start_url": "./reservas.html",
   "scope": "./",
   "display": "standalone",

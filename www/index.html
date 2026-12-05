@@ -177,27 +177,28 @@ select{
   --text:#ffffff; --text-muted:rgba(255,255,255,.78);
   --accent:#e5b95c; --accent-hover:#f0ca72; --accent-soft:rgba(229,185,92,.18);
   --accent-glow:rgba(229,185,92,.38); --border:rgba(255,255,255,.16);
-  position:relative; isolation:isolate; overflow:hidden;
-  min-height:100vh; min-height:100dvh; display:grid; place-items:center;
-  padding:calc(24px + env(safe-area-inset-top)) 24px calc(24px + env(safe-area-inset-bottom));
+  position:relative; isolation:isolate; overflow-x:hidden; overflow-y:auto;
+  min-height:100vh; min-height:100dvh;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:calc(24px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
   background:#050505; color:#ffffff;
   animation:fadeIn .25s var(--ease-smooth) both;
 }
 .auth-screen::before{
-  content:''; position:absolute; inset:0; z-index:-2;
+  content:''; position:fixed; inset:0; z-index:-2;
   background:url('fondo.png') center center / cover no-repeat;
   opacity:1;
   pointer-events:none;
 }
 .auth-screen::after{
-  content:''; position:absolute; inset:0; z-index:-1;
+  content:''; position:fixed; inset:0; z-index:-1;
   background:
     radial-gradient(ellipse 340px 180px at 50% 34%, rgba(0,0,0,.46), transparent 75%),
     radial-gradient(ellipse at 50% 45%, rgba(0,0,0,.16) 0%, rgba(0,0,0,.48) 100%);
   pointer-events:none;
 }
 .auth-card{
-  width:100%; max-width:368px; padding:16px 12px 12px;
+  width:100%; max-width:368px; min-width:0; margin:0 auto; padding:16px 8px 12px;
   background:transparent;
   border:none;
   box-shadow:none;
@@ -268,17 +269,20 @@ select{
   box-shadow:0 10px 26px rgba(0,0,0,.44), 0 4px 16px rgba(229,185,92,.24);
 }
 .auth-hint{
+  width:100%; max-width:100%; min-width:0;
   display:flex; align-items:center; justify-content:center; gap:9px;
   font-size:12px; color:rgba(255,255,255,.88); margin-top:14px; line-height:1.4;
-  padding:12px 16px; border-radius:16px;
+  padding:12px 14px; border-radius:16px;
   background:#1a1c20;
   border:1px solid rgba(255,255,255,.12);
   box-shadow:0 8px 22px rgba(0,0,0,.42);
 }
+.auth-hint span{min-width:0; overflow-wrap:anywhere}
 .auth-hint .i{flex-shrink:0; opacity:.92}
 
 /* Separador elegante para biometría */
 .biometric-wrap{
+  width:100%; max-width:100%; min-width:0;
   margin-top:6px;
   display:flex;
   flex-direction:column;
@@ -297,10 +301,10 @@ select{
 
 /* Nuevo botón biométrico de lujo */
 .btn-biometric{
-  width:100%; padding:12px 16px; border-radius:16px;
+  width:100%; max-width:100%; min-width:0; padding:12px 14px; border-radius:16px;
   background:#1b1d21;
   border:1px solid rgba(229,185,92,.38);
-  display:flex; align-items:center; gap:14px; text-align:left;
+  display:flex; align-items:center; gap:12px; text-align:left;
   position:relative; overflow:hidden;
   box-shadow:0 8px 22px rgba(0,0,0,.44);
   transition:transform .14s var(--ease-spring), border-color .2s var(--ease-smooth), box-shadow .2s var(--ease-smooth), background .2s;
@@ -326,12 +330,15 @@ select{
   50%{transform:scale(1.04); opacity:.38}
 }
 .biometric-text{
-  flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;
+  flex:1; min-width:0; max-width:100%; overflow:hidden;
+  display:flex; flex-direction:column; gap:2px;
 }
 .biometric-title{
+  display:block;
   font-size:14.5px; font-weight:600; color:#f5f0e8; letter-spacing:-.01em;
 }
 .biometric-sub{
+  display:block; max-width:100%;
   font-size:12px; color:rgba(245,240,232,.62);
   white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
 }
@@ -1661,7 +1668,19 @@ form label input,form label textarea,form label select{margin-top:8px}
           <label>Moneda<input type="text" id="shopCurrency" maxlength="3" placeholder="BOB"></label>
           <label>Zona horaria<input type="text" id="shopTimezone" placeholder="America/La_Paz"></label>
         </div>
-        <label>Logo (URL)<input type="url" id="shopLogoUrl" placeholder="https://..."></label>
+        <label style="display:block;margin-top:4px">Logo de la barbería (se mostrará en tu página de reservas)</label>
+        <div style="display:flex;align-items:center;gap:12px;margin:8px 0 10px">
+          <div id="shopLogoPreview" style="width:68px;height:68px;border-radius:18px;background:var(--surface-2);border:1px solid var(--border);display:grid;place-items:center;overflow:hidden;flex-shrink:0;font-family:'Syncopate',sans-serif;font-weight:700;font-size:18px;color:var(--accent)"></div>
+          <div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:8px">
+            <input type="file" id="shopLogoFile" accept="image/*" class="hidden">
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn-secondary btn-sm" onclick="document.getElementById('shopLogoFile').click()">Subir foto</button>
+              <button type="button" class="btn-secondary btn-sm" onclick="clearShopLogo()">Quitar</button>
+            </div>
+            <span class="hint" style="margin:0">Sube una imagen desde tu galería o pega una URL abajo.</span>
+          </div>
+        </div>
+        <label>URL del logo (opcional)<input type="text" id="shopLogoUrl" placeholder="https://..."></label>
         <button type="submit" class="btn-primary" style="width:100%" id="settingsSubmitBtn">Guardar cambios</button>
       </form>
 
@@ -1669,13 +1688,16 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="chart-card">
         <div class="notice info">
           <span class="i" data-i="info" data-size="17"></span>
-          <span>Comparte este link en Instagram, WhatsApp o Google. Tus clientes reservan sin crear cuenta.</span>
+          <span>Comparte este link en Instagram, WhatsApp o Google. Tus clientes se registran una vez con su teléfono y pueden instalar la web en iOS.</span>
         </div>
         <label>Link personalizado
           <div class="link-box">
             <input type="text" id="publicSlugInput" placeholder="mi-barberia" maxlength="48">
             <button type="button" class="btn-primary btn-sm" onclick="savePublicSlug()">Guardar</button>
           </div>
+        </label>
+        <label style="display:block;margin-top:12px">Dominio web público (opcional si usas APK)
+          <input type="url" id="publicWebBaseUrl" placeholder="https://tu-dominio.com" style="margin-top:6px">
         </label>
         <div class="small-actions">
           <button type="button" class="btn-secondary" onclick="copyPublicLink()">Copiar link</button>
@@ -1685,7 +1707,55 @@ form label input,form label textarea,form label select{margin-top:8px}
           <input type="text" id="publicLinkPreview" readonly placeholder="Aún sin link público">
         </div>
         <div class="qr-box" id="publicQrBox"><img id="publicQrImg" alt="QR de reservas"></div>
-        <p class="hint" id="publicLinkHint">El link se genera automáticaticoamente. Puedes personalizarlo.</p>
+        <p class="hint" id="publicLinkHint">El link se genera automáticamente. Si abres desde el APK, coloca tu dominio web público arriba para compartirlo.</p>
+      </div>
+
+      <h3 class="section-title">Personalizar web pública</h3>
+      <div class="chart-card">
+        <div class="notif-toggle-row" style="padding-top:0">
+          <div class="notif-toggle-main">
+            <div class="notif-toggle-title">Modo en construcción</div>
+            <div class="notif-toggle-sub">Muestra un aviso elegante de "Próximamente" mientras terminas de configurar tu web.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="publicUnderConstruction"><span></span></label>
+        </div>
+        <div class="form-grid" style="margin-top:10px">
+          <label>Título en construcción<input type="text" id="publicConstructionTitle" placeholder="Próximamente"></label>
+          <label>Tema visual
+            <select id="publicPageTheme">
+              <option value="dark">Oscuro elegante</option>
+              <option value="light">Claro elegante</option>
+            </select>
+          </label>
+        </div>
+        <label style="display:block;margin-top:10px">Mensaje en construcción
+          <textarea id="publicConstructionMsg" rows="2" placeholder="Estamos preparando nuestra página web de reservas online. Muy pronto podrás agendar aquí."></textarea>
+        </label>
+        <div class="form-grid" style="margin-top:10px">
+          <label>Subtítulo / Eslogan<input type="text" id="publicTagline" placeholder="Tu barbería, organizada"></label>
+          <label>Color principal<input type="color" id="publicAccentColor" value="#c9a961" style="height:46px;padding:6px"></label>
+        </div>
+        <label style="display:block;margin-top:10px">Mensaje de bienvenida
+          <textarea id="publicWelcomeText" rows="2" placeholder="Elige tu servicio, barbero y horario en segundos."></textarea>
+        </label>
+        <label style="display:block;margin-top:10px">Instagram / Web (opcional)
+          <input type="url" id="publicSocialUrl" placeholder="https://instagram.com/tu_barberia">
+        </label>
+        <div class="notif-toggle-row" style="margin-top:6px">
+          <div class="notif-toggle-main">
+            <div class="notif-toggle-title">Mostrar precios de servicios</div>
+            <div class="notif-toggle-sub">Visible en la lista de servicios de tu página pública.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="publicShowPrices" checked><span></span></label>
+        </div>
+        <div class="notif-toggle-row">
+          <div class="notif-toggle-main">
+            <div class="notif-toggle-title">Permitir elegir barbero</div>
+            <div class="notif-toggle-sub">Deja que el cliente seleccione barbero o cualquiera disponible.</div>
+          </div>
+          <label class="switch"><input type="checkbox" id="publicShowBarbers" checked><span></span></label>
+        </div>
+        <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="savePublicPageSettings()">Guardar personalización</button>
       </div>
 
       <h3 class="section-title">Horario de reservas online</h3>
@@ -5393,19 +5463,62 @@ async function saveTemplate(e){
 /* ==========================================================
    SETTINGS — Public link, shop info
    ========================================================== */
+function getPublicWebBaseUrl(){
+  const inputVal = $('#publicWebBaseUrl')?.value?.trim() || '';
+  const savedVal = state.barbershop?.notification_settings?.public_page?.web_base_url || '';
+  const raw = (inputVal || savedVal || '').replace(/\/+$/, '');
+  if(raw && /^https?:\/\//i.test(raw)) return raw;
+  if(location.origin && location.origin !== 'null' && !location.origin.startsWith('file:')) return location.origin;
+  return 'https://localhost';
+}
+
+function buildPublicBookingUrl(slug){
+  const clean = normalizeSlug(slug || '');
+  return clean ? `${getPublicWebBaseUrl()}/reservas.html#${clean}` : '';
+}
+
+function refreshPublicLinkPreview(){
+  const slug = normalizeSlug($('#publicSlugInput')?.value || state.barbershop?.public_slug || '');
+  const preview = buildPublicBookingUrl(slug);
+  const previewInput = $('#publicLinkPreview');
+  if(previewInput) previewInput.value = preview;
+  const hintEl = $('#publicLinkHint');
+  if(hintEl){
+    if(!preview){
+      hintEl.textContent = 'Escribe un identificador corto (ej: kamay-barber) y pulsa Guardar.';
+    } else if(preview.startsWith('https://localhost') || preview.startsWith('http://localhost')){
+      hintEl.textContent = 'Vista previa local. Para compartir con clientes, ingresa tu dominio web público arriba y guarda la personalización.';
+    } else {
+      hintEl.textContent = `Tu link público: ${preview}`;
+    }
+  }
+}
+
 function fillSettingsForm(){
   const shop = state.barbershop;
   if(!shop) return;
+  const pubCfg = (shop.notification_settings && shop.notification_settings.public_page) || {};
   $('#shopName').value = shop.name || '';
   $('#shopPhone').value = shop.phone || '';
   $('#shopAddress').value = shop.address || '';
   $('#shopCurrency').value = shop.currency || 'BOB';
   $('#shopTimezone').value = shop.timezone || '';
   $('#shopLogoUrl').value = shop.logo_url || '';
+  renderShopLogoPreview();
   $('#publicSlugInput').value = shop.public_slug || '';
-  $('#publicLinkPreview').value = shop.public_slug
-    ? `${location.origin}/reservas.html#${normalizeSlug(shop.public_slug)}`
-    : '';
+  if($('#publicWebBaseUrl')) $('#publicWebBaseUrl').value = pubCfg.web_base_url || '';
+  if($('#publicUnderConstruction')) $('#publicUnderConstruction').checked = pubCfg.under_construction === true;
+  if($('#publicConstructionTitle')) $('#publicConstructionTitle').value = pubCfg.construction_title || '';
+  if($('#publicConstructionMsg')) $('#publicConstructionMsg').value = pubCfg.construction_message || '';
+  if($('#publicPageTheme')) $('#publicPageTheme').value = pubCfg.theme === 'light' ? 'light' : 'dark';
+  if($('#publicTagline')) $('#publicTagline').value = pubCfg.tagline || '';
+  if($('#publicAccentColor')) $('#publicAccentColor').value = pubCfg.accent_color || '#c9a961';
+  if($('#publicWelcomeText')) $('#publicWelcomeText').value = pubCfg.welcome_text || '';
+  if($('#publicSocialUrl')) $('#publicSocialUrl').value = pubCfg.social_url || '';
+  if($('#publicShowPrices')) $('#publicShowPrices').checked = pubCfg.show_prices !== false;
+  if($('#publicShowBarbers')) $('#publicShowBarbers').checked = pubCfg.show_barbers !== false;
+
+  refreshPublicLinkPreview();
   $('#bookingOpenTime').value = shop.booking_open_time?.slice(0,5) || '09:00';
   $('#bookingCloseTime').value = shop.booking_close_time?.slice(0,5) || '19:00';
   $('#bookingSlotMinutes').value = shop.booking_slot_minutes || 30;
@@ -5425,40 +5538,141 @@ async function applyShopSettings(patch){
     const rpcResult = await sb.rpc('update_barbershop_settings', { p_patch: patch });
     if(!rpcResult.error && rpcResult.data?.success){
       if(rpcResult.data.shop) state.barbershop = rpcResult.data.shop;
-      return;
+      return true;
     }
     // Fall back to direct update (pre-migration)
     const { error } = await sb.from('barbershops')
       .update(patch).eq('id', CURRENT_BARBERSHOP_ID);
     if(error) throw error;
     if(state.barbershop) Object.assign(state.barbershop, patch);
-  } catch(err){ console.error('applyShopSettings:', err); showToast(friendlyDbError(err), 'error'); }
+    return true;
+  } catch(err){
+    console.error('applyShopSettings:', err);
+    showToast(friendlyDbError(err), 'error');
+    return false;
+  }
 }
 
-function saveSettings(){
+function getShopInitials(name){
+  const parts = String(name || 'B').trim().split(/\s+/).filter(Boolean);
+  return parts.length >= 2
+    ? (parts[0][0] + parts[1][0]).toUpperCase()
+    : (parts[0] || 'B').slice(0, 2).toUpperCase();
+}
+
+function renderShopLogoPreview(){
+  const box = $('#shopLogoPreview');
+  if(!box) return;
+  const url = ($('#shopLogoUrl')?.value || state.barbershop?.logo_url || '').trim();
+  const name = $('#shopName')?.value || state.barbershop?.name || 'Barbería';
+  if(url){
+    box.innerHTML = `<img src="${esc(url)}" alt="Logo" style="width:100%;height:100%;object-fit:cover;display:block">`;
+    const img = box.querySelector('img');
+    if(img) img.onerror = () => { box.textContent = getShopInitials(name); };
+  } else {
+    box.textContent = getShopInitials(name);
+  }
+}
+
+function clearShopLogo(){
+  if($('#shopLogoUrl')) $('#shopLogoUrl').value = '';
+  if($('#shopLogoFile')) $('#shopLogoFile').value = '';
+  renderShopLogoPreview();
+}
+
+function compressLogoImage(file, maxDim = 320){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer la imagen'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Formato de imagen no válido'));
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width || 1, img.height || 1));
+        const w = Math.max(1, Math.round(img.width * scale));
+        const h = Math.max(1, Math.round(img.height * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0, w, h);
+        const isPng = file.type === 'image/png' || file.type === 'image/webp';
+        let dataUrl = canvas.toDataURL(isPng ? 'image/webp' : 'image/jpeg', 0.86);
+        if(!dataUrl.startsWith('data:image/')) dataUrl = canvas.toDataURL('image/jpeg', 0.84);
+        resolve(dataUrl);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function handleShopLogoFileChange(e){
+  const file = e.target?.files?.[0];
+  if(!file) return;
+  showFullscreenLoader('Procesando logo...');
+  try {
+    const dataUrl = await compressLogoImage(file, 320);
+    let finalUrl = dataUrl;
+
+    // Si existe un bucket público "logos" en Supabase Storage, intenta subirlo ahí; si no, guarda el data URL comprimido
+    try {
+      if(sb.storage){
+        const blob = await (await fetch(dataUrl)).blob();
+        const ext = blob.type.includes('webp') ? 'webp' : 'jpg';
+        const path = `${CURRENT_BARBERSHOP_ID}/logo-${Date.now()}.${ext}`;
+        const { error: upErr } = await sb.storage.from('logos').upload(path, blob, { upsert: true, contentType: blob.type });
+        if(!upErr){
+          const { data: pub } = sb.storage.from('logos').getPublicUrl(path);
+          if(pub?.publicUrl) finalUrl = pub.publicUrl;
+        }
+      }
+    } catch(_storageErr){}
+
+    $('#shopLogoUrl').value = finalUrl;
+    renderShopLogoPreview();
+    const ok = await applyShopSettings({ logo_url: finalUrl, updated_at: new Date().toISOString() });
+    if(ok) showToast('Logo guardado en la barbería', 'success');
+  } catch(err){
+    console.error(err);
+    showToast(err.message || 'No se pudo cargar la imagen', 'error');
+  } finally {
+    hideFullscreenLoader();
+  }
+}
+
+async function saveSettings(){
+  const logoVal = $('#shopLogoUrl').value.trim() || null;
+  if(logoVal && !/^(https?:\/\/|data:image\/)/i.test(logoVal)){
+    showToast('El logo debe ser una URL válida o una foto subida', 'error');
+    return;
+  }
   const patch = {
     name: $('#shopName').value.trim() || null,
     phone: $('#shopPhone').value.trim() || null,
     address: $('#shopAddress').value.trim() || null,
     currency: $('#shopCurrency').value.trim().toUpperCase() || null,
     timezone: $('#shopTimezone').value.trim() || null,
-    logo_url: $('#shopLogoUrl').value.trim() || null,
+    logo_url: logoVal,
     updated_at: new Date().toISOString()
   };
-  applyShopSettings(patch);
-  showToast('Ajustes guardados','success');
+  const ok = await applyShopSettings(patch);
+  if(ok){
+    renderShopLogoPreview();
+    showToast('Ajustes guardados','success');
+  }
 }
 
 async function savePublicSlug(){
   const slug = normalizeSlug($('#publicSlugInput').value);
-  if(!slug){
-    showToast('El link no puede estar vacío','error');
+  if(!slug || slug.length < 3){
+    showToast('El link debe tener al menos 3 caracteres','error');
     return;
   }
+  $('#publicSlugInput').value = slug;
   showFullscreenLoader('Guardando link...');
   try {
-    let result;
-    // Try RPC first
+    let result = null;
     const rpcResult = await sb.rpc('set_public_slug', { p_slug: slug });
     if(rpcResult.error){
       if(rpcResult.error.message?.includes('SLUG_TAKEN')){
@@ -5473,19 +5687,10 @@ async function savePublicSlug(){
         showToast('El link debe tener entre 3 y 48 caracteres','error');
         return;
       }
-      // Fall back to direct update
       ({ error: result } = await sb.from('barbershops')
         .update({ public_slug: slug }).eq('id', CURRENT_BARBERSHOP_ID));
-    } else {
-      result = rpcResult.error;
-      state.barbershop = state.barbershop || {};
-      state.barbershop.public_slug = slug;
     }
-    if(result && result.message?.includes('duplicate')){
-      showToast('Ese link ya está en uso','error');
-      return;
-    }
-    if(result && result.message?.includes('SLUG_TAKEN')){
+    if(result && (result.message?.includes('duplicate') || result.message?.includes('SLUG_TAKEN'))){
       showToast('Ese link ya está en uso','error');
       return;
     }
@@ -5494,44 +5699,95 @@ async function savePublicSlug(){
       return;
     }
     if(result && result.message?.includes('BILLING_READ_ONLY')){
-  showToast('Error', 'error');
+      showToast('Tu plan actual no permite cambiar el link','error');
+      return;
     }
     if(result){
       showToast(friendlyDbError(result),'error');
       console.error(result);
       return;
     }
-    const preview = `${location.origin}/reservas.html#${slug}`;
-    $('#publicLinkPreview').value = preview;
-    $('#publicLinkHint').textContent = `Tu link público: ${preview}`;
+    state.barbershop = state.barbershop || {};
+    state.barbershop.public_slug = slug;
+    refreshPublicLinkPreview();
     generatePublicQR();
     showToast('Link guardado','success');
   } catch(err){ console.error(err); showToast('Error guardando','error'); }
   finally { hideFullscreenLoader(); }
 }
 
-function copyPublicLink(){
-  const link = $('#publicLinkPreview').value;
-  if(link) navigator.clipboard.writeText(link);
-  showToast('Link copiado','success');
+async function copyPublicLink(){
+  const link = $('#publicLinkPreview').value.trim();
+  if(!link){
+    showToast('Primero guarda un link personalizado','error');
+    return;
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    showToast('Link copiado','success');
+  } catch(e){
+    const input = $('#publicLinkPreview');
+    input.select();
+    document.execCommand('copy');
+    showToast('Link copiado','success');
+  }
 }
 
 function openPublicLink(){
-  const link = $('#publicLinkPreview').value;
-  if(link) window.open(link, '_blank');
+  const slug = normalizeSlug($('#publicSlugInput')?.value || state.barbershop?.public_slug || '');
+  const link = $('#publicLinkPreview').value.trim();
+  if(!link && !slug){
+    showToast('Primero guarda un link personalizado','error');
+    return;
+  }
+  const webUrl = getPublicWebBaseUrl();
+  const isLocal = webUrl.startsWith('https://localhost') || webUrl.startsWith('http://localhost');
+  const target = isLocal ? `reservas.html#${slug}` : link;
+  window.open(target, '_blank');
 }
 
 function generatePublicQR(){
-  const slug = state.barbershop?.public_slug || '';
+  const slug = state.barbershop?.public_slug || $('#publicSlugInput')?.value || '';
   const img = $('#publicQrImg');
   if(!img) return;
-  if(slug){
-    const url = `${location.origin}/reservas.html#${slug}`;
+  const url = buildPublicBookingUrl(slug);
+  if(url){
     img.src = `https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=${encodeURIComponent(url)}&color=000&bgcolor=fff`;
-    img.alt = `QR para reservar en ${state.barbershop?.name || 'barbería'}`;
+    img.alt = `QR para reservar en ${state.barbershop?.name || 'KAMAY'}`;
   } else {
     img.src = '';
     img.alt = '';
+  }
+}
+
+async function savePublicPageSettings(){
+  const shop = state.barbershop || {};
+  const existingNs = shop.notification_settings || {};
+  const rawBase = ($('#publicWebBaseUrl')?.value || '').trim().replace(/\/+$/, '');
+  if(rawBase && !/^https?:\/\//i.test(rawBase)){
+    showToast('La URL web debe comenzar con https:// o http://','error');
+    return;
+  }
+  const publicPagePatch = {
+    web_base_url: rawBase || null,
+    under_construction: $('#publicUnderConstruction')?.checked === true,
+    construction_title: $('#publicConstructionTitle')?.value.trim() || 'Próximamente',
+    construction_message: $('#publicConstructionMsg')?.value.trim() || null,
+    theme: $('#publicPageTheme')?.value === 'light' ? 'light' : 'dark',
+    tagline: $('#publicTagline')?.value.trim() || null,
+    accent_color: $('#publicAccentColor')?.value || '#c9a961',
+    welcome_text: $('#publicWelcomeText')?.value.trim() || null,
+    social_url: $('#publicSocialUrl')?.value.trim() || null,
+    show_prices: $('#publicShowPrices')?.checked !== false,
+    show_barbers: $('#publicShowBarbers')?.checked !== false
+  };
+  const ok = await applyShopSettings({
+    notification_settings: { ...existingNs, public_page: publicPagePatch }
+  });
+  if(ok){
+    refreshPublicLinkPreview();
+    generatePublicQR();
+    showToast('Personalización guardada','success');
   }
 }
 
@@ -5790,12 +6046,13 @@ function bindEvents(){
   });
 
   const slugInput = $('#publicSlugInput');
-  if(slugInput) slugInput.addEventListener('input', () => {
-    const slug = normalizeSlug(slugInput.value);
-    const preview = slug ? (location.origin + '/reservas.html#' + slug) : '';
-    const previewInput = $('#publicLinkPreview');
-    if(previewInput) previewInput.value = preview;
-  });
+  if(slugInput) slugInput.addEventListener('input', refreshPublicLinkPreview);
+  const webBaseInput = $('#publicWebBaseUrl');
+  if(webBaseInput) webBaseInput.addEventListener('input', refreshPublicLinkPreview);
+  const logoFileInput = $('#shopLogoFile');
+  if(logoFileInput) logoFileInput.addEventListener('change', handleShopLogoFileChange);
+  const logoUrlInput = $('#shopLogoUrl');
+  if(logoUrlInput) logoUrlInput.addEventListener('input', renderShopLogoPreview);
 }
 
 /* ==========================================================
