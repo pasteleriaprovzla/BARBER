@@ -68,7 +68,7 @@ if errorlevel 1 (
 git show-ref --verify --quiet "refs/remotes/origin/%TARGET_BRANCH%"
 if not errorlevel 1 (
     git checkout -B "%TARGET_BRANCH%"
-    git reset --soft "origin/%TARGET_BRANCH%"
+    git reset --mixed "origin/%TARGET_BRANCH%" >nul 2>&1
 )
 
 :CHECK_REMOTE
