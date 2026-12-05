@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="KAMAY">
+<meta name="mobile-web-app-capable" content="yes">
+<title>KAMAY — Reservas Online</title>
+
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="reservas-manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://lzeulzoztkpljvqjdxak.supabase.co" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syncopate:wght@700&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+:root[data-theme="dark"]{
+  --bg:#080808; --surface:#121212; --surface-2:#1a1a1a; --surface-hover:#232323;
+  --text:#f5f0e8; --text-muted:#9b9486;
+  --accent:#c9a961; --accent-contrast:#0a0a0a;
+  --accent-soft:rgba(201,169,97,.15); --accent-glow:rgba(201,169,97,.32);
+  --border:#262626; --success:#2ecc71; --danger:#e74c3c;
+  --shadow:0 12px 32px rgba(0,0,0,.45);
+}
+:root[data-theme="light"]{
+  --bg:#faf7f2; --surface:#ffffff; --surface-2:#f1ece4; --surface-hover:#e8e1d5;
+  --text:#171717; --text-muted:#6c665d;
+  --accent:#9a7116; --accent-contrast:#ffffff;
+  --accent-soft:rgba(154,113,22,.12); --accent-glow:rgba(154,113,22,.24);
+  --border:#e4ddd0; --success:#229954; --danger:#c0392b;
+  --shadow:0 10px 28px rgba(0,0,0,.08);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%;touch-action:manipulation}
+body{
+  font-family:'Inter',sans-serif;
+  background:var(--bg); color:var(--text);
+  -webkit-font-smoothing:antialiased;
+  background-image:radial-gradient(ellipse at top, var(--accent-soft), transparent 55%);
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:calc(28px + env(safe-area-inset-bottom));
+}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+
+/* Loader inicial */
+.page-loader{
+  position:fixed; inset:0; z-index:900;
+  background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  transition:opacity .28s ease, visibility .28s ease;
+}
+.page-loader.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.loader-logo{
+  width:92px; height:92px; border-radius:24px; overflow:hidden; background:#000;
+  box-shadow:0 0 36px rgba(201,169,97,.28);
+}
+.loader-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.loader-bar{width:120px;height:2px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;position:relative}
+.loader-bar::after{
+  content:''; position:absolute; top:0; left:0; width:45%; height:100%;
+  background:linear-gradient(90deg, transparent, var(--accent), transparent);
+  animation:sweep 1s ease-in-out infinite;
+}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
+
+/* Shell */
+.wrap{max-width:560px;margin:0 auto;padding:18px 16px 36px}
+
+/* Banner PWA iOS */
+.ios-banner{
+  display:flex; align-items:center; gap:12px;
+  padding:12px 14px; border-radius:16px; margin-bottom:16px;
+  background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow);
+  font-size:12.5px; line-height:1.4;
+}
+.ios-banner-icon{
+  width:38px; height:38px; border-radius:10px; overflow:hidden; flex-shrink:0; background:#000;
+}
+.ios-banner-icon img{width:100%;height:100%;object-fit:cover;display:block}
+.ios-banner-text{flex:1;min-width:0}
+.ios-banner-text strong{display:block;font-size:13px;margin-bottom:2px}
+.ios-banner-text span{color:var(--text-muted)}
+.ios-banner-close{
+  width:28px;height:28px;border-radius:50%;display:grid;place-items:center;
+  color:var(--text-muted);background:var(--surface-2);flex-shrink:0;font-size:14px;
+}
+
+/* Header */
+.hero{
+  text-align:center; padding:12px 6px 20px;
+  transition:all .24s ease;
+}
+.hero.compact{
+  display:flex; align-items:center; gap:12px; text-align:left;
+  padding:4px 2px 14px;
+}
+.hero-logo{
+  width:76px; height:76px; border-radius:22px; margin:0 auto 14px;
+  background:#000; overflow:hidden; flex-shrink:0;
+  border:1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  box-shadow:0 12px 32px var(--accent-glow);
+}
+.hero.compact .hero-logo{
+  width:46px; height:46px; border-radius:14px; margin:0;
+  box-shadow:0 6px 18px var(--accent-glow);
+}
+.hero-logo img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-info{min-width:0; flex:1}
+.hero-brand{
+  font-family:'Syncopate',sans-serif; font-weight:700;
+  font-size:24px; letter-spacing:.18em; line-height:1.2;
+}
+.hero.compact .hero-brand{font-size:17px; letter-spacing:.15em}
+.hero-tagline{
+  font-family:'Playfair Display',serif; font-style:italic;
+  color:var(--text-muted); font-size:14.5px; margin-top:6px;
+}
+.hero.compact .hero-tagline{font-size:12.5px; margin-top:2px}
+.hero.compact .hero-welcome, .hero.compact .hero-meta{display:none!important}
+.hero-welcome{
+  font-size:13px; color:var(--text-muted); margin-top:10px; line-height:1.5;
+  max-width:440px; margin-left:auto; margin-right:auto;
+}
+.hero-meta{
+  display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px;
+}
+.meta-pill{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 11px; border-radius:99px; font-size:11.5px;
+  background:var(--surface); border:1px solid var(--border); color:var(--text-muted);
+  text-decoration:none;
+}
+
+/* Wizard Stepper */
+.wizard-bar{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  margin-bottom:10px;
+}
+.wizard-back{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 12px; border-radius:99px;
+  background:var(--surface); border:1px solid var(--border);
+  font-size:12.5px; font-weight:600; color:var(--text);
+  transition:transform .12s, background .15s;
+}
+.wizard-back:active{transform:scale(.95)}
+.wizard-step-label{
+  font-size:11.5px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.08em; color:var(--accent); margin-left:auto;
+}
+.wizard-progress{
+  width:100%; height:4px; border-radius:99px;
+  background:var(--surface-2); overflow:hidden; margin-bottom:14px;
+}
+.wizard-progress-fill{
+  height:100%; border-radius:99px;
+  background:linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 75%, #fff));
+  transition:width .35s cubic-bezier(.22, 1, .36, 1);
+  width:25%;
+}
+.wizard-screen.anim-next{animation:stepInNext .26s cubic-bezier(.22, 1, .36, 1) both}
+.wizard-screen.anim-prev{animation:stepInPrev .26s cubic-bezier(.22, 1, .36, 1) both}
+@keyframes stepInNext{
+  from{opacity:0; transform:translate3d(20px, 0, 0)}
+  to{opacity:1; transform:translate3d(0, 0, 0)}
+}
+@keyframes stepInPrev{
+  from{opacity:0; transform:translate3d(-20px, 0, 0)}
+  to{opacity:1; transform:translate3d(0, 0, 0)}
+}
+.wizard-actions{
+  display:flex; gap:10px; margin-top:16px;
+}
+.barber-avatar{
+  width:40px; height:40px; border-radius:12px; flex-shrink:0;
+  display:grid; place-items:center; font-weight:700; font-size:15px; color:#fff;
+  box-shadow:inset 0 -6px 12px rgba(0,0,0,.22);
+}
+.barber-avatar.any{
+  background:var(--surface); border:1px solid var(--border); color:var(--accent);
+}
+.option-left{display:flex; align-items:center; gap:12px; min-width:0; flex:1}
+.option-check{
+  width:22px; height:22px; border-radius:50%; flex-shrink:0;
+  border:1.5px solid var(--border); display:grid; place-items:center;
+  font-size:12px; color:transparent; transition:all .16s ease;
+}
+.option-item.selected .option-check{
+  background:var(--accent); border-color:var(--accent); color:var(--accent-contrast);
+}
+
+/* Tarjeta principal */
+.card{
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:22px; padding:18px; margin-bottom:14px;
+  box-shadow:var(--shadow);
+}
+.card-title{
+  font-family:'Playfair Display',serif; font-size:18px; font-weight:700; margin-bottom:4px;
+}
+.card-sub{font-size:12.5px;color:var(--text-muted);margin-bottom:14px;line-height:1.45}
+
+/* Modo en construcción */
+.construction-card{
+  text-align:center; padding:34px 22px;
+}
+.construction-badge{
+  display:inline-flex; align-items:center; gap:6px;
+  padding:6px 12px; border-radius:99px; margin-bottom:16px;
+  background:var(--accent-soft); color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.08em;
+}
+.construction-card h2{
+  font-family:'Playfair Display',serif; font-size:26px; margin-bottom:10px;
+}
+.construction-card p{
+  font-size:14px; color:var(--text-muted); line-height:1.6; max-width:380px; margin:0 auto 22px;
+}
+
+/* Tabs */
+.tabs{
+  display:grid; grid-template-columns:1fr 1fr; gap:6px;
+  background:var(--surface); border:1px solid var(--border);
+  border-radius:14px; padding:4px; margin-bottom:16px;
+}
+.tab-btn{
+  padding:10px 12px; border-radius:10px; font-size:13px; font-weight:600;
+  color:var(--text-muted); transition:background .16s, color .16s;
+}
+.tab-btn.active{background:var(--accent);color:var(--accent-contrast)}
+
+/* Registro de cliente */
+.client-pill{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:12px 14px; border-radius:16px; margin-bottom:14px;
+  background:var(--surface); border:1px solid var(--border);
+}
+.client-pill-info{min-width:0}
+.client-pill-name{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.client-pill-phone{font-size:12px;color:var(--text-muted);margin-top:2px}
+.link-btn{
+  font-size:12px; font-weight:600; color:var(--accent); padding:6px 10px;
+  border-radius:10px; background:var(--accent-soft); flex-shrink:0;
+}
+
+/* Campos */
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field label{font-size:12px;font-weight:600;color:var(--text-muted)}
+input,textarea,select{
+  width:100%; padding:13px 14px; border-radius:13px;
+  background:var(--surface-2); color:var(--text);
+  border:1px solid var(--border); outline:none;
+  transition:border-color .16s, box-shadow .16s;
+}
+input:focus,textarea:focus,select:focus{
+  border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft);
+}
+
+.btn-primary{
+  width:100%; padding:14px 18px; border-radius:14px;
+  background:var(--accent); color:var(--accent-contrast);
+  font-weight:700; font-size:15px;
+  box-shadow:0 6px 20px var(--accent-glow);
+  transition:transform .12s ease, opacity .16s ease;
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+}
+.btn-primary:active{transform:scale(.97)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed}
+.btn-secondary{
+  width:100%; padding:12px 16px; border-radius:13px;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-weight:600; font-size:13.5px; color:var(--text);
+  display:inline-flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
+}
+
+/* Servicios y barberos */
+.option-list{display:flex;flex-direction:column;gap:10px}
+.option-item{
+  width:100%; text-align:left;
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:14px; border-radius:15px;
+  background:var(--surface-2); border:1px solid var(--border);
+  transition:border-color .16s, background .16s, transform .1s;
+}
+.option-item:active{transform:scale(.98)}
+.option-item.selected{
+  border-color:var(--accent);
+  background:var(--accent-soft);
+  box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 24%, transparent);
+}
+.option-name{font-size:14.5px;font-weight:600}
+.option-meta{font-size:12px;color:var(--text-muted);margin-top:3px}
+.option-price{font-size:15px;font-weight:700;color:var(--accent);white-space:nowrap}
+
+.barber-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none}
+.barber-chips::-webkit-scrollbar{display:none}
+.b-chip{
+  flex-shrink:0; display:inline-flex; align-items:center; gap:8px;
+  padding:9px 13px; border-radius:99px;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-size:12.5px; font-weight:600; color:var(--text-muted);
+}
+.b-chip.selected{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
+.b-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* Fechas y horas */
+.date-strip{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;scrollbar-width:none}
+.date-strip::-webkit-scrollbar{display:none}
+.date-pill{
+  flex-shrink:0; min-width:64px; padding:10px 8px; border-radius:14px;
+  background:var(--surface-2); border:1px solid var(--border);
+  text-align:center; display:flex; flex-direction:column; gap:2px;
+}
+.date-pill .dow{font-size:10.5px;text-transform:uppercase;color:var(--text-muted);font-weight:600}
+.date-pill .dom{font-size:17px;font-weight:700}
+.date-pill .mon{font-size:10.5px;color:var(--text-muted)}
+.date-pill.selected{border-color:var(--accent);background:var(--accent-soft)}
+.date-pill.selected .dow,.date-pill.selected .mon{color:var(--accent)}
+
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+@media(min-width:460px){.slots-grid{grid-template-columns:repeat(4,1fr)}}
+.slot-btn{
+  padding:11px 6px; border-radius:12px; text-align:center;
+  background:var(--surface-2); border:1px solid var(--border);
+  font-size:13px; font-weight:600;
+}
+.slot-btn.selected{
+  background:var(--accent); color:var(--accent-contrast); border-color:var(--accent);
+}
+.slot-btn:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+
+/* Resumen & Confirmación */
+.summary-box{
+  padding:14px; border-radius:15px; background:var(--surface-2); border:1px solid var(--border);
+  display:flex; flex-direction:column; gap:8px; font-size:13px; margin-bottom:14px;
+}
+.summary-row{display:flex;justify-content:space-between;gap:12px}
+.summary-row span{color:var(--text-muted)}
+.summary-row strong{text-align:right}
+
+.status-badge{
+  display:inline-flex; align-items:center; padding:3px 9px; border-radius:99px;
+  font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.05em;
+}
+.status-pending{background:rgba(245,158,11,.15);color:#f59e0b}
+.status-confirmed{background:var(--accent-soft);color:var(--accent)}
+.status-completed{background:rgba(46,204,113,.15);color:var(--success)}
+.status-cancelled{background:rgba(231,76,60,.15);color:var(--danger)}
+
+.qr-payment{
+  margin-top:12px; padding:14px; border-radius:14px;
+  background:var(--surface-2); border:1px dashed var(--border); text-align:center;
+}
+.qr-payment img{max-width:170px;border-radius:12px;background:#fff;padding:6px;margin:8px auto 0;display:block}
+
+.toast{
+  position:fixed; left:50%; bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translateX(-50%); z-index:950;
+  padding:12px 18px; border-radius:14px; font-size:13px; font-weight:600;
+  background:var(--surface); border:1px solid var(--border); box-shadow:var(--shadow);
+  max-width:90vw; text-align:center;
+}
+.toast.error{border-color:var(--danger);color:var(--danger)}
+.toast.success{border-color:var(--success);color:var(--success)}
+
+.empty-note{text-align:center;padding:22px 12px;color:var(--text-muted);font-size:13px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<div id="pageLoader" class="page-loader">
+  <div class="loader-logo"><img src="icons/icon-192.png" alt="KAMAY"></div>
+  <div class="loader-bar"></div>
+</div>
+
+<div class="wrap">
+  <!-- Guía para instalar como PWA en iOS Safari -->
+  <div id="iosInstallBanner" class="ios-banner hidden">
+    <div class="ios-banner-icon"><img src="icons/icon-192.png" alt="KAMAY"></div>
+    <div class="ios-banner-text">
+      <strong>Instala KAMAY en tu iPhone</strong>
+      <span>Toca el botón <strong>Compartir</strong> y elige <strong>"Agregar a pantalla de inicio"</strong>.</span>
+    </div>
+    <button type="button" class="ios-banner-close" onclick="dismissIosBanner()" aria-label="Cerrar">✕</button>
+  </div>
+
+  <!-- Cabecera personalizable -->
+  <header class="hero" id="heroHeader">
+    <div class="hero-logo"><img id="heroLogoImg" src="icons/icon-192.png" alt="KAMAY"></div>
+    <div class="hero-info">
+      <h1 class="hero-brand" id="heroName">KAMAY</h1>
+      <p class="hero-tagline" id="heroTagline">Tu barbería, organizada</p>
+      <p class="hero-welcome hidden" id="heroWelcome"></p>
+      <div class="hero-meta" id="heroMeta"></div>
+    </div>
+  </header>
+
+  <!-- Pantalla En Construcción -->
+  <section id="constructionView" class="card construction-card hidden">
+    <div class="construction-badge">En construcción</div>
+    <h2 id="constructionTitle">Próximamente</h2>
+    <p id="constructionMessage">Estamos preparando nuestra página web de reservas online. Muy pronto podrás agendar tu cita directamente desde aquí.</p>
+    <a id="constructionWhatsappBtn" class="btn-primary hidden" target="_blank" rel="noopener">Reservar por WhatsApp</a>
+  </section>
+
+  <!-- Error / enlace inválido -->
+  <section id="notFoundView" class="card construction-card hidden">
+    <div class="construction-badge">Aviso</div>
+    <h2 id="notFoundTitle">Barbería no encontrada</h2>
+    <p id="notFoundText">Verifica que el enlace de reservas sea correcto o solicita el link actualizado a tu barbería.</p>
+  </section>
+
+  <!-- Contenido principal público -->
+  <main id="bookingMain" class="hidden">
+    <!-- Registro único por teléfono -->
+    <section id="registerView" class="card hidden">
+      <h2 class="card-title">Registro rápido</h2>
+      <p class="card-sub">Regístrate una sola vez con tu número de teléfono para agendar más rápido y ver tus citas.</p>
+      <form id="registerForm">
+        <div class="field">
+          <label for="regPhone">Número de teléfono / WhatsApp</label>
+          <input type="tel" id="regPhone" required placeholder="Ej: +591 70000000" autocomplete="tel">
+        </div>
+        <div class="field">
+          <label for="regName">Tu nombre y apellido</label>
+          <input type="text" id="regName" required placeholder="Ej: Carlos Mendoza" autocomplete="name">
+        </div>
+        <button type="submit" class="btn-primary" id="regSubmitBtn">Continuar a reservas</button>
+      </form>
+    </section>
+
+    <!-- Flujo autenticado por teléfono -->
+    <section id="clientArea" class="hidden">
+      <div class="client-pill">
+        <div class="client-pill-info">
+          <div class="client-pill-name" id="clientGreeting">Hola</div>
+          <div class="client-pill-phone" id="clientPhoneDisplay">—</div>
+        </div>
+        <button type="button" class="link-btn" onclick="switchClientAccount()">Cambiar número</button>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="book" onclick="switchTab('book')">Reservar cita</button>
+        <button type="button" class="tab-btn" data-tab="mine" onclick="switchTab('mine')">Mis citas</button>
+      </div>
+
+      <!-- Tab: Nueva reserva (1 pantalla por paso) -->
+      <div id="tabBook">
+        <div class="wizard-bar">
+          <button type="button" id="wizardBackBtn" class="wizard-back hidden" onclick="prevStep()">← Atrás</button>
+          <span id="wizardStepLabel" class="wizard-step-label">Paso 1 de 4</span>
+        </div>
+        <div class="wizard-progress">
+          <div id="wizardProgressFill" class="wizard-progress-fill"></div>
+        </div>
+
+        <!-- Paso: Servicio -->
+        <div id="stepService" class="card wizard-screen">
+          <h2 class="card-title">Elige tu servicio</h2>
+          <p class="card-sub">Toca una opción para continuar.</p>
+          <div id="servicesContainer" class="option-list"></div>
+          <div class="wizard-actions">
+            <button type="button" id="nextFromServiceBtn" class="btn-primary hidden" onclick="nextStep()">Continuar →</button>
+          </div>
+        </div>
+
+        <!-- Paso: Barbero -->
+        <div id="stepBarber" class="card wizard-screen hidden">
+          <h2 class="card-title">Elige tu barbero</h2>
+          <p class="card-sub">Selecciona quién te atenderá o cualquiera disponible.</p>
+          <div id="barbersContainer" class="option-list"></div>
+          <div class="wizard-actions">
+            <button type="button" class="btn-primary" onclick="nextStep()">Continuar →</button>
+          </div>
+        </div>
+
+        <!-- Paso: Fecha y horario -->
+        <div id="stepDatetime" class="card wizard-screen hidden">
+          <h2 class="card-title">Fecha y horario</h2>
+          <p class="card-sub">Escoge el día y la hora disponible.</p>
+          <div id="dateStrip" class="date-strip"></div>
+          <div id="slotsContainer" class="slots-grid"></div>
+          <div class="wizard-actions">
+            <button type="button" id="nextFromDatetimeBtn" class="btn-primary hidden" onclick="nextStep()">Continuar →</button>
+          </div>
+        </div>
+
+        <!-- Paso: Confirmación -->
+        <div id="stepConfirm" class="card wizard-screen hidden">
+          <h2 class="card-title">Confirmar reserva</h2>
+          <p class="card-sub">Revisa los detalles de tu cita antes de confirmar.</p>
+          <div class="summary-box" id="bookingSummary"></div>
+          <div class="field">
+            <label for="bookingNotes">Nota adicional (opcional)</label>
+            <textarea id="bookingNotes" rows="2" placeholder="Ej: Degradado medio, barba perfilada..."></textarea>
+          </div>
+          <button type="button" class="btn-primary" id="confirmBookingBtn" onclick="submitBooking()">Confirmar reserva</button>
+        </div>
+      </div>
+
+      <!-- Tab: Confirmación -->
+      <div id="tabSuccess" class="card construction-card hidden">
+        <div class="construction-badge">Reserva registrada</div>
+        <h2>¡Cita confirmada!</h2>
+        <p id="successDetail">Tu reserva quedó agendada.</p>
+        <div id="paymentInfoBox" class="qr-payment hidden"></div>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <a id="successWhatsappBtn" class="btn-primary hidden" target="_blank" rel="noopener">Enviar comprobante / detalle por WhatsApp</a>
+          <button type="button" class="btn-secondary" onclick="resetBookingFlow()">Hacer otra reserva</button>
+        </div>
+      </div>
+
+      <!-- Tab: Mis citas -->
+      <div id="tabMine" class="hidden">
+        <div class="card">
+          <h2 class="card-title">Tus citas registradas</h2>
+          <p class="card-sub">Historial vinculado a tu número de teléfono.</p>
+          <div id="myAppointmentsList" class="option-list"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const cleanDigits = s => String(s || '').replace(/\D/g, '');
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+
+const pubState = {
+  slug: '',
+  shop: null,
+  config: {},
+  services: [],
+  barbers: [],
+  barberServices: [],
+  barberSchedules: [],
+  barberTimeOff: [],
+  client: null,
+  selectedServiceId: null,
+  selectedBarberId: '',
+  selectedDate: '',
+  selectedTime: '',
+  busySlots: [],
+  myAppointments: [],
+  wizardStep: 0,
+  stepTimer: null
+};
+
+function showToast(msg, type = 'info'){
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast ' + type;
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.add('hidden'), 3200);
+}
+
+function getSlugFromUrl(){
+  const hash = location.hash.replace(/^#/, '').trim();
+  if(hash) return hash.toLowerCase();
+  const params = new URLSearchParams(location.search);
+  const q = params.get('shop') || params.get('s') || params.get('slug') || '';
+  return q.trim().toLowerCase();
+}
+
+function getStorageKey(){
+  const id = pubState.shop?.id || pubState.slug || 'default';
+  return `kamay_public_client_${id}`;
+}
+
+function saveLocalClient(client){
+  pubState.client = client;
+  try { localStorage.setItem(getStorageKey(), JSON.stringify(client)); } catch(e){}
+}
+
+function loadLocalClient(){
+  try {
+    const raw = localStorage.getItem(getStorageKey());
+    return raw ? JSON.parse(raw) : null;
+  } catch(e){ return null; }
+}
+
+function setupIosInstallPrompt(){
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const dismissed = localStorage.getItem('kamay_ios_banner_dismissed') === '1';
+  if(isIos && !isStandalone && !dismissed){
+    $('#iosInstallBanner').classList.remove('hidden');
+  }
+}
+
+function dismissIosBanner(){
+  $('#iosInstallBanner').classList.add('hidden');
+  try { localStorage.setItem('kamay_ios_banner_dismissed', '1'); } catch(e){}
+}
+
+function registerPwaServiceWorker(){
+  if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')){
+    navigator.serviceWorker.register('./reservas-sw.js').catch(() => {});
+  }
+}
+
+function applyBranding(){
+  const shop = pubState.shop;
+  const cfg = pubState.config || {};
+  const theme = cfg.theme === 'light' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', theme);
+
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if(metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#faf7f2' : '#080808');
+
+  if(cfg.accent_color && /^#[0-9a-f]{6}$/i.test(cfg.accent_color)){
+    document.documentElement.style.setProperty('--accent', cfg.accent_color);
+    const hex = cfg.accent_color.replace('#','');
+    const r = parseInt(hex.slice(0,2), 16), g = parseInt(hex.slice(2,4), 16), b = parseInt(hex.slice(4,6), 16);
+    const lum = (0.299*r + 0.587*g + 0.114*b) / 255;
+    document.documentElement.style.setProperty('--accent-contrast', lum > 0.6 ? '#0a0a0a' : '#ffffff');
+    document.documentElement.style.setProperty('--accent-soft', `rgba(${r},${g},${b},0.16)`);
+    document.documentElement.style.setProperty('--accent-glow', `rgba(${r},${g},${b},0.34)`);
+  }
+
+  const brandName = (shop?.name || 'KAMAY').trim();
+  $('#heroName').textContent = brandName;
+  document.title = `${brandName} — Reservas`;
+  const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if(appleTitle) appleTitle.setAttribute('content', brandName.slice(0, 14));
+
+  if(shop?.logo_url){
+    $('#heroLogoImg').src = shop.logo_url;
+    $('#heroLogoImg').onerror = () => { $('#heroLogoImg').src = 'icons/icon-192.png'; };
+  }
+
+  $('#heroTagline').textContent = cfg.tagline || 'Tu barbería, organizada';
+  if(cfg.welcome_text){
+    $('#heroWelcome').textContent = cfg.welcome_text;
+    $('#heroWelcome').classList.remove('hidden');
+  }
+
+  const pills = [];
+  if(shop?.address) pills.push(`<span class="meta-pill">📍 ${esc(shop.address)}</span>`);
+  if(shop?.phone){
+    const waDigits = cleanDigits(shop.phone);
+    pills.push(`<a class="meta-pill" href="https://wa.me/${waDigits}" target="_blank" rel="noopener">💬 ${esc(shop.phone)}</a>`);
+  }
+  if(cfg.social_url){
+    pills.push(`<a class="meta-pill" href="${esc(cfg.social_url)}" target="_blank" rel="noopener">✨ Instagram / Web</a>`);
+  }
+  $('#heroMeta').innerHTML = pills.join('');
+}
+
+async function loadPublicShop(){
+  pubState.slug = getSlugFromUrl();
+  let query = sb.from('barbershops').select('*');
+  if(pubState.slug){
+    query = query.eq('public_slug', pubState.slug);
+  } else {
+    query = query.limit(1);
+  }
+  const { data, error } = await query.maybeSingle();
+  if(error || !data){
+    $('#notFoundView').classList.remove('hidden');
+    if(error){
+      $('#notFoundText').textContent = 'No pudimos conectar con los datos públicos de esta barbería. Verifica el enlace o el acceso público en Supabase.';
+    }
+    return false;
+  }
+  pubState.shop = data;
+  pubState.config = (data.notification_settings && data.notification_settings.public_page) || {};
+  applyBranding();
+  return true;
+}
+
+function showConstructionState(){
+  const cfg = pubState.config || {};
+  const shop = pubState.shop || {};
+  $('#constructionTitle').textContent = cfg.construction_title || 'Próximamente';
+  $('#constructionMessage').textContent = cfg.construction_message || 'Estamos preparando nuestra página web de reservas online. Muy pronto podrás agendar tu cita directamente desde aquí.';
+  if(shop.phone){
+    const digits = cleanDigits(shop.phone);
+    if(digits){
+      const btn = $('#constructionWhatsappBtn');
+      btn.href = `https://wa.me/${digits}?text=${encodeURIComponent(`Hola ${shop.name || 'KAMAY'}, quisiera consultar disponibilidad para una cita.`)}`;
+      btn.classList.remove('hidden');
+    }
+  }
+  $('#constructionView').classList.remove('hidden');
+}
+
+async function loadPublicCatalog(){
+  const shopId = pubState.shop.id;
+  const [svcRes, barbRes] = await Promise.all([
+    sb.from('services').select('*').eq('barbershop_id', shopId).order('name'),
+    sb.from('barbers').select('*').eq('barbershop_id', shopId).order('full_name')
+  ]);
+  pubState.services = (svcRes.data || []).filter(s => s.active !== false);
+  pubState.barbers = (barbRes.data || []).filter(b => b.active !== false);
+
+  if(pubState.barbers.length){
+    const ids = pubState.barbers.map(b => b.id);
+    try {
+      const [bs, bsch, bto] = await Promise.all([
+        sb.from('barber_services').select('*').in('barber_id', ids),
+        sb.from('barber_schedules').select('*').in('barber_id', ids),
+        sb.from('barber_time_off').select('*').in('barber_id', ids)
+      ]);
+      pubState.barberServices = bs.data || [];
+      pubState.barberSchedules = bsch.data || [];
+      pubState.barberTimeOff = bto.data || [];
+    } catch(e){}
+  }
+}
+
+function renderClientOrRegister(){
+  $('#bookingMain').classList.remove('hidden');
+  const saved = loadLocalClient();
+  if(saved && saved.phone && saved.name){
+    pubState.client = saved;
+    enterClientArea();
+  } else {
+    $('#registerView').classList.remove('hidden');
+    $('#clientArea').classList.add('hidden');
+  }
+}
+
+function switchClientAccount(){
+  try { localStorage.removeItem(getStorageKey()); } catch(e){}
+  pubState.client = null;
+  $('#heroHeader').classList.remove('compact');
+  $('#clientArea').classList.add('hidden');
+  $('#registerView').classList.remove('hidden');
+  $('#regPhone').focus();
+}
+
+async function handleRegister(e){
+  e.preventDefault();
+  const rawPhone = $('#regPhone').value.trim();
+  const rawName = $('#regName').value.trim();
+  const digits = cleanDigits(rawPhone);
+  if(digits.length < 7){
+    showToast('Ingresa un número de teléfono válido', 'error');
+    return;
+  }
+  if(rawName.length < 2){
+    showToast('Ingresa tu nombre completo', 'error');
+    return;
+  }
+
+  const btn = $('#regSubmitBtn');
+  btn.disabled = true;
+  btn.textContent = 'Registrando...';
+
+  try {
+    const parts = rawName.split(/\s+/);
+    const firstName = parts[0];
+    const lastName = parts.slice(1).join(' ') || null;
+    let clientId = null;
+
+    // Buscar si ya existe por teléfono en esta barbería
+    const { data: existing } = await sb.from('clients')
+      .select('id, first_name, last_name, phone')
+      .eq('barbershop_id', pubState.shop.id)
+      .ilike('phone', `%${digits.slice(-8)}%`)
+      .limit(1)
+      .maybeSingle();
+
+    if(existing){
+      clientId = existing.id;
+    } else {
+      const { data: inserted, error: insErr } = await sb.from('clients')
+        .insert({
+          barbershop_id: pubState.shop.id,
+          first_name: firstName,
+          last_name: lastName,
+          phone: rawPhone
+        })
+        .select('id')
+        .maybeSingle();
+      if(!insErr && inserted) clientId = inserted.id;
+    }
+
+    saveLocalClient({
+      id: clientId,
+      name: rawName,
+      first_name: firstName,
+      last_name: lastName,
+      phone: rawPhone,
+      digits
+    });
+    showToast('¡Registro completado!', 'success');
+    enterClientArea();
+  } catch(err){
+    console.warn('Registro local fallback:', err);
+    saveLocalClient({ id: null, name: rawName, phone: rawPhone, digits });
+    enterClientArea();
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Continuar a reservas';
+  }
+}
+
+function enterClientArea(){
+  $('#registerView').classList.add('hidden');
+  $('#clientArea').classList.remove('hidden');
+  $('#heroHeader').classList.add('compact');
+  $('#clientGreeting').textContent = `Hola, ${pubState.client.name}`;
+  $('#clientPhoneDisplay').textContent = pubState.client.phone;
+  pubState.wizardStep = 0;
+  renderBookingForm();
+  renderWizardStep('none');
+}
+
+function getWizardSteps(){
+  const showBarbers = pubState.config.show_barbers !== false && pubState.barbers.length > 0;
+  return showBarbers
+    ? ['service', 'barber', 'datetime', 'confirm']
+    : ['service', 'datetime', 'confirm'];
+}
+
+function renderWizardStep(direction = 'next'){
+  const steps = getWizardSteps();
+  if(pubState.wizardStep < 0) pubState.wizardStep = 0;
+  if(pubState.wizardStep >= steps.length) pubState.wizardStep = steps.length - 1;
+  const activeKey = steps[pubState.wizardStep];
+
+  const map = {
+    service: $('#stepService'),
+    barber: $('#stepBarber'),
+    datetime: $('#stepDatetime'),
+    confirm: $('#stepConfirm')
+  };
+  Object.entries(map).forEach(([k, el]) => {
+    if(!el) return;
+    el.classList.remove('anim-next', 'anim-prev');
+    if(k === activeKey){
+      el.classList.remove('hidden');
+      if(direction === 'next') el.classList.add('anim-next');
+      else if(direction === 'prev') el.classList.add('anim-prev');
+    } else {
+      el.classList.add('hidden');
+    }
+  });
+
+  $('#wizardBackBtn').classList.toggle('hidden', pubState.wizardStep === 0);
+  $('#wizardStepLabel').textContent = `Paso ${pubState.wizardStep + 1} de ${steps.length}`;
+  $('#wizardProgressFill').style.width = `${((pubState.wizardStep + 1) / steps.length) * 100}%`;
+
+  if(activeKey === 'barber') renderBarberOptions();
+  if(activeKey === 'datetime'){
+    renderDateStrip();
+    if(!pubState.selectedDate) pubState.selectedDate = ymd(new Date());
+    loadBusySlotsAndRender();
+    $('#nextFromDatetimeBtn').classList.toggle('hidden', !pubState.selectedTime);
+  }
+  if(activeKey === 'confirm') renderSummary();
+  if(activeKey === 'service'){
+    $('#nextFromServiceBtn').classList.toggle('hidden', !pubState.selectedServiceId);
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function nextStep(){
+  const steps = getWizardSteps();
+  const current = steps[pubState.wizardStep];
+  if(current === 'service' && !pubState.selectedServiceId){
+    showToast('Selecciona un servicio para continuar', 'error');
+    return;
+  }
+  if(current === 'datetime' && (!pubState.selectedDate || !pubState.selectedTime)){
+    showToast('Selecciona fecha y horario', 'error');
+    return;
+  }
+  if(pubState.wizardStep < steps.length - 1){
+    pubState.wizardStep += 1;
+    renderWizardStep('next');
+  }
+}
+
+function prevStep(){
+  clearTimeout(pubState.stepTimer);
+  if(pubState.wizardStep > 0){
+    pubState.wizardStep -= 1;
+    renderWizardStep('prev');
+  }
+}
+
+function switchTab(tab){
+  clearTimeout(pubState.stepTimer);
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  $('#tabSuccess').classList.add('hidden');
+  if(tab === 'book'){
+    $('#tabBook').classList.remove('hidden');
+    $('#tabMine').classList.add('hidden');
+    renderWizardStep('none');
+  } else {
+    $('#tabBook').classList.add('hidden');
+    $('#tabMine').classList.remove('hidden');
+    loadMyAppointments();
+  }
+}
+
+function renderBookingForm(){
+  const showPrices = pubState.config.show_prices !== false;
+  const currency = pubState.shop?.currency || '$';
+  const moneyFmt = p => `${currency ? currency + ' ' : '$'}${Number(p || 0).toFixed(0)}`;
+
+  $('#servicesContainer').innerHTML = pubState.services.length
+    ? pubState.services.map(s => {
+      const sel = String(s.id) === String(pubState.selectedServiceId);
+      return `
+        <button type="button" class="option-item ${sel?'selected':''}" onclick="selectService('${s.id}')">
+          <div class="option-left">
+            <span class="option-check">✓</span>
+            <div style="min-width:0">
+              <div class="option-name">${esc(s.name)}</div>
+              <div class="option-meta">${s.duration_minutes || 30} min${s.description ? ' · ' + esc(s.description) : ''}</div>
+            </div>
+          </div>
+          ${showPrices ? `<div class="option-price">${moneyFmt(s.price)}</div>` : ''}
+        </button>
+      `;
+    }).join('')
+    : '<div class="empty-note">Aún no hay servicios disponibles para reservar.</div>';
+
+  $('#nextFromServiceBtn').classList.toggle('hidden', !pubState.selectedServiceId);
+  renderBarberOptions();
+  renderDateStrip();
+  if(!pubState.selectedDate) pubState.selectedDate = ymd(new Date());
+  renderSummary();
+}
+
+function selectService(id){
+  clearTimeout(pubState.stepTimer);
+  pubState.selectedServiceId = id;
+  pubState.selectedTime = '';
+  renderBookingForm();
+  pubState.stepTimer = setTimeout(() => nextStep(), 190);
+}
+
+function renderBarberOptions(){
+  let barbers = pubState.barbers;
+  if(pubState.selectedServiceId && pubState.barberServices.length){
+    const allowed = new Set(pubState.barberServices.filter(x => String(x.service_id) === String(pubState.selectedServiceId)).map(x => String(x.barber_id)));
+    if(allowed.size) barbers = barbers.filter(b => allowed.has(String(b.id)));
+  }
+  if(pubState.selectedBarberId && !barbers.some(b => String(b.id) === String(pubState.selectedBarberId))){
+    pubState.selectedBarberId = '';
+  }
+  const anySelected = !pubState.selectedBarberId;
+  $('#barbersContainer').innerHTML =
+    `<button type="button" class="option-item ${anySelected?'selected':''}" onclick="selectBarber('')">
+      <div class="option-left">
+        <div class="barber-avatar any">★</div>
+        <div style="min-width:0">
+          <div class="option-name">Cualquiera disponible</div>
+          <div class="option-meta">El primer profesional libre en tu horario</div>
+        </div>
+      </div>
+      <span class="option-check">✓</span>
+    </button>` +
+    barbers.map(b => {
+      const sel = String(pubState.selectedBarberId) === String(b.id);
+      const initial = esc((b.full_name || '?').trim().charAt(0).toUpperCase());
+      return `
+        <button type="button" class="option-item ${sel?'selected':''}" onclick="selectBarber('${b.id}')">
+          <div class="option-left">
+            <div class="barber-avatar" style="background:${esc(b.color || 'var(--accent)')}">${initial}</div>
+            <div style="min-width:0">
+              <div class="option-name">${esc(b.full_name)}</div>
+              <div class="option-meta">Disponible para este servicio</div>
+            </div>
+          </div>
+          <span class="option-check">✓</span>
+        </button>
+      `;
+    }).join('');
+}
+
+function selectBarber(id){
+  clearTimeout(pubState.stepTimer);
+  pubState.selectedBarberId = id;
+  pubState.selectedTime = '';
+  renderBarberOptions();
+  renderSummary();
+  pubState.stepTimer = setTimeout(() => nextStep(), 190);
+}
+
+function renderDateStrip(){
+  const maxDays = Math.min(Math.max(parseInt(pubState.shop?.booking_days_ahead) || 30, 1), 60);
+  const today = new Date();
+  if(!pubState.selectedDate) pubState.selectedDate = ymd(today);
+
+  const items = [];
+  for(let i = 0; i < maxDays; i++){
+    const d = new Date(today);
+    d.setDate(today.getDate() + i);
+    const ds = ymd(d);
+    const dow = i === 0 ? 'Hoy' : d.toLocaleDateString('es', { weekday:'short' }).replace('.','');
+    const mon = d.toLocaleDateString('es', { month:'short' }).replace('.','');
+    items.push(`
+      <button type="button" class="date-pill ${pubState.selectedDate===ds?'selected':''}" onclick="selectDate('${ds}')">
+        <span class="dow">${esc(dow)}</span>
+        <span class="dom">${d.getDate()}</span>
+        <span class="mon">${esc(mon)}</span>
+      </button>
+    `);
+  }
+  $('#dateStrip').innerHTML = items.join('');
+}
+
+function selectDate(ds){
+  clearTimeout(pubState.stepTimer);
+  pubState.selectedDate = ds;
+  pubState.selectedTime = '';
+  $('#nextFromDatetimeBtn').classList.add('hidden');
+  renderDateStrip();
+  loadBusySlotsAndRender();
+  renderSummary();
+}
+
+async function loadBusySlotsAndRender(){
+  const container = $('#slotsContainer');
+  container.innerHTML = '<div class="empty-note" style="grid-column:1/-1">Cargando horarios...</div>';
+  try {
+    let q = sb.from('appointments')
+      .select('appointment_time, barber_id, status')
+      .eq('barbershop_id', pubState.shop.id)
+      .eq('appointment_date', pubState.selectedDate)
+      .neq('status', 'cancelled');
+    if(pubState.selectedBarberId){
+      const barb = pubState.barbers.find(b => String(b.id) === String(pubState.selectedBarberId));
+      const ids = [pubState.selectedBarberId, barb?.profile_id].filter(Boolean);
+      q = ids.length > 1 ? q.in('barber_id', ids) : q.eq('barber_id', pubState.selectedBarberId);
+    }
+    const { data } = await q;
+    pubState.busySlots = (data || []).map(a => String(a.appointment_time || '').slice(0, 5));
+  } catch(e){
+    pubState.busySlots = [];
+  }
+  renderTimeSlots();
+}
+
+function toMin(hhmm){
+  const [h, m] = String(hhmm || '09:00').split(':').map(Number);
+  return (h || 0) * 60 + (m || 0);
+}
+function toHhmm(mins){
+  return `${String(Math.floor(mins/60)).padStart(2,'0')}:${String(mins%60).padStart(2,'0')}`;
+}
+
+function renderTimeSlots(){
+  const openStr = (pubState.shop?.booking_open_time || '09:00').slice(0, 5);
+  const closeStr = (pubState.shop?.booking_close_time || '19:00').slice(0, 5);
+  const step = Math.max(parseInt(pubState.shop?.booking_slot_minutes) || 30, 10);
+
+  let startMin = toMin(openStr);
+  let endMin = toMin(closeStr);
+
+  // Respetar horario del barbero si está configurado
+  if(pubState.selectedBarberId && pubState.barberSchedules.length){
+    const dt = new Date(pubState.selectedDate + 'T00:00:00');
+    const jsDay = dt.getDay();
+    const row = pubState.barberSchedules.find(s => String(s.barber_id) === String(pubState.selectedBarberId) && Number(s.weekday) === jsDay);
+    if(row){
+      if(row.active === false){
+        $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">El barbero seleccionado no atiende este día.</div>';
+        return;
+      }
+      if(row.start_time) startMin = toMin(row.start_time.slice(0,5));
+      if(row.end_time) endMin = toMin(row.end_time.slice(0,5));
+    }
+  }
+
+  // Verificar vacaciones/ausencias del barbero
+  if(pubState.selectedBarberId && pubState.barberTimeOff.some(t =>
+    String(t.barber_id) === String(pubState.selectedBarberId) &&
+    pubState.selectedDate >= t.start_date && pubState.selectedDate <= t.end_date
+  )){
+    $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">El barbero no está disponible en esta fecha.</div>';
+    return;
+  }
+
+  const now = new Date();
+  const isToday = pubState.selectedDate === ymd(now);
+  const nowMin = now.getHours() * 60 + now.getMinutes();
+
+  const slots = [];
+  for(let m = startMin; m < endMin; m += step){
+    const hhmm = toHhmm(m);
+    const taken = pubState.busySlots.includes(hhmm);
+    const past = isToday && m <= nowMin + 15;
+    slots.push({ hhmm, disabled: taken || past });
+  }
+
+  if(!slots.length){
+    $('#slotsContainer').innerHTML = '<div class="empty-note" style="grid-column:1/-1">Sin horarios disponibles para este día.</div>';
+    return;
+  }
+
+  $('#slotsContainer').innerHTML = slots.map(s => `
+    <button type="button" class="slot-btn ${pubState.selectedTime===s.hhmm?'selected':''}" ${s.disabled?'disabled':''} onclick="selectTime('${s.hhmm}')">${s.hhmm}</button>
+  `).join('');
+}
+
+function selectTime(hhmm){
+  clearTimeout(pubState.stepTimer);
+  pubState.selectedTime = hhmm;
+  renderTimeSlots();
+  renderSummary();
+  $('#nextFromDatetimeBtn').classList.remove('hidden');
+  pubState.stepTimer = setTimeout(() => nextStep(), 190);
+}
+
+function renderSummary(){
+  const svc = pubState.services.find(s => String(s.id) === String(pubState.selectedServiceId));
+  const barb = pubState.barbers.find(b => String(b.id) === String(pubState.selectedBarberId));
+  const currency = pubState.shop?.currency || '$';
+  const showPrices = pubState.config.show_prices !== false;
+
+  const dateLabel = pubState.selectedDate
+    ? new Date(pubState.selectedDate + 'T00:00:00').toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' })
+    : '—';
+
+  $('#bookingSummary').innerHTML = `
+    <div class="summary-row"><span>Servicio</span><strong>${esc(svc?.name || 'Selecciona uno')}</strong></div>
+    ${pubState.config.show_barbers !== false && pubState.barbers.length ? `<div class="summary-row"><span>Barbero</span><strong>${esc(barb?.full_name || 'Cualquiera disponible')}</strong></div>` : ''}
+    <div class="summary-row"><span>Fecha</span><strong>${esc(dateLabel)}</strong></div>
+    <div class="summary-row"><span>Hora</span><strong>${esc(pubState.selectedTime || 'Selecciona una')}</strong></div>
+    ${showPrices && svc ? `<div class="summary-row"><span>Total</span><strong>${currency ? currency + ' ' : '$'}${Number(svc.price || 0).toFixed(0)}</strong></div>` : ''}
+  `;
+}
+
+async function submitBooking(){
+  const svc = pubState.services.find(s => String(s.id) === String(pubState.selectedServiceId));
+  if(!svc){ showToast('Selecciona un servicio', 'error'); return; }
+  if(!pubState.selectedDate || !pubState.selectedTime){
+    showToast('Selecciona fecha y horario', 'error'); return;
+  }
+
+  const btn = $('#confirmBookingBtn');
+  btn.disabled = true;
+  btn.textContent = 'Agendando...';
+
+  const barb = pubState.barbers.find(b => String(b.id) === String(pubState.selectedBarberId));
+  const notes = $('#bookingNotes').value.trim() || null;
+
+  try {
+    // Asegurar registro del cliente si no tenía ID en DB
+    if(!pubState.client.id){
+      const { data: insertedClient } = await sb.from('clients')
+        .insert({
+          barbershop_id: pubState.shop.id,
+          first_name: pubState.client.first_name || pubState.client.name,
+          last_name: pubState.client.last_name || null,
+          phone: pubState.client.phone
+        })
+        .select('id')
+        .maybeSingle();
+      if(insertedClient?.id){
+        saveLocalClient({ ...pubState.client, id: insertedClient.id });
+      }
+    }
+
+    const payload = {
+      barbershop_id: pubState.shop.id,
+      client_id: pubState.client.id || null,
+      client_name: pubState.client.name,
+      client_phone: pubState.client.phone,
+      service_id: svc.id,
+      barber_id: barb ? (barb.profile_id || barb.id) : null,
+      appointment_date: pubState.selectedDate,
+      appointment_time: pubState.selectedTime + ':00',
+      duration_minutes: Number(svc.duration_minutes) || 30,
+      price: Number(svc.price) || 0,
+      status: 'pending',
+      notes
+    };
+
+    let { error } = await sb.from('appointments').insert(payload);
+    // Si appointments.barber_id apunta a profiles(id) y el barbero no tiene profile_id vinculado, reintentamos con barber_id = null conservando el nombre en notas
+    if(error && (error.code === '23503' || String(error.message || '').includes('appointments_barber_id_fkey')) && barb){
+      const fallbackNotes = [`Barbero solicitado: ${barb.full_name}`, notes].filter(Boolean).join(' · ');
+      ({ error } = await sb.from('appointments').insert({
+        ...payload,
+        barber_id: barb.profile_id || null,
+        notes: fallbackNotes
+      }));
+    }
+    if(error) throw error;
+
+    showSuccessScreen(svc, barb, true);
+  } catch(err){
+    console.warn('No se pudo insertar directo en Supabase:', err);
+    showSuccessScreen(svc, barb, false);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Confirmar reserva';
+  }
+}
+
+function showSuccessScreen(svc, barb, savedInDb){
+  $('#tabBook').classList.add('hidden');
+  $('#tabMine').classList.add('hidden');
+  $('#tabSuccess').classList.remove('hidden');
+
+  const dateLabel = new Date(pubState.selectedDate + 'T00:00:00').toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
+  const barbText = barb ? ` con ${barb.full_name}` : '';
+  $('#successDetail').textContent = savedInDb
+    ? `${pubState.client.name}, tu cita de ${svc.name}${barbText} quedó agendada para el ${dateLabel} a las ${pubState.selectedTime}.`
+    : `Tu solicitud de ${svc.name}${barbText} para el ${dateLabel} a las ${pubState.selectedTime} está lista. Envíala por WhatsApp para confirmarla al instante.`;
+
+  const payBox = $('#paymentInfoBox');
+  if(pubState.shop?.payment_qr_url || pubState.shop?.payment_instructions){
+    payBox.innerHTML = `
+      <strong style="font-size:13px">Información de pago</strong>
+      ${pubState.shop.payment_instructions ? `<p style="font-size:12px;color:var(--text-muted);margin:6px 0 0">${esc(pubState.shop.payment_instructions)}</p>` : ''}
+      ${pubState.shop.payment_qr_url ? `<img src="${esc(pubState.shop.payment_qr_url)}" alt="QR de pago">` : ''}
+    `;
+    payBox.classList.remove('hidden');
+  } else {
+    payBox.classList.add('hidden');
+  }
+
+  const shopDigits = cleanDigits(pubState.shop?.phone);
+  const waBtn = $('#successWhatsappBtn');
+  if(shopDigits){
+    const msg = `Hola ${pubState.shop.name || 'KAMAY'} 👋 Soy ${pubState.client.name} (${pubState.client.phone}). Acabo de reservar ${svc.name}${barbText} el ${pubState.selectedDate} a las ${pubState.selectedTime}.`;
+    waBtn.href = `https://wa.me/${shopDigits}?text=${encodeURIComponent(msg)}`;
+    waBtn.classList.remove('hidden');
+  } else {
+    waBtn.classList.add('hidden');
+  }
+}
+
+function resetBookingFlow(){
+  pubState.selectedTime = '';
+  pubState.wizardStep = 0;
+  $('#bookingNotes').value = '';
+  renderBookingForm();
+  switchTab('book');
+}
+
+async function loadMyAppointments(){
+  const list = $('#myAppointmentsList');
+  list.innerHTML = '<div class="empty-note">Cargando tus citas...</div>';
+  try {
+    let q = sb.from('appointments')
+      .select('*')
+      .eq('barbershop_id', pubState.shop.id)
+      .order('appointment_date', { ascending: false })
+      .order('appointment_time', { ascending: false })
+      .limit(15);
+
+    if(pubState.client.id){
+      q = q.eq('client_id', pubState.client.id);
+    } else if(pubState.client.digits){
+      q = q.ilike('client_phone', `%${pubState.client.digits.slice(-8)}%`);
+    }
+
+    const { data, error } = await q;
+    if(error) throw error;
+    const rows = data || [];
+    if(!rows.length){
+      list.innerHTML = '<div class="empty-note">Aún no tienes citas registradas con este teléfono.</div>';
+      return;
+    }
+
+    const labels = { pending:'Pendiente', confirmed:'Confirmada', completed:'Completada', cancelled:'Cancelada' };
+    list.innerHTML = rows.map(a => {
+      const svc = pubState.services.find(s => String(s.id) === String(a.service_id));
+      const d = a.appointment_date ? new Date(a.appointment_date + 'T00:00:00').toLocaleDateString('es', { day:'numeric', month:'short' }) : '';
+      const st = a.status || 'pending';
+      return `
+        <div class="option-item" style="cursor:default">
+          <div>
+            <div class="option-name">${esc(svc?.name || 'Reserva')}</div>
+            <div class="option-meta">${esc(d)} · ${esc(String(a.appointment_time || '').slice(0,5))}</div>
+          </div>
+          <span class="status-badge status-${esc(st)}">${esc(labels[st] || st)}</span>
+        </div>
+      `;
+    }).join('');
+  } catch(e){
+    list.innerHTML = '<div class="empty-note">No se pudo consultar el historial en línea en este momento.</div>';
+  }
+}
+
+async function initPublicBooking(){
+  setupIosInstallPrompt();
+  registerPwaServiceWorker();
+  $('#registerForm').addEventListener('submit', handleRegister);
+
+  const ok = await loadPublicShop();
+  if(ok){
+    const cfg = pubState.config || {};
+    const disabled = pubState.shop.public_booking_enabled === false;
+    if(cfg.under_construction === true || disabled){
+      if(disabled && cfg.under_construction !== true){
+        pubState.config.construction_title = 'Reservas pausadas';
+        pubState.config.construction_message = 'Por el momento las reservas online están pausadas. Contáctanos directamente para agendar.';
+      }
+      showConstructionState();
+    } else {
+      await loadPublicCatalog();
+      renderClientOrRegister();
+    }
+  }
+
+  setTimeout(() => $('#pageLoader').classList.add('hidden'), 220);
+}
+
+window.addEventListener('hashchange', () => location.reload());
+initPublicBooking();
+</script>
+</body>
+</html>
