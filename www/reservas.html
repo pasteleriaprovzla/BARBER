@@ -274,6 +274,51 @@ button{cursor:pointer;border:none;background:none}
   border-radius:10px; background:var(--accent-soft); flex-shrink:0;
 }
 
+/* Biometría / Huella & Recuperación */
+.bio-divider{
+  display:flex; align-items:center; gap:10px; margin:14px 0;
+  color:var(--text-muted); font-size:11.5px; text-transform:uppercase; letter-spacing:.08em;
+}
+.bio-divider::before,.bio-divider::after{content:"";flex:1;height:1px;background:var(--border)}
+.bio-btn{
+  width:100%; display:flex; align-items:center; gap:12px; padding:12px 14px;
+  border-radius:15px; background:var(--surface-2);
+  border:1px solid color-mix(in srgb, var(--accent) 42%, var(--border));
+  text-align:left; color:var(--text);
+  transition:transform .12s ease, border-color .16s ease, box-shadow .16s ease;
+}
+.bio-btn:hover{border-color:var(--accent);box-shadow:0 6px 20px var(--accent-soft)}
+.bio-btn:active{transform:scale(.98)}
+.bio-orb{
+  width:40px; height:40px; border-radius:12px; flex-shrink:0;
+  display:grid; place-items:center;
+  background:var(--accent-soft); color:var(--accent);
+  border:1px solid color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.bio-info{flex:1;min-width:0}
+.bio-title{font-size:13.5px;font-weight:700;line-height:1.2}
+.bio-sub{font-size:11.5px;color:var(--text-muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bio-banner{
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  padding:11px 13px; border-radius:16px; margin-bottom:14px;
+  background:linear-gradient(135deg, var(--accent-soft), var(--surface));
+  border:1px solid color-mix(in srgb, var(--accent) 38%, var(--border));
+}
+.bio-banner-actions{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.bio-banner-btn{
+  padding:7px 12px; border-radius:10px; background:var(--accent); color:var(--accent-contrast);
+  font-size:12px; font-weight:700; white-space:nowrap;
+}
+.bio-banner-close{
+  width:26px; height:26px; border-radius:8px; background:var(--surface-2);
+  color:var(--text-muted); font-size:12px; display:grid; place-items:center;
+}
+.bio-badge{
+  display:inline-flex; align-items:center; gap:5px;
+  font-size:11px; font-weight:600; color:var(--success);
+  margin-top:3px;
+}
+
 /* Campos */
 .field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
 .field label{font-size:12px;font-weight:600;color:var(--text-muted)}
@@ -585,21 +630,35 @@ input:focus,textarea:focus,select:focus{
 
   <!-- Contenido principal público -->
   <main id="bookingMain" class="hidden">
-    <!-- Registro único por teléfono -->
+    <!-- Registro único / Inicio de sesión por teléfono o huella -->
     <section id="registerView" class="card hidden">
-      <h2 class="card-title">Registro rápido</h2>
-      <p class="card-sub">Regístrate una sola vez con tu número de teléfono para agendar más rápido y ver tus citas.</p>
-      <form id="registerForm">
+      <h2 class="card-title">Tu cuenta por teléfono</h2>
+      <p class="card-sub">Ingresa tu número para entrar o registrarte. Tu sesión quedará guardada automáticamente en este dispositivo.</p>
+      <form id="registerForm" novalidate>
         <div class="field">
           <label for="regPhone">Número de teléfono / WhatsApp</label>
-          <input type="tel" id="regPhone" required placeholder="Ej: +591 70000000" autocomplete="tel">
+          <input type="tel" id="regPhone" required placeholder="Ej: +591 70000000" autocomplete="tel" inputmode="tel">
         </div>
-        <div class="field">
-          <label for="regName">Tu nombre y apellido</label>
-          <input type="text" id="regName" required placeholder="Ej: Carlos Mendoza" autocomplete="name">
+        <div id="regFoundNotice" class="hidden" style="padding:10px 12px;border-radius:12px;margin-bottom:12px;background:rgba(46,204,113,.12);border:1px solid rgba(46,204,113,.35);color:var(--success);font-size:12.5px;font-weight:600"></div>
+        <div class="field hidden" id="regNameField">
+          <label for="regName">Es tu primera vez aquí · Tu nombre y apellido</label>
+          <input type="text" id="regName" placeholder="Ej: Carlos Mendoza" autocomplete="name">
         </div>
-        <button type="submit" class="btn-primary" id="regSubmitBtn">Continuar a reservas</button>
+        <button type="submit" class="btn-primary" id="regSubmitBtn">Continuar</button>
       </form>
+      <div id="bioLoginWrap" class="hidden">
+        <div class="bio-divider">o acceso biométrico</div>
+        <button type="button" class="bio-btn" id="bioLoginBtn" onclick="loginWithClientBiometric()">
+          <span class="bio-orb" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+          </span>
+          <span class="bio-info">
+            <span class="bio-title">Entrar con huella / Face ID</span>
+            <span class="bio-sub" id="bioLoginSub">Acceso instantáneo si ya la registraste</span>
+          </span>
+          <span style="color:var(--accent);font-weight:700">→</span>
+        </button>
+      </div>
     </section>
 
     <!-- Flujo autenticado por teléfono -->
@@ -608,8 +667,44 @@ input:focus,textarea:focus,select:focus{
         <div class="client-pill-info">
           <div class="client-pill-name" id="clientGreeting">Hola</div>
           <div class="client-pill-phone" id="clientPhoneDisplay">—</div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <div class="bio-badge hidden" id="bioActiveBadge">✓ Huella activada</div>
+            <div class="bio-badge hidden" id="pushActiveBadge">🔔 Alarmas activas</div>
+          </div>
         </div>
-        <button type="button" class="link-btn" onclick="switchClientAccount()">Cambiar número</button>
+        <button type="button" class="link-btn" onclick="switchClientAccount()">Cerrar sesión</button>
+      </div>
+
+      <div id="pushSetupBanner" class="bio-banner hidden">
+        <div class="bio-info">
+          <div class="bio-title">Activa alarmas para tus citas</div>
+          <div class="bio-sub">Te avisamos antes de tu turno con botón para reagendar</div>
+        </div>
+        <div class="bio-banner-actions">
+          <button type="button" class="bio-banner-btn" id="pushActivateBtn" onclick="syncClientPushSubscription(true)">Activar</button>
+          <button type="button" class="bio-banner-close" onclick="dismissPushBanner()" aria-label="Ocultar">✕</button>
+        </div>
+      </div>
+
+      <div id="bioSetupBanner" class="bio-banner hidden">
+        <div class="bio-info">
+          <div class="bio-title">Activa tu huella en 1 toque</div>
+          <div class="bio-sub">Recupera tu cuenta al instante aunque borres datos</div>
+        </div>
+        <div class="bio-banner-actions">
+          <button type="button" class="bio-banner-btn" id="bioActivateBtn" onclick="registerClientBiometric()">Activar</button>
+          <button type="button" class="bio-banner-close" onclick="dismissBioBanner()" aria-label="Ocultar">✕</button>
+        </div>
+      </div>
+
+      <div id="rescheduleBanner" class="bio-banner hidden">
+        <div class="bio-info">
+          <div class="bio-title">Reagendando cita</div>
+          <div class="bio-sub" id="rescheduleBannerSub">Elige tu nuevo día y horario disponible</div>
+        </div>
+        <div class="bio-banner-actions">
+          <button type="button" class="bio-banner-close" onclick="cancelReschedule()" title="Cancelar reagendado" aria-label="Cancelar">✕</button>
+        </div>
       </div>
 
       <div class="tabs">
@@ -674,11 +769,12 @@ input:focus,textarea:focus,select:focus{
 
       <!-- Tab: Confirmación -->
       <div id="tabSuccess" class="card construction-card hidden">
-        <div class="construction-badge">Reserva registrada</div>
-        <h2>¡Cita confirmada!</h2>
+        <div class="construction-badge" id="successBadge">Reserva registrada</div>
+        <h2 id="successTitle">¡Cita confirmada!</h2>
         <p id="successDetail">Tu reserva quedó agendada.</p>
         <div id="paymentInfoBox" class="qr-payment hidden"></div>
         <div style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+          <button type="button" id="successPushBtn" class="btn-primary hidden" onclick="syncClientPushSubscription(true)">🔔 Activar alarma para recordar esta cita</button>
           <a id="successWhatsappBtn" class="btn-primary hidden" target="_blank" rel="noopener">Enviar comprobante / detalle por WhatsApp</a>
           <button type="button" class="btn-secondary" onclick="resetBookingFlow()">Hacer otra reserva</button>
         </div>
@@ -690,6 +786,15 @@ input:focus,textarea:focus,select:focus{
           <h2 class="card-title">Tus citas registradas</h2>
           <p class="card-sub">Historial vinculado a tu número de teléfono.</p>
           <div id="myAppointmentsList" class="option-list"></div>
+        </div>
+        <div class="card">
+          <h2 class="card-title" style="font-size:16px">Acceso rápido y alarmas</h2>
+          <p class="card-sub">Recibe recordatorios antes de tu cita o entra en 1 toque si cambias de celular.</p>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <button type="button" class="btn-secondary hidden" id="minePushBtn" onclick="syncClientPushSubscription(true)">🔔 Activar o sincronizar alarmas push</button>
+            <button type="button" class="btn-secondary" onclick="copyQuickRecoveryLink()">Copiar mi enlace rápido de acceso</button>
+            <button type="button" class="btn-secondary hidden" id="mineBioBtn" onclick="registerClientBiometric()">Registrar o actualizar mi huella</button>
+          </div>
         </div>
       </div>
     </section>
@@ -712,6 +817,7 @@ input:focus,textarea:focus,select:focus{
 <script>
 const SUPABASE_URL = 'https://lzeulzoztkpljvqjdxak.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imx6ZXVsem96dGtwbGp2cWpkeGFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjMxMzMwODIsImV4cCI6MjA3ODcwOTA4Mn0.y_6SZFMPiOBqzxa_jgrhBDMyfQbEELdwnqd0QKJjA6M';
+const VAPID_PUBLIC_KEY = 'BG6AVQtflRY3tbpdf03EkLRnKDUoVoOUD5KyYTmtXaL0mzY0y0cl4Cg6hHv_KUiZ6zAnc3PdnzHSKmesA1LkNo0';
 const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const $ = s => document.querySelector(s);
@@ -738,7 +844,10 @@ const pubState = {
   wizardStep: 0,
   stepTimer: null,
   deferredInstallPrompt: null,
-  manifestBlobUrl: null
+  manifestBlobUrl: null,
+  reschedulingAppointment: null,
+  pendingRescheduleId: '',
+  pendingTab: ''
 };
 
 function showToast(msg, type = 'info'){
@@ -766,16 +875,171 @@ function getStorageKey(){
   return `kamay_public_client_${id}`;
 }
 
+function setSessionCookie(obj){
+  try {
+    const val = encodeURIComponent(JSON.stringify({
+      name: obj.name || '',
+      first_name: obj.first_name || '',
+      last_name: obj.last_name || '',
+      phone: obj.phone || '',
+      digits: obj.digits || ''
+    }));
+    document.cookie = `kamay_client_session=${val}; max-age=31536000; path=/; SameSite=Lax`;
+  } catch(e){}
+}
+
+function getSessionCookie(){
+  try {
+    const match = document.cookie.split('; ').find(c => c.startsWith('kamay_client_session='));
+    if(!match) return null;
+    return JSON.parse(decodeURIComponent(match.split('=')[1]));
+  } catch(e){ return null; }
+}
+
+function openKamayDb(){
+  return new Promise((resolve, reject) => {
+    if(!('indexedDB' in window)) return reject(new Error('no idb'));
+    const req = indexedDB.open('kamay_client_db', 1);
+    req.onupgradeneeded = () => {
+      if(!req.result.objectStoreNames.contains('kv')) req.result.createObjectStore('kv');
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function saveIdbValue(key, val){
+  try {
+    const db = await openKamayDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').put(val, key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch(e){}
+}
+
+async function loadIdbValue(key){
+  try {
+    const db = await openKamayDb();
+    const val = await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readonly');
+      const r = tx.objectStore('kv').get(key);
+      r.onsuccess = () => res(r.result ?? null);
+      r.onerror = () => rej(r.error);
+    });
+    db.close();
+    return val;
+  } catch(e){ return null; }
+}
+
+async function deleteIdbValue(key){
+  try {
+    const db = await openKamayDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction('kv', 'readwrite');
+      tx.objectStore('kv').delete(key);
+      tx.oncomplete = () => res();
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch(e){}
+}
+
+function requestPersistentStorage(){
+  try {
+    if(navigator.storage && typeof navigator.storage.persist === 'function'){
+      navigator.storage.persist().catch(() => {});
+    }
+  } catch(e){}
+}
+
 function saveLocalClient(client){
   pubState.client = client;
-  try { localStorage.setItem(getStorageKey(), JSON.stringify(client)); } catch(e){}
+  const compact = {
+    name: client.name,
+    first_name: client.first_name,
+    last_name: client.last_name,
+    phone: client.phone,
+    digits: client.digits || cleanDigits(client.phone)
+  };
+  try {
+    localStorage.setItem(getStorageKey(), JSON.stringify(client));
+    localStorage.setItem('kamay_global_client', JSON.stringify(compact));
+  } catch(e){}
+  setSessionCookie(compact);
+  saveIdbValue(getStorageKey(), client);
+  saveIdbValue('kamay_global_client', compact);
+  requestPersistentStorage();
 }
 
 function loadLocalClient(){
   try {
     const raw = localStorage.getItem(getStorageKey());
-    return raw ? JSON.parse(raw) : null;
-  } catch(e){ return null; }
+    if(raw) return JSON.parse(raw);
+    const globalRaw = localStorage.getItem('kamay_global_client');
+    if(globalRaw){
+      const g = JSON.parse(globalRaw);
+      if(g?.phone && g?.name) return { ...g, id: null };
+    }
+  } catch(e){}
+  const c = getSessionCookie();
+  if(c?.phone && c?.name) return { ...c, id: null };
+  return null;
+}
+
+async function loadDurableClientBackup(){
+  const perShop = await loadIdbValue(getStorageKey());
+  if(perShop?.phone && perShop?.name) return perShop;
+  const globalBackup = await loadIdbValue('kamay_global_client');
+  if(globalBackup?.phone && globalBackup?.name) return { ...globalBackup, id: null };
+  return null;
+}
+
+function clearLocalClient(){
+  try {
+    localStorage.removeItem(getStorageKey());
+    localStorage.removeItem('kamay_global_client');
+    document.cookie = 'kamay_client_session=; max-age=0; path=/; SameSite=Lax';
+  } catch(e){}
+  deleteIdbValue(getStorageKey());
+  deleteIdbValue('kamay_global_client');
+}
+
+function encodeClientToken(digits){
+  try {
+    return btoa(String(digits || '')).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  } catch(e){ return ''; }
+}
+
+function decodeClientToken(tok){
+  try {
+    const pad = tok.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((tok.length + 3) % 4);
+    return cleanDigits(atob(pad));
+  } catch(e){ return ''; }
+}
+
+function buildRecoveryUrl(phoneOrDigits){
+  const digits = cleanDigits(phoneOrDigits);
+  const base = `${location.origin}${location.pathname}${location.hash || ''}`;
+  if(digits.length < 7) return base;
+  const tok = encodeClientToken(digits);
+  return `${location.origin}${location.pathname}?u=${encodeURIComponent(tok)}${location.hash || ''}`;
+}
+
+async function copyQuickRecoveryLink(){
+  if(!pubState.client?.phone) return;
+  const url = buildRecoveryUrl(pubState.client.digits || pubState.client.phone);
+  try {
+    if(navigator.clipboard?.writeText){
+      await navigator.clipboard.writeText(url);
+      showToast('Enlace personal copiado', 'success');
+      return;
+    }
+  } catch(e){}
+  prompt('Copia y guarda este enlace para entrar en 1 toque:', url);
 }
 
 function isPwaStandalone(){
@@ -1149,25 +1413,630 @@ async function loadPublicCatalog(){
   }
 }
 
-function renderClientOrRegister(){
-  $('#bookingMain').classList.remove('hidden');
-  const saved = loadLocalClient();
-  if(saved && saved.phone && saved.name){
-    pubState.client = saved;
-    enterClientArea();
-  } else {
-    $('#registerView').classList.remove('hidden');
-    $('#clientArea').classList.add('hidden');
+async function findExistingClientInDb(rawPhone){
+  const digits = cleanDigits(rawPhone);
+  if(!pubState.shop?.id || digits.length < 7) return null;
+  const tail = digits.slice(-8);
+  const { data } = await sb.from('clients')
+    .select('id, first_name, last_name, phone, loyalty_visits, loyalty_points, loyalty_level')
+    .eq('barbershop_id', pubState.shop.id)
+    .ilike('phone', `%${tail}%`)
+    .limit(10);
+  if(!data || !data.length) return null;
+  return data.find(c => cleanDigits(c.phone) === digits) || data.find(c => cleanDigits(c.phone).endsWith(tail)) || data[0];
+}
+
+async function syncClientSessionWithShop(saved){
+  try {
+    const existing = await findExistingClientInDb(saved.phone);
+    if(existing){
+      const fullName = [existing.first_name, existing.last_name].filter(Boolean).join(' ') || saved.name;
+      const synced = {
+        id: existing.id,
+        name: fullName,
+        first_name: existing.first_name,
+        last_name: existing.last_name,
+        phone: existing.phone || saved.phone,
+        digits: cleanDigits(existing.phone || saved.phone),
+        loyalty_visits: existing.loyalty_visits || 0
+      };
+      saveLocalClient(synced);
+      return synced;
+    }
+    if(!saved.id && pubState.shop?.id){
+      const parts = String(saved.name || '').trim().split(/\s+/);
+      const { data: inserted } = await sb.from('clients')
+        .insert({
+          barbershop_id: pubState.shop.id,
+          first_name: saved.first_name || parts[0] || 'Cliente',
+          last_name: saved.last_name || parts.slice(1).join(' ') || null,
+          phone: saved.phone
+        })
+        .select('id')
+        .maybeSingle();
+      if(inserted?.id){
+        const linked = { ...saved, id: inserted.id };
+        saveLocalClient(linked);
+        return linked;
+      }
+    }
+  } catch(e){}
+  return saved;
+}
+
+function bufToB64Url(buf){
+  const bytes = new Uint8Array(buf);
+  let bin = '';
+  for(const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function b64UrlToBuf(str){
+  const pad = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+  const bin = atob(pad);
+  const out = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out.buffer;
+}
+
+async function isBiometricSupported(){
+  if(!window.PublicKeyCredential || !window.isSecureContext) return false;
+  try {
+    if(typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function'){
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+    return true;
+  } catch(e){ return false; }
+}
+
+async function getSavedBioMeta(){
+  try {
+    const raw = localStorage.getItem('kamay_bio_meta');
+    if(raw) return JSON.parse(raw);
+  } catch(e){}
+  return await loadIdbValue('kamay_bio_meta');
+}
+
+function saveBioMeta(meta){
+  try { localStorage.setItem('kamay_bio_meta', JSON.stringify(meta)); } catch(e){}
+  saveIdbValue('kamay_bio_meta', meta);
+}
+
+async function updateBiometricUI(){
+  const supported = await isBiometricSupported();
+  const bioMeta = await getSavedBioMeta();
+  const loginWrap = $('#bioLoginWrap');
+  const setupBanner = $('#bioSetupBanner');
+  const badge = $('#bioActiveBadge');
+  const mineBioBtn = $('#mineBioBtn');
+
+  if(loginWrap){
+    loginWrap.classList.toggle('hidden', !supported);
+    if(supported && bioMeta?.name){
+      $('#bioLoginSub').textContent = `Continuar como ${bioMeta.name}`;
+    } else if(supported){
+      $('#bioLoginSub').textContent = 'Acceso instantáneo si ya la registraste';
+    }
+  }
+
+  const currentDigits = cleanDigits(pubState.client?.phone);
+  const isRegisteredForCurrent = Boolean(bioMeta?.credId && currentDigits && bioMeta.digits === currentDigits);
+
+  if(badge) badge.classList.toggle('hidden', !isRegisteredForCurrent);
+  if(mineBioBtn) mineBioBtn.classList.toggle('hidden', !supported);
+
+  if(setupBanner){
+    let dismissed = false;
+    try { dismissed = localStorage.getItem('kamay_bio_dismissed') === '1'; } catch(e){}
+    const showBanner = Boolean(supported && pubState.client && !isRegisteredForCurrent && !dismissed);
+    setupBanner.classList.toggle('hidden', !showBanner);
   }
 }
 
+function dismissBioBanner(){
+  $('#bioSetupBanner')?.classList.add('hidden');
+  try { localStorage.setItem('kamay_bio_dismissed', '1'); } catch(e){}
+}
+
+async function registerClientBiometric(){
+  const supported = await isBiometricSupported();
+  if(!supported){
+    showToast('Tu dispositivo o navegador no soporta huella web (requiere HTTPS)', 'error');
+    return;
+  }
+  if(!pubState.client?.phone){
+    showToast('Primero inicia sesión con tu teléfono', 'error');
+    return;
+  }
+
+  const btn = $('#bioActivateBtn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Activando...'; }
+
+  const digits = cleanDigits(pubState.client.phone);
+  const userHandle = new TextEncoder().encode(`kamay:${digits}`);
+  const buildOpts = (residentMode) => ({
+    publicKey: {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rp: { name: 'KAMAY Reservas', id: location.hostname || 'localhost' },
+      user: {
+        id: userHandle,
+        name: pubState.client.phone,
+        displayName: pubState.client.name || pubState.client.phone
+      },
+      pubKeyCredParams: [
+        { type: 'public-key', alg: -7 },
+        { type: 'public-key', alg: -257 }
+      ],
+      authenticatorSelection: {
+        authenticatorAttachment: 'platform',
+        userVerification: 'required',
+        residentKey: residentMode,
+        requireResidentKey: residentMode === 'required'
+      },
+      timeout: 60000,
+      attestation: 'none'
+    }
+  });
+
+  try {
+    let cred;
+    try {
+      cred = await navigator.credentials.create(buildOpts('required'));
+    } catch(firstErr){
+      if(firstErr?.name === 'NotSupportedError' || firstErr?.name === 'ConstraintError'){
+        cred = await navigator.credentials.create(buildOpts('preferred'));
+      } else {
+        throw firstErr;
+      }
+    }
+    if(!cred) return;
+    saveBioMeta({
+      credId: bufToB64Url(cred.rawId),
+      digits,
+      phone: pubState.client.phone,
+      name: pubState.client.name
+    });
+    try { localStorage.removeItem('kamay_bio_dismissed'); } catch(e){}
+    showToast('¡Huella registrada! Ya puedes entrar en 1 toque', 'success');
+    updateBiometricUI();
+  } catch(err){
+    console.warn('Biometric register error:', err);
+    const msg = err?.name === 'NotAllowedError'
+      ? 'Registro de huella cancelado'
+      : 'No se pudo activar la huella en este dispositivo';
+    showToast(msg, 'error');
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = 'Activar'; }
+  }
+}
+
+async function loginWithClientBiometric(){
+  const supported = await isBiometricSupported();
+  if(!supported){
+    showToast('Huella no disponible en este navegador', 'error');
+    return;
+  }
+
+  const btn = $('#bioLoginBtn');
+  if(btn) btn.style.opacity = '.7';
+  const bioMeta = await getSavedBioMeta();
+
+  try {
+    const publicKey = {
+      challenge: crypto.getRandomValues(new Uint8Array(32)),
+      rpId: location.hostname || undefined,
+      userVerification: 'required',
+      timeout: 60000
+    };
+    if(bioMeta?.credId){
+      publicKey.allowCredentials = [{ type: 'public-key', id: b64UrlToBuf(bioMeta.credId) }];
+    }
+
+    let assertion;
+    try {
+      assertion = await navigator.credentials.get({ publicKey });
+    } catch(err){
+      // Si la credencial local ya no coincide (ej. borrado parcial), intentamos discoverable passkey
+      if(publicKey.allowCredentials && (err?.name === 'InvalidStateError' || err?.name === 'NotFoundError')){
+        delete publicKey.allowCredentials;
+        assertion = await navigator.credentials.get({ publicKey });
+      } else {
+        throw err;
+      }
+    }
+    if(!assertion) return;
+
+    let digits = '';
+    if(assertion.response?.userHandle){
+      const decoded = new TextDecoder().decode(assertion.response.userHandle);
+      if(decoded.startsWith('kamay:')) digits = cleanDigits(decoded.slice(6));
+    }
+    if(!digits && bioMeta?.digits) digits = bioMeta.digits;
+
+    let clientObj = null;
+    if(digits){
+      const existing = await findExistingClientInDb(digits);
+      if(existing){
+        const fullName = [existing.first_name, existing.last_name].filter(Boolean).join(' ') || bioMeta?.name || 'Cliente';
+        clientObj = {
+          id: existing.id,
+          name: fullName,
+          first_name: existing.first_name,
+          last_name: existing.last_name,
+          phone: existing.phone || bioMeta?.phone || digits,
+          digits: cleanDigits(existing.phone || digits),
+          loyalty_visits: existing.loyalty_visits || 0
+        };
+      } else if(bioMeta?.name){
+        clientObj = { id: null, name: bioMeta.name, phone: bioMeta.phone || digits, digits };
+      }
+    }
+
+    if(!clientObj){
+      showToast('No encontramos tu cuenta asociada. Ingresa tu número una vez.', 'info');
+      $('#regPhone')?.focus();
+      return;
+    }
+
+    saveLocalClient(clientObj);
+    saveBioMeta({
+      credId: bufToB64Url(assertion.rawId),
+      digits: clientObj.digits,
+      phone: clientObj.phone,
+      name: clientObj.name
+    });
+    showToast(`¡Bienvenido de nuevo, ${clientObj.name}!`, 'success');
+    enterClientArea();
+  } catch(err){
+    console.warn('Biometric login error:', err);
+    if(err?.name === 'NotAllowedError'){
+      showToast('No se detectó huella guardada o fue cancelado', 'info');
+    } else {
+      showToast('Usa tu número de teléfono para iniciar sesión', 'info');
+    }
+  } finally {
+    if(btn) btn.style.opacity = '1';
+  }
+}
+
+function isPushSupported(){
+  return Boolean('serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window && window.isSecureContext);
+}
+
+async function getCurrentPushSubscription(){
+  if(!isPushSupported()) return null;
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    return await reg.pushManager.getSubscription();
+  } catch(e){ return null; }
+}
+
+async function savePushSubscriptionToDb(sub){
+  if(!sub || !pubState.shop?.id || !pubState.client?.phone) return false;
+  const json = sub.toJSON ? sub.toJSON() : {};
+  const p256dh = json.keys?.p256dh || '';
+  const auth = json.keys?.auth || '';
+  if(!sub.endpoint || !p256dh || !auth) return false;
+
+  const digits = cleanDigits(pubState.client.phone);
+  try {
+    const { error } = await sb.from('client_push_subscriptions').upsert({
+      barbershop_id: pubState.shop.id,
+      client_id: pubState.client.id || null,
+      client_phone: pubState.client.phone,
+      client_digits: digits,
+      endpoint: sub.endpoint,
+      p256dh,
+      auth,
+      user_agent: navigator.userAgent.slice(0, 220),
+      active: true,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'endpoint' });
+    if(error) throw error;
+    try { localStorage.setItem('kamay_push_synced_digits', digits); } catch(e){}
+    return true;
+  } catch(err){
+    console.warn('No se pudo guardar suscripción push en Supabase:', err);
+    return false;
+  }
+}
+
+async function syncClientPushSubscription(interactive = false){
+  if(!isPushSupported()){
+    if(interactive) showToast('Las alarmas push requieren navegador compatible en HTTPS', 'info');
+    return false;
+  }
+  if(!pubState.shop?.id || !pubState.client?.phone) return false;
+
+  const btn = $('#pushActivateBtn');
+  if(interactive && btn){ btn.disabled = true; btn.textContent = 'Activando...'; }
+
+  try {
+    let perm = Notification.permission;
+    if(perm === 'default'){
+      if(!interactive) return false;
+      perm = await Notification.requestPermission();
+    }
+    if(perm !== 'granted'){
+      if(interactive) showToast('Permiso de notificaciones bloqueado en tu navegador', 'error');
+      updatePushUI();
+      return false;
+    }
+
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if(!sub){
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: new Uint8Array(b64UrlToBuf(VAPID_PUBLIC_KEY))
+      });
+    }
+    const saved = await savePushSubscriptionToDb(sub);
+    if(interactive){
+      if(saved){
+        showToast('¡Alarmas activadas! Te avisaremos antes de tu cita', 'success');
+      } else {
+        showToast('Permiso otorgado. Ejecuta el SQL en Supabase para vincular envíos.', 'info');
+      }
+    }
+    updatePushUI();
+    return saved;
+  } catch(err){
+    console.warn('Error suscribiendo Web Push:', err);
+    if(interactive) showToast('No se pudieron activar las notificaciones en este dispositivo', 'error');
+    return false;
+  } finally {
+    if(interactive && btn){ btn.disabled = false; btn.textContent = 'Activar'; }
+  }
+}
+
+async function updatePushUI(){
+  const supported = isPushSupported();
+  const setupBanner = $('#pushSetupBanner');
+  const activeBadge = $('#pushActiveBadge');
+  const minePushBtn = $('#minePushBtn');
+  const successPushBtn = $('#successPushBtn');
+
+  if(!supported){
+    setupBanner?.classList.add('hidden');
+    activeBadge?.classList.add('hidden');
+    minePushBtn?.classList.add('hidden');
+    successPushBtn?.classList.add('hidden');
+    return;
+  }
+
+  const sub = await getCurrentPushSubscription();
+  const perm = Notification.permission;
+  const active = Boolean(sub && perm === 'granted');
+
+  if(activeBadge) activeBadge.classList.toggle('hidden', !active);
+  if(minePushBtn){
+    minePushBtn.classList.toggle('hidden', perm === 'denied');
+    minePushBtn.textContent = active ? '🔔 Sincronizar alarmas push' : '🔔 Activar alarmas push para mis citas';
+  }
+  if(successPushBtn){
+    successPushBtn.classList.toggle('hidden', active || perm === 'denied');
+  }
+
+  if(setupBanner){
+    let dismissed = false;
+    try { dismissed = localStorage.getItem('kamay_push_dismissed') === '1'; } catch(e){}
+    const showBanner = Boolean(pubState.client && !active && perm !== 'denied' && !dismissed);
+    setupBanner.classList.toggle('hidden', !showBanner);
+  }
+}
+
+function dismissPushBanner(){
+  $('#pushSetupBanner')?.classList.add('hidden');
+  try { localStorage.setItem('kamay_push_dismissed', '1'); } catch(e){}
+}
+
+function cancelReschedule(){
+  pubState.reschedulingAppointment = null;
+  $('#rescheduleBanner')?.classList.add('hidden');
+  $('#confirmBookingBtn').textContent = 'Confirmar reserva';
+  pubState.wizardStep = 0;
+  renderBookingForm();
+  renderWizardStep('none');
+}
+
+async function startRescheduleById(appointmentId){
+  if(!appointmentId || !pubState.shop?.id || !pubState.client) return;
+  try {
+    const { data: appt, error } = await sb
+      .from('appointments')
+      .select('id, barbershop_id, client_id, client_phone, service_id, barber_id, appointment_date, appointment_time, status, notes')
+      .eq('id', appointmentId)
+      .eq('barbershop_id', pubState.shop.id)
+      .maybeSingle();
+
+    if(error || !appt){
+      showToast('No encontramos esa cita para reagendar', 'error');
+      return;
+    }
+    if(['completed', 'cancelled'].includes(appt.status)){
+      showToast('Esta cita ya fue completada o cancelada', 'info');
+      switchTab('mine');
+      return;
+    }
+
+    pubState.reschedulingAppointment = appt;
+    if(appt.service_id) pubState.selectedServiceId = appt.service_id;
+    const matchBarber = pubState.barbers.find(b =>
+      String(b.id) === String(appt.barber_id) || String(b.profile_id || '') === String(appt.barber_id || '')
+    );
+    pubState.selectedBarberId = matchBarber ? String(matchBarber.id) : '';
+    pubState.selectedDate = ymd(new Date());
+    pubState.selectedTime = '';
+
+    const svc = pubState.services.find(s => String(s.id) === String(appt.service_id));
+    const oldTime = String(appt.appointment_time || '').slice(0, 5);
+    $('#rescheduleBannerSub').textContent = `Cita actual: ${appt.appointment_date} a las ${oldTime}${svc ? ` · ${svc.name}` : ''}. Elige el nuevo horario.`;
+    $('#rescheduleBanner').classList.remove('hidden');
+    $('#confirmBookingBtn').textContent = 'Confirmar nuevo horario';
+
+    $('#tabMine')?.classList.add('hidden');
+    $('#tabSuccess')?.classList.add('hidden');
+    $('#tabBook')?.classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === 'book'));
+
+    const steps = getWizardSteps();
+    const dtIdx = steps.indexOf('datetime');
+    pubState.wizardStep = dtIdx >= 0 ? dtIdx : 0;
+    renderBookingForm();
+    renderWizardStep('none');
+  } catch(e){
+    showToast('No se pudo abrir el reagendado', 'error');
+  }
+}
+
+async function handlePendingNotificationActions(){
+  if(pubState.pendingRescheduleId){
+    const id = pubState.pendingRescheduleId;
+    pubState.pendingRescheduleId = '';
+    await startRescheduleById(id);
+    return;
+  }
+  if(pubState.pendingTab === 'mine'){
+    pubState.pendingTab = '';
+    switchTab('mine');
+  }
+}
+
+async function resolveRecoveryFromUrl(){
+  try {
+    const params = new URLSearchParams(location.search);
+    const rId = params.get('reschedule');
+    const tName = params.get('tab');
+    if(rId) pubState.pendingRescheduleId = rId;
+    if(tName) pubState.pendingTab = tName;
+
+    const u = params.get('u');
+    const c = params.get('c');
+    const digits = u ? decodeClientToken(u) : cleanDigits(c);
+    let restored = null;
+
+    if(digits && digits.length >= 7){
+      const existing = await findExistingClientInDb(digits);
+      if(existing){
+        const fullName = [existing.first_name, existing.last_name].filter(Boolean).join(' ') || 'Cliente';
+        restored = {
+          id: existing.id,
+          name: fullName,
+          first_name: existing.first_name,
+          last_name: existing.last_name,
+          phone: existing.phone || digits,
+          digits: cleanDigits(existing.phone || digits),
+          loyalty_visits: existing.loyalty_visits || 0
+        };
+        saveLocalClient(restored);
+      }
+    }
+
+    if(u || c || rId || tName){
+      params.delete('u');
+      params.delete('c');
+      params.delete('reschedule');
+      params.delete('tab');
+      const qs = params.toString();
+      history.replaceState(null, '', `${location.pathname}${qs ? '?' + qs : ''}${location.hash || ''}`);
+    }
+    return restored;
+  } catch(e){}
+  return null;
+}
+
+async function renderClientOrRegister(){
+  $('#bookingMain').classList.remove('hidden');
+  let saved = await resolveRecoveryFromUrl();
+  if(!saved) saved = loadLocalClient();
+  if(!saved) saved = await loadDurableClientBackup();
+
+  if(saved && saved.phone && saved.name){
+    saveLocalClient(saved);
+    pubState.client = saved;
+    enterClientArea();
+    const synced = await syncClientSessionWithShop(saved);
+    if(synced && pubState.client){
+      pubState.client = synced;
+      updateClientHeaderPill();
+    }
+    syncClientPushSubscription(false);
+    await handlePendingNotificationActions();
+  } else {
+    $('#registerView').classList.remove('hidden');
+    $('#clientArea').classList.add('hidden');
+    resetRegisterFormState();
+  }
+  updateBiometricUI();
+}
+
+function resetRegisterFormState(){
+  pubState.matchedExistingClient = null;
+  pubState.phoneCheckedForDigits = '';
+  $('#regFoundNotice')?.classList.add('hidden');
+  $('#regNameField')?.classList.add('hidden');
+  if($('#regName')){
+    $('#regName').readOnly = false;
+    $('#regName').value = '';
+  }
+  if($('#regSubmitBtn')) $('#regSubmitBtn').textContent = 'Continuar';
+}
+
+function updateClientHeaderPill(){
+  if(!pubState.client) return;
+  $('#clientGreeting').textContent = `Hola, ${pubState.client.name}`;
+  const visits = Number(pubState.client.loyalty_visits) || 0;
+  const visitsTxt = visits > 0 ? ` · ${visits} ${visits===1?'visita':'visitas'}` : '';
+  $('#clientPhoneDisplay').textContent = `Sesión iniciada · ${pubState.client.phone}${visitsTxt}`;
+  updateBiometricUI();
+}
+
 function switchClientAccount(){
-  try { localStorage.removeItem(getStorageKey()); } catch(e){}
+  if(!confirm('¿Cerrar sesión en este dispositivo? Podrás volver a entrar con tu huella o tu número de teléfono.')) return;
+  clearLocalClient();
   pubState.client = null;
+  resetRegisterFormState();
+  if($('#regPhone')) $('#regPhone').value = '';
   $('#heroHeader').classList.remove('compact');
   $('#clientArea').classList.add('hidden');
   $('#registerView').classList.remove('hidden');
+  updateBiometricUI();
   $('#regPhone').focus();
+}
+
+let phoneLookupTimer = null;
+function onRegPhoneInput(){
+  clearTimeout(phoneLookupTimer);
+  const rawPhone = $('#regPhone').value.trim();
+  const digits = cleanDigits(rawPhone);
+  pubState.matchedExistingClient = null;
+  pubState.phoneCheckedForDigits = '';
+  $('#regFoundNotice').classList.add('hidden');
+  $('#regNameField').classList.add('hidden');
+  $('#regName').readOnly = false;
+  $('#regSubmitBtn').textContent = 'Continuar';
+
+  if(digits.length < 7) return;
+  phoneLookupTimer = setTimeout(async () => {
+    try {
+      const existing = await findExistingClientInDb(rawPhone);
+      if(cleanDigits($('#regPhone').value) !== digits) return;
+      pubState.phoneCheckedForDigits = digits;
+      if(existing){
+        pubState.matchedExistingClient = existing;
+        const fullName = [existing.first_name, existing.last_name].filter(Boolean).join(' ');
+        if(fullName) $('#regName').value = fullName;
+        const visits = Number(existing.loyalty_visits) || 0;
+        $('#regFoundNotice').textContent = `✓ ¡Hola ${fullName || 'de nuevo'}! Cuenta encontrada${visits ? ` (${visits} ${visits===1?'visita':'visitas'})` : ''}`;
+        $('#regFoundNotice').classList.remove('hidden');
+        $('#regNameField').classList.add('hidden');
+        $('#regSubmitBtn').textContent = 'Entrar con mi cuenta';
+      } else {
+        $('#regNameField').classList.remove('hidden');
+        $('#regSubmitBtn').textContent = 'Crear cuenta y reservar';
+      }
+    } catch(e){}
+  }, 280);
 }
 
 async function handleRegister(e){
@@ -1179,43 +2048,68 @@ async function handleRegister(e){
     showToast('Ingresa un número de teléfono válido', 'error');
     return;
   }
-  if(rawName.length < 2){
-    showToast('Ingresa tu nombre completo', 'error');
-    return;
-  }
 
   const btn = $('#regSubmitBtn');
   btn.disabled = true;
-  btn.textContent = 'Registrando...';
+  btn.textContent = 'Verificando número...';
 
   try {
+    let existing = pubState.matchedExistingClient;
+    if(!existing && pubState.phoneCheckedForDigits !== digits){
+      existing = await findExistingClientInDb(rawPhone);
+      pubState.phoneCheckedForDigits = digits;
+    }
+
+    if(existing){
+      const fullName = [existing.first_name, existing.last_name].filter(Boolean).join(' ') || rawName || 'Cliente';
+      saveLocalClient({
+        id: existing.id,
+        name: fullName,
+        first_name: existing.first_name,
+        last_name: existing.last_name,
+        phone: existing.phone || rawPhone,
+        digits: cleanDigits(existing.phone || rawPhone),
+        loyalty_visits: existing.loyalty_visits || 0
+      });
+      showToast(`¡Bienvenido de nuevo, ${fullName}!`, 'success');
+      enterClientArea();
+      return;
+    }
+
+    // Número nuevo: si aún no se mostraba el campo de nombre, pedirlo ahora en el siguiente paso
+    if($('#regNameField').classList.contains('hidden')){
+      $('#regNameField').classList.remove('hidden');
+      btn.disabled = false;
+      btn.textContent = 'Crear cuenta y reservar';
+      showToast('Número nuevo: escribe tu nombre para continuar', 'info');
+      $('#regName').focus();
+      return;
+    }
+
+    if(rawName.length < 2){
+      btn.disabled = false;
+      btn.textContent = 'Crear cuenta y reservar';
+      showToast('Ingresa tu nombre y apellido', 'error');
+      $('#regName').focus();
+      return;
+    }
+
+    btn.textContent = 'Creando cuenta...';
     const parts = rawName.split(/\s+/);
     const firstName = parts[0];
     const lastName = parts.slice(1).join(' ') || null;
     let clientId = null;
 
-    // Buscar si ya existe por teléfono en esta barbería
-    const { data: existing } = await sb.from('clients')
-      .select('id, first_name, last_name, phone')
-      .eq('barbershop_id', pubState.shop.id)
-      .ilike('phone', `%${digits.slice(-8)}%`)
-      .limit(1)
+    const { data: inserted, error: insErr } = await sb.from('clients')
+      .insert({
+        barbershop_id: pubState.shop.id,
+        first_name: firstName,
+        last_name: lastName,
+        phone: rawPhone
+      })
+      .select('id')
       .maybeSingle();
-
-    if(existing){
-      clientId = existing.id;
-    } else {
-      const { data: inserted, error: insErr } = await sb.from('clients')
-        .insert({
-          barbershop_id: pubState.shop.id,
-          first_name: firstName,
-          last_name: lastName,
-          phone: rawPhone
-        })
-        .select('id')
-        .maybeSingle();
-      if(!insErr && inserted) clientId = inserted.id;
-    }
+    if(!insErr && inserted) clientId = inserted.id;
 
     saveLocalClient({
       id: clientId,
@@ -1223,17 +2117,28 @@ async function handleRegister(e){
       first_name: firstName,
       last_name: lastName,
       phone: rawPhone,
-      digits
+      digits,
+      loyalty_visits: 0
     });
-    showToast('¡Registro completado!', 'success');
+    showToast('¡Cuenta creada y sesión iniciada!', 'success');
     enterClientArea();
   } catch(err){
     console.warn('Registro local fallback:', err);
-    saveLocalClient({ id: null, name: rawName, phone: rawPhone, digits });
-    enterClientArea();
+    if(rawName.length >= 2){
+      saveLocalClient({ id: null, name: rawName, phone: rawPhone, digits });
+      enterClientArea();
+    } else {
+      $('#regNameField').classList.remove('hidden');
+      showToast('Escribe tu nombre para continuar', 'info');
+      $('#regName').focus();
+    }
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Continuar a reservas';
+    if($('#clientArea').classList.contains('hidden')){
+      btn.textContent = pubState.matchedExistingClient
+        ? 'Entrar con mi cuenta'
+        : ($('#regNameField').classList.contains('hidden') ? 'Continuar' : 'Crear cuenta y reservar');
+    }
   }
 }
 
@@ -1241,11 +2146,13 @@ function enterClientArea(){
   $('#registerView').classList.add('hidden');
   $('#clientArea').classList.remove('hidden');
   $('#heroHeader').classList.add('compact');
-  $('#clientGreeting').textContent = `Hola, ${pubState.client.name}`;
-  $('#clientPhoneDisplay').textContent = pubState.client.phone;
+  updateClientHeaderPill();
+  updatePushUI();
+  syncClientPushSubscription(false);
   pubState.wizardStep = 0;
   renderBookingForm();
   renderWizardStep('none');
+  handlePendingNotificationActions();
 }
 
 function getWizardSteps(){
@@ -1626,11 +2533,16 @@ function renderSummary(){
     ? new Date(pubState.selectedDate + 'T00:00:00').toLocaleDateString('es', { weekday:'short', day:'numeric', month:'short' })
     : '—';
 
+  const prevInfo = pubState.reschedulingAppointment
+    ? `<div class="summary-row"><span>Horario anterior</span><strong style="text-decoration:line-through;color:var(--text-muted)">${esc(pubState.reschedulingAppointment.appointment_date)} · ${esc(String(pubState.reschedulingAppointment.appointment_time || '').slice(0,5))}</strong></div>`
+    : '';
+
   $('#bookingSummary').innerHTML = `
     <div class="summary-row"><span>Servicio</span><strong>${esc(svc?.name || 'Selecciona uno')}</strong></div>
     ${pubState.config.show_barbers !== false && pubState.barbers.length ? `<div class="summary-row"><span>Barbero</span><strong>${esc(barb?.full_name || 'Cualquiera disponible')}</strong></div>` : ''}
-    <div class="summary-row"><span>Fecha</span><strong>${esc(dateLabel)}</strong></div>
-    <div class="summary-row"><span>Hora</span><strong>${esc(pubState.selectedTime || 'Selecciona una')}</strong></div>
+    ${prevInfo}
+    <div class="summary-row"><span>${pubState.reschedulingAppointment ? 'Nueva fecha' : 'Fecha'}</span><strong>${esc(dateLabel)}</strong></div>
+    <div class="summary-row"><span>${pubState.reschedulingAppointment ? 'Nueva hora' : 'Hora'}</span><strong>${esc(pubState.selectedTime || 'Selecciona una')}</strong></div>
     ${showPrices && svc ? `<div class="summary-row"><span>Total</span><strong>${currency ? currency + ' ' : '$'}${Number(svc.price || 0).toFixed(0)}</strong></div>` : ''}
   `;
 }
@@ -1642,14 +2554,33 @@ async function submitBooking(){
     showToast('Selecciona fecha y horario', 'error'); return;
   }
 
+  const isReschedule = Boolean(pubState.reschedulingAppointment?.id);
   const btn = $('#confirmBookingBtn');
   btn.disabled = true;
-  btn.textContent = 'Agendando...';
+  btn.textContent = isReschedule ? 'Reagendando...' : 'Agendando...';
 
   const barb = pubState.barbers.find(b => String(b.id) === String(pubState.selectedBarberId));
   const notes = $('#bookingNotes').value.trim() || null;
 
   try {
+    if(isReschedule){
+      const { error: rpcErr } = await sb.rpc('public_reschedule_appointment', {
+        p_appointment_id: pubState.reschedulingAppointment.id,
+        p_barbershop_id: pubState.shop.id,
+        p_client_digits: pubState.client.digits || cleanDigits(pubState.client.phone),
+        p_new_date: pubState.selectedDate,
+        p_new_time: pubState.selectedTime + ':00',
+        p_new_barber_id: barb ? (barb.profile_id || barb.id) : null,
+        p_notes: notes
+      });
+      if(rpcErr) throw rpcErr;
+      pubState.reschedulingAppointment = null;
+      $('#rescheduleBanner')?.classList.add('hidden');
+      showSuccessScreen(svc, barb, true, true);
+      syncClientPushSubscription(false);
+      return;
+    }
+
     // Asegurar registro del cliente si no tenía ID en DB
     if(!pubState.client.id){
       const { data: insertedClient } = await sb.from('clients')
@@ -1693,26 +2624,29 @@ async function submitBooking(){
     }
     if(error) throw error;
 
-    showSuccessScreen(svc, barb, true);
+    showSuccessScreen(svc, barb, true, false);
+    syncClientPushSubscription(false);
   } catch(err){
-    console.warn('No se pudo insertar directo en Supabase:', err);
-    showSuccessScreen(svc, barb, false);
+    console.warn('No se pudo insertar/reagendar directo en Supabase:', err);
+    showSuccessScreen(svc, barb, false, isReschedule);
   } finally {
     btn.disabled = false;
-    btn.textContent = 'Confirmar reserva';
+    btn.textContent = pubState.reschedulingAppointment ? 'Confirmar nuevo horario' : 'Confirmar reserva';
   }
 }
 
-function showSuccessScreen(svc, barb, savedInDb){
+function showSuccessScreen(svc, barb, savedInDb, wasRescheduled = false){
   $('#tabBook').classList.add('hidden');
   $('#tabMine').classList.add('hidden');
   $('#tabSuccess').classList.remove('hidden');
 
   const dateLabel = new Date(pubState.selectedDate + 'T00:00:00').toLocaleDateString('es', { weekday:'long', day:'numeric', month:'long' });
   const barbText = barb ? ` con ${barb.full_name}` : '';
+  $('#successBadge').textContent = wasRescheduled ? 'Cita reagendada' : 'Reserva registrada';
+  $('#successTitle').textContent = wasRescheduled ? '¡Horario actualizado!' : '¡Cita confirmada!';
   $('#successDetail').textContent = savedInDb
-    ? `${pubState.client.name}, tu cita de ${svc.name}${barbText} quedó agendada para el ${dateLabel} a las ${pubState.selectedTime}.`
-    : `Tu solicitud de ${svc.name}${barbText} para el ${dateLabel} a las ${pubState.selectedTime} está lista. Envíala por WhatsApp para confirmarla al instante.`;
+    ? `${pubState.client.name}, tu cita de ${svc.name}${barbText} quedó ${wasRescheduled ? 'reagendada' : 'agendada'} para el ${dateLabel} a las ${pubState.selectedTime}.`
+    : `Tu solicitud ${wasRescheduled ? 'de reagendado ' : ''}de ${svc.name}${barbText} para el ${dateLabel} a las ${pubState.selectedTime} está lista. Envíala por WhatsApp para confirmarla al instante.`;
 
   const payBox = $('#paymentInfoBox');
   if(pubState.shop?.payment_qr_url || pubState.shop?.payment_instructions){
@@ -1726,11 +2660,16 @@ function showSuccessScreen(svc, barb, savedInDb){
     payBox.classList.add('hidden');
   }
 
+  updatePushUI();
+
   const shopDigits = cleanDigits(pubState.shop?.phone);
   const waBtn = $('#successWhatsappBtn');
   if(shopDigits){
-    const msg = `Hola ${pubState.shop.name || 'la barbería'} 👋 Soy ${pubState.client.name} (${pubState.client.phone}). Acabo de reservar ${svc.name}${barbText} el ${pubState.selectedDate} a las ${pubState.selectedTime}.`;
+    const quickLink = buildRecoveryUrl(pubState.client.digits || pubState.client.phone);
+    const verb = wasRescheduled ? 'Acabo de reagendar mi cita de' : 'Acabo de reservar';
+    const msg = `Hola ${pubState.shop.name || 'la barbería'} 👋 Soy ${pubState.client.name} (${pubState.client.phone}). ${verb} ${svc.name}${barbText} para el ${pubState.selectedDate} a las ${pubState.selectedTime}.\n\nMi acceso rápido: ${quickLink}`;
     waBtn.href = `https://wa.me/${shopDigits}?text=${encodeURIComponent(msg)}`;
+    waBtn.textContent = wasRescheduled ? 'Avisar cambio por WhatsApp' : 'Enviar comprobante / detalle por WhatsApp';
     waBtn.classList.remove('hidden');
   } else {
     waBtn.classList.add('hidden');
@@ -1738,6 +2677,9 @@ function showSuccessScreen(svc, barb, savedInDb){
 }
 
 function resetBookingFlow(){
+  pubState.reschedulingAppointment = null;
+  $('#rescheduleBanner')?.classList.add('hidden');
+  $('#confirmBookingBtn').textContent = 'Confirmar reserva';
   pubState.selectedTime = '';
   pubState.wizardStep = 0;
   $('#bookingNotes').value = '';
@@ -1775,13 +2717,17 @@ async function loadMyAppointments(){
       const svc = pubState.services.find(s => String(s.id) === String(a.service_id));
       const d = a.appointment_date ? new Date(a.appointment_date + 'T00:00:00').toLocaleDateString('es', { day:'numeric', month:'short' }) : '';
       const st = a.status || 'pending';
+      const canReschedule = st === 'pending' || st === 'confirmed';
       return `
         <div class="option-item" style="cursor:default">
           <div>
             <div class="option-name">${esc(svc?.name || 'Reserva')}</div>
             <div class="option-meta">${esc(d)} · ${esc(String(a.appointment_time || '').slice(0,5))}</div>
           </div>
-          <span class="status-badge status-${esc(st)}">${esc(labels[st] || st)}</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            ${canReschedule ? `<button type="button" class="link-btn" onclick="startRescheduleById('${a.id}')">Reagendar</button>` : ''}
+            <span class="status-badge status-${esc(st)}">${esc(labels[st] || st)}</span>
+          </div>
         </div>
       `;
     }).join('');
@@ -1812,7 +2758,7 @@ async function bootForCurrentUrl(){
       showConstructionState();
     } else {
       await loadPublicCatalog();
-      renderClientOrRegister();
+      await renderClientOrRegister();
     }
   }
   setTimeout(() => $('#pageLoader').classList.add('hidden'), 200);
@@ -1821,7 +2767,19 @@ async function bootForCurrentUrl(){
 async function initPublicBooking(){
   setupIosInstallPrompt();
   registerPwaServiceWorker();
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.addEventListener('message', event => {
+      const msg = event.data || {};
+      if(msg.type === 'KAMAY_RESCHEDULE' && msg.data?.appointmentId){
+        startRescheduleById(msg.data.appointmentId);
+      } else if(msg.type === 'KAMAY_OPEN_APPOINTMENTS'){
+        switchTab('mine');
+      }
+    });
+  }
   $('#registerForm').addEventListener('submit', handleRegister);
+  const regPhone = $('#regPhone');
+  if(regPhone) regPhone.addEventListener('input', onRegPhoneInput);
   const searchInput = $('#shopSearchInput');
   if(searchInput) searchInput.addEventListener('input', e => renderDirectoryList(e.target.value));
   await bootForCurrentUrl();
