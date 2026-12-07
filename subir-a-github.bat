@@ -23,7 +23,7 @@ if not errorlevel 1 (
 
 if exist ".git" goto :CHECK_REMOTE
 
-echo [1/4] Configuracion inicial de Git (solo se hace una vez)...
+echo [1/6] Configuracion inicial de Git (solo se hace una vez)...
 git init -b main
 if errorlevel 1 (
     echo [ERROR] No se pudo inicializar Git.
@@ -55,7 +55,7 @@ if errorlevel 1 (
 
 git remote add origin "%REPO_URL%"
 echo.
-echo [2/4] Conectando con GitHub (%REPO_URL%)...
+echo [2/6] Conectando con GitHub (%REPO_URL%)...
 git fetch origin >nul 2>&1
 
 set "TARGET_BRANCH=main"
@@ -76,7 +76,7 @@ set "CUR_BRANCH="
 for /f "delims=" %%B in ('git rev-parse --abbrev-ref HEAD 2^>nul') do set "CUR_BRANCH=%%B"
 if "%CUR_BRANCH%"=="" set "CUR_BRANCH=main"
 
-echo [3/4] Preparando archivos modificados...
+echo [3/6] Preparando archivos modificados...
 git add -A
 
 git diff --cached --quiet
@@ -95,9 +95,9 @@ if errorlevel 1 (
 )
 
 :PUSH_CHANGES
-echo [4/4] Subiendo a GitHub (rama: %CUR_BRANCH%)...
+echo [4/6] Subiendo a GitHub (rama: %CUR_BRANCH%)...
 git push -u origin "%CUR_BRANCH%"
-if not errorlevel 1 goto :SUCCESS
+if not errorlevel 1 goto :WAIT_AND_DOWNLOAD
 
 echo.
 echo [AVISO] El servidor tenia cambios mas recientes. Sincronizando...
@@ -115,11 +115,20 @@ if errorlevel 1 (
     exit /b 1
 )
 
-:SUCCESS
+:WAIT_AND_DOWNLOAD
 echo.
-echo ==================================================
-echo   [OK] Cambios subidos a GitHub correctamente!
-echo   GitHub Actions compilara el APK automaticamente.
-echo ==================================================
+echo [OK] Cambios subidos a GitHub correctamente!
+
+set "HEAD_SHA="
+for /f "delims=" %%H in ('git rev-parse HEAD 2^>nul') do set "HEAD_SHA=%%H"
+
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0descargar-apk.ps1" -Sha "%HEAD_SHA%" -Branch "%CUR_BRANCH%"
+if errorlevel 1 (
+    echo.
+    echo [AVISO] No se pudo completar la descarga automatica del APK.
+    pause
+    exit /b 1
+)
+
 echo.
 pause
