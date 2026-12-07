@@ -1478,7 +1478,7 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="view-header">
         <div>
           <h2>Clientes</h2>
-          <p class="view-subtitle" id="clientsCount">Cargandop>
+          <p class="view-subtitle" id="clientsCount">Cargando…</p>
         </div>
         <button class="btn-primary btn-sm" onclick="openClientModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span></button>
       </div>
@@ -1493,7 +1493,7 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="view-header">
         <div>
           <h2>Calendario</h2>
-          <p class="view-subtitle" id="calendarCount">Cargandop>
+          <p class="view-subtitle" id="calendarCount">Cargando…</p>
         </div>
         <button class="btn-primary btn-sm" onclick="openAppointmentModal()"><span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nueva reserva</span></span></button>
       </div>
@@ -1525,7 +1525,7 @@ form label input,form label textarea,form label select{margin-top:8px}
       <div class="view-header">
         <div>
           <h2>Equipo</h2>
-          <p class="view-subtitle" id="barbersCount">Cargandop>
+          <p class="view-subtitle" id="barbersCount">Cargando…</p>
         </div>
         <button class="btn-primary btn-sm" id="newBarberBtn" onclick="openBarberModal()">
           <span class="icon-row"><span class="i" data-i="plus" data-size="16"></span><span>Nuevo</span></span>
@@ -3643,7 +3643,7 @@ function renderDayAppointments(){
       <div class="activity-time${a.appointment_time?'':' no-time'}">${time}</div>
       <div class="activity-main">
         <h3 class="activity-title">${esc(clientName)}</h3>
-        <p class="activity-desc">${esc(svcName)}${a.price != null ? ` ón{Number(a.price).toFixed(2)}` : ''}</p>
+        <p class="activity-desc">${esc(svcName)}${a.price != null ? ` · ${money(a.price)}` : ''}</p>
         <span class="activity-type ${st.cls}">${icon(st.icon, 13)}${st.label}</span>
         ${barber ? `<span class="activity-barber" style="--barber:${esc(barber.color||'var(--accent)')}">${esc(barber.full_name)}</span>` : ''}
       </div>
@@ -3669,7 +3669,7 @@ function populateApptServiceSelect(selectedId){
   const sel = $('#apptService');
   const sorted = [...state.services].sort((a,b) => (a.name||'').localeCompare(b.name||''));
   sel.innerHTML = '<option value="">— Ninguno —</option>' +
-    sorted.map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} ón{Number(s.price).toFixed(2)} · ${s.duration_minutes}min</option>`)
+    sorted.map(s => `<option value="${s.id}" ${s.id===selectedId?'selected':''}>${esc(s.name)} · ${money(s.price)} · ${s.duration_minutes}min</option>`)
     .join('');
 }
 function populateApptBarberSelect(selectedId){
@@ -3800,7 +3800,7 @@ function openAppointmentDetail(id){
     <div class="detail-section">
       <div class="detail-row">${icon('calendar', 16)}<span>${esc(dateLabel)}</span></div>
       ${a.appointment_time ? `<div class="detail-row">${icon('clock', 16)}<span>${formatTime(a.appointment_time)} · ${a.duration_minutes || 30} min</span></div>` : ''}
-      ${svc ? `<div class="detail-row">${icon('scissors', 16)}<span>${esc(svc.name)} ón{Number(a.price ?? svc.price).toFixed(2)}</span></div>` : ''}
+      ${svc ? `<div class="detail-row">${icon('scissors', 16)}<span>${esc(svc.name)} · ${money(a.price ?? svc.price)}</span></div>` : ''}
       ${barber ? `<div class="detail-row">${icon('user', 16)}<span>${esc(barber.full_name)}</span></div>` : ''}
       ${client && client.phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(client.phone)}</span></div>` : (a.client_phone ? `<div class="detail-row">${icon('phone', 16)}<span>${esc(a.client_phone)}</span></div>` : '')}
     </div>
@@ -4020,7 +4020,7 @@ async function assignBarberServices(barberId){
     const html = state.services.map(s => `
       <label class="check-pill ${existing.includes(s.id)?'checked':''}">
         <input type="checkbox" value="${s.id}" ${existing.includes(s.id)?'checked':''}>
-        ${esc(s.name)} ón{Number(s.price).toFixed(2)}
+        ${esc(s.name)} · ${money(s.price)}
       </label>
     `).join('');
     $('#barberDetailBody').innerHTML = `
