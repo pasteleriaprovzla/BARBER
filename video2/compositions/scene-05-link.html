@@ -1,0 +1,285 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Syncopate";
+      src: url("assets/fonts/syncopate-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --wa: #25d366;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .glow {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(120px);
+      width: 900px;
+      height: 900px;
+      top: -180px;
+      left: 50%;
+      margin-left: -450px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.26), rgba(201, 169, 97, 0) 66%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 46%, #000 14%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0, 0, 0, 0.72) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 296px;
+      left: 130px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    #root .chaos {
+      position: absolute;
+      inset: 0;
+    }
+    #root .dot {
+      position: absolute;
+      width: 74px;
+      height: 74px;
+      border-radius: 22px;
+      background: #17171e;
+      border: 1px solid rgba(247, 242, 231, 0.14);
+      display: grid;
+      place-items: center;
+      font-size: 28px;
+      color: rgba(247, 242, 231, 0.6);
+    }
+    #root .card {
+      position: absolute;
+      top: 452px;
+      left: 130px;
+      width: 660px;
+      padding: 26px 30px 30px;
+      border-radius: 30px;
+      background: linear-gradient(168deg, #1b1b22, #101015);
+      border: 1px solid rgba(201, 169, 97, 0.45);
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      opacity: 0;
+    }
+    #root .card-label {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    #root .url {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 14px;
+      padding: 16px 20px;
+      border-radius: 18px;
+      background: rgba(7, 7, 10, 0.72);
+      border: 1px solid rgba(247, 242, 231, 0.1);
+      font-size: 34px;
+      font-weight: 600;
+      color: var(--cream);
+    }
+    #root .url .at {
+      color: rgba(247, 242, 231, 0.4);
+    }
+    #root .url .tag {
+      margin-left: auto;
+      font-size: 28px;
+      color: var(--gold-hi);
+      border-left: 1px solid rgba(247, 242, 231, 0.12);
+      padding-left: 16px;
+    }
+    #root .ring-wrap {
+      position: absolute;
+      top: 704px;
+      left: 50%;
+      margin-left: -150px;
+      width: 300px;
+      height: 300px;
+      opacity: 0;
+    }
+    #root .ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 5px solid rgba(37, 211, 102, 0.75);
+      box-shadow: 0 0 46px rgba(37, 211, 102, 0.28), inset 0 0 40px rgba(37, 211, 102, 0.14);
+    }
+    #root .ring-2 {
+      position: absolute;
+      inset: 22px;
+      border-radius: 50%;
+      border: 2px dashed rgba(37, 211, 102, 0.5);
+    }
+    #root .ring-in {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: rgba(247, 242, 231, 0.86);
+      text-transform: uppercase;
+      line-height: 1.4;
+    }
+    #root .ring-in b {
+      display: block;
+      font-family: "Syncopate", sans-serif;
+      font-size: 30px;
+      letter-spacing: 0.12em;
+      color: var(--wa);
+    }
+    #root .done {
+      position: absolute;
+      top: 1030px;
+      left: 130px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 62px;
+      letter-spacing: 0.04em;
+      color: var(--gold-hi);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .done .tick {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(37, 211, 102, 0.16);
+      border: 1px solid rgba(37, 211, 102, 0.6);
+      color: var(--wa);
+      display: grid;
+      place-items: center;
+      font-family: "Inter", sans-serif;
+      font-size: 26px;
+      font-weight: 800;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-05" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s05-kicker">Ahora imagina esto</div>
+
+    <div class="chaos" id="s05-chaos" data-layout-ignore>
+      <div class="dot" id="s05-d1" style="left: 150px; top: 470px">?</div>
+      <div class="dot" id="s05-d2" style="left: 700px; top: 520px">?</div>
+      <div class="dot" id="s05-d3" style="left: 290px; top: 830px">?</div>
+      <div class="dot" id="s05-d4" style="left: 620px; top: 900px">?</div>
+      <div class="dot" id="s05-d5" style="left: 470px; top: 380px">?</div>
+      <div class="dot" id="s05-d6" style="left: 380px; top: 980px">?</div>
+    </div>
+
+    <div class="card" id="s05-card">
+      <div class="card-label">Tu link de reservas</div>
+      <div class="url"><span class="at">kamay.app/</span>carlos<span class="tag">copiar</span></div>
+    </div>
+
+    <div class="ring-wrap" id="s05-ring">
+      <div class="ring"></div>
+      <div class="ring-2"></div>
+      <div class="ring-in">estado de<b>WhatsApp</b></div>
+    </div>
+
+    <div class="done" id="s05-done"><span class="tick">✓</span>Y listo.</div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s05-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.02);
+
+      // el caos se junta en el centro y se apaga
+      const dots = ["#s05-d1", "#s05-d2", "#s05-d3", "#s05-d4", "#s05-d5", "#s05-d6"];
+      dots.forEach(function (sel, i) {
+        tl.fromTo(sel, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.26, ease: "back.out(1.6)" }, 0.3 + i * 0.07);
+      });
+      tl.to("#s05-chaos", { opacity: 0, scale: 0.82, duration: 0.5, ease: "power2.in" }, 1.5);
+
+      tl.fromTo(
+        "#s05-card",
+        { opacity: 0, y: 40, scale: 0.94 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.52, ease: "back.out(1.4)" },
+        1.92,
+      );
+      tl.to("#s05-card", { y: -52, duration: 0.5, ease: "power2.inOut" }, 3.2);
+
+      tl.fromTo(
+        "#s05-ring",
+        { opacity: 0, scale: 0.7 },
+        { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.6)" },
+        3.32,
+      );
+      tl.fromTo("#s05-ring .ring", { rotate: -34 }, { rotate: 0, duration: 0.7, ease: "power3.out" }, 3.34);
+
+      tl.fromTo("#s05-done", { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.4, ease: "power3.out" }, 4.18);
+
+      tl.to(".atmo", { scale: 1.03, duration: 5.4, ease: "none" }, 0);
+      tl.to("#root .kicker, #root .card, #root .ring-wrap, #root .done", {
+        opacity: 0,
+        y: -16,
+        duration: 0.28,
+        stagger: 0.03,
+        ease: "power2.in",
+      }, 5.06);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-05"] = tl;
+    })();
+  </script>
+</template>

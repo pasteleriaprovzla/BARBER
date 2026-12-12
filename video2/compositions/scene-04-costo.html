@@ -1,0 +1,316 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --loss: #e2533f;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .glow {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(120px);
+      width: 820px;
+      height: 820px;
+      top: -220px;
+      left: -240px;
+      background: radial-gradient(circle, rgba(226, 83, 63, 0.18), rgba(226, 83, 63, 0) 68%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 40%, #000 14%, transparent 74%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 296px;
+      left: 130px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    #root .panel {
+      position: absolute;
+      left: 130px;
+      width: 650px;
+    }
+    #root .p-horas {
+      top: 362px;
+    }
+    #root .p-cupos {
+      top: 594px;
+    }
+    #root .p-energia {
+      top: 838px;
+    }
+    #root .label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--muted);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .label i {
+      width: 26px;
+      height: 2px;
+      background: rgba(154, 148, 134, 0.7);
+    }
+    #root .hnum {
+      display: flex;
+      align-items: baseline;
+      gap: 18px;
+      margin-top: 10px;
+      opacity: 0;
+    }
+    #root .hval {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 168px;
+      line-height: 0.82;
+      letter-spacing: 0.01em;
+      background: linear-gradient(176deg, #ffd9cf 6%, #e2533f 58%, #7d3227 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    #root .hsub {
+      font-size: 28px;
+      font-weight: 600;
+      color: rgba(247, 242, 231, 0.62);
+    }
+    #root .slots {
+      display: flex;
+      gap: 14px;
+      margin-top: 20px;
+      opacity: 0;
+    }
+    #root .slot {
+      width: 148px;
+      height: 96px;
+      border-radius: 18px;
+      background: rgba(22, 22, 28, 0.94);
+      border: 1px solid rgba(201, 169, 97, 0.25);
+      display: grid;
+      place-items: center;
+      gap: 2px;
+    }
+    #root .slot .t {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 44px;
+      line-height: 1;
+      color: var(--cream);
+    }
+    #root .slot.lost {
+      background: rgba(60, 18, 14, 0.9);
+      border-color: rgba(226, 83, 63, 0.6);
+    }
+    #root .slot.lost .t {
+      color: #f2a294;
+      text-decoration: line-through;
+      text-decoration-thickness: 2px;
+    }
+    #root .batt {
+      position: relative;
+      margin-top: 22px;
+      width: 560px;
+      height: 74px;
+      border-radius: 18px;
+      border: 2px solid rgba(247, 242, 231, 0.28);
+      padding: 8px;
+      opacity: 0;
+    }
+    #root .batt::after {
+      content: "";
+      position: absolute;
+      right: -14px;
+      top: 22px;
+      width: 10px;
+      height: 26px;
+      border-radius: 0 6px 6px 0;
+      background: rgba(247, 242, 231, 0.28);
+    }
+    #root .bfill {
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #7d3227, #e2533f 62%, #ff8d77);
+      box-shadow: 0 0 34px rgba(226, 83, 63, 0.5);
+    }
+    #root .bpct {
+      position: absolute;
+      right: 0;
+      top: -52px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 52px;
+      color: #f2a294;
+      opacity: 0;
+    }
+    #root .note {
+      position: absolute;
+      left: 130px;
+      top: 986px;
+      width: 620px;
+      font-size: 25px;
+      line-height: 1.4;
+      color: rgba(247, 242, 231, 0.6);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-04" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s04-kicker">Lo que cuesta el caos</div>
+
+    <div class="panel p-horas">
+      <div class="label" id="s04-lh"><i></i>Horas</div>
+      <div class="hnum" id="s04-hnum">
+        <span class="hval" id="s04-hval">00:00</span>
+        <span class="hsub">perdidas<br />esta semana</span>
+      </div>
+    </div>
+
+    <div class="panel p-cupos">
+      <div class="label" id="s04-lc"><i></i>Cupos</div>
+      <div class="slots" id="s04-slots">
+        <div class="slot" id="s04-s1"><span class="t">17:00</span></div>
+        <div class="slot" id="s04-s2"><span class="t">17:30</span></div>
+        <div class="slot" id="s04-s3"><span class="t">18:00</span></div>
+        <div class="slot" id="s04-s4"><span class="t">18:30</span></div>
+      </div>
+    </div>
+
+    <div class="panel p-energia">
+      <div class="label" id="s04-le"><i></i>Energía</div>
+      <div class="batt" id="s04-batt">
+        <div class="bfill" id="s04-bfill"></div>
+        <span class="bpct" id="s04-bpct">100%</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s04-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.02);
+
+      // HORAS
+      tl.fromTo("#s04-lh", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 0.14);
+      tl.fromTo("#s04-hnum", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 0.24);
+      const counter = { v: 0 };
+      tl.to(
+        counter,
+        {
+          v: 192,
+          duration: 2.4,
+          ease: "power1.inOut",
+          onUpdate: function () {
+            const total = Math.round(counter.v);
+            const h = String(Math.floor(total / 60)).padStart(2, "0");
+            const m = String(total % 60).padStart(2, "0");
+            document.getElementById("s04-hval").textContent = h + ":" + m;
+          },
+        },
+        0.5,
+      );
+
+      // CUPOS
+      tl.fromTo("#s04-lc", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 3.46);
+      tl.fromTo("#s04-slots", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 3.54);
+      const lost = [
+        ["#s04-s1", 3.66],
+        ["#s04-s2", 3.9],
+        ["#s04-s3", 4.14],
+        ["#s04-s4", 4.38],
+      ];
+      lost.forEach(function (pair) {
+        const el = document.querySelector(pair[0]);
+        tl.fromTo(el, { scale: 1 }, { scale: 1.06, duration: 0.1, ease: "power2.out" }, pair[1]);
+        tl.to(el, { scale: 1, duration: 0.16, ease: "power2.out" }, pair[1] + 0.1);
+        tl.add(function () {
+          el.classList.add("lost");
+        }, pair[1] + 0.08);
+      });
+
+      // ENERGÍA
+      tl.fromTo("#s04-le", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 5.24);
+      tl.fromTo("#s04-batt", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 5.32);
+      tl.fromTo("#s04-bpct", { opacity: 0 }, { opacity: 1, duration: 0.24 }, 5.4);
+      tl.fromTo("#s04-bfill", { scaleX: 1 }, { scaleX: 0.18, duration: 1.7, ease: "power2.inOut" }, 5.5);
+      const bpct = { v: 100 };
+      tl.to(
+        bpct,
+        {
+          v: 18,
+          duration: 1.7,
+          ease: "power2.inOut",
+          onUpdate: function () {
+            document.getElementById("s04-bpct").textContent = Math.round(bpct.v) + "%";
+          },
+        },
+        5.5,
+      );
+
+      tl.to(".atmo", { scale: 1.03, duration: 7.5, ease: "none" }, 0);
+      tl.to("#root .kicker, #root .label, #root .hnum, #root .slots, #root .batt, #root .bpct", {
+        opacity: 0,
+        y: -14,
+        duration: 0.26,
+        stagger: 0.02,
+        ease: "power2.in",
+      }, 7.1);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-04"] = tl;
+    })();
+  </script>
+</template>

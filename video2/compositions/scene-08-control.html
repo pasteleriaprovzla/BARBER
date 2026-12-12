@@ -1,0 +1,295 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .rail,
+    #root .cal,
+    #root .bloom {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      width: 920px;
+      height: 920px;
+      top: -280px;
+      left: -300px;
+      border-radius: 50%;
+      filter: blur(130px);
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.2), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .bloom {
+      width: 700px;
+      height: 700px;
+      top: 520px;
+      left: 190px;
+      border-radius: 50%;
+      filter: blur(150px);
+      background: radial-gradient(circle, rgba(226, 210, 166, 0.09), rgba(226, 210, 166, 0) 70%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 42% 40%, #000 12%, transparent 74%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(0, 0, 0, 0.76) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 296px;
+      left: 130px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .rule {
+      position: absolute;
+      top: 348px;
+      left: 130px;
+      width: 96px;
+      height: 2px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(201, 169, 97, 0.9), rgba(201, 169, 97, 0));
+      opacity: 0;
+    }
+    #root .rail {
+      left: 167px;
+      top: 404px;
+      width: 2px;
+      height: 480px;
+      transform-origin: top center;
+      background: linear-gradient(180deg, rgba(242, 223, 174, 0.95), rgba(201, 169, 97, 0.5) 64%, rgba(201, 169, 97, 0.08));
+    }
+    #root .step {
+      position: absolute;
+      left: 130px;
+      display: flex;
+      align-items: center;
+      gap: 32px;
+    }
+    #root .st1 {
+      top: 366px;
+    }
+    #root .st2 {
+      top: 606px;
+    }
+    #root .st3 {
+      top: 846px;
+    }
+    #root .num {
+      position: relative;
+      width: 76px;
+      height: 76px;
+      flex: 0 0 76px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: radial-gradient(circle at 34% 26%, #1d1c22, #0b0b0f 76%);
+      border: 1px solid rgba(201, 169, 97, 0.55);
+      box-shadow: 0 0 0 7px rgba(201, 169, 97, 0.05), 0 14px 34px rgba(0, 0, 0, 0.55);
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 42px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      color: var(--gold-hi);
+      opacity: 0;
+    }
+    #root .lbl {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 60px;
+      line-height: 1;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--cream);
+      opacity: 0;
+    }
+    #root .ctl {
+      position: absolute;
+      left: 238px;
+      top: 932px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 120px;
+      line-height: 0.8;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      background: linear-gradient(176deg, #fbf2d8 4%, #e9d4a1 34%, #c9a961 68%, #8a7340 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 32px rgba(201, 169, 97, 0.3));
+      opacity: 0;
+    }
+    #root .cal {
+      left: 790px;
+      top: 578px;
+      display: grid;
+      grid-template-columns: repeat(4, 54px);
+      gap: 10px;
+    }
+    #root .cell {
+      position: relative;
+      width: 54px;
+      height: 54px;
+      border-radius: 15px;
+      background: rgba(247, 242, 231, 0.045);
+      border: 1px solid rgba(247, 242, 231, 0.1);
+      opacity: 0;
+    }
+    #root .cell.on {
+      background: linear-gradient(158deg, #fbf2d8, #e2c88c 42%, #c9a961 100%);
+      border-color: rgba(251, 242, 216, 0.95);
+      box-shadow: 0 0 28px rgba(201, 169, 97, 0.55), 0 10px 26px rgba(0, 0, 0, 0.45);
+    }
+    #root .tick {
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      width: 22px;
+      height: 11px;
+      border-left: 3.5px solid #14130f;
+      border-bottom: 3.5px solid #14130f;
+      transform: rotate(-45deg);
+      transform-origin: center center;
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-08" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="bloom"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s08-kicker">Cómo funciona</div>
+    <div class="rule" id="s08-rule" data-layout-ignore></div>
+
+    <div class="rail" id="s08-rail" data-layout-ignore></div>
+
+    <div class="step st1" id="s08-st1">
+      <div class="num" id="s08-n1">1</div>
+      <div class="lbl" id="s08-l1">Tú compartes el link</div>
+    </div>
+
+    <div class="step st2" id="s08-st2">
+      <div class="num" id="s08-n2">2</div>
+      <div class="lbl" id="s08-l2">Ellos eligen día y hora</div>
+    </div>
+
+    <div class="cal" id="s08-cal" data-layout-ignore>
+      <div class="cell" id="s08-c1"></div>
+      <div class="cell" id="s08-c2"></div>
+      <div class="cell" id="s08-c3"></div>
+      <div class="cell" id="s08-c4"></div>
+      <div class="cell" id="s08-c5"></div>
+      <div class="cell" id="s08-c6"></div>
+      <div class="cell" id="s08-c7"><span class="tick" id="s08-tick"></span></div>
+      <div class="cell" id="s08-c8"></div>
+    </div>
+
+    <div class="step st3" id="s08-st3">
+      <div class="num" id="s08-n3">3</div>
+      <div class="lbl" id="s08-l3">Tú recuperas el</div>
+    </div>
+    <div class="ctl" id="s08-ctl">Control</div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s08-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.02);
+      tl.fromTo("#s08-rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.44, ease: "power3.out" }, 0.2);
+
+      // PASO 1 — compartes el link
+      tl.fromTo("#s08-n1", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.44, ease: "back.out(1.7)" }, 0.15);
+      tl.fromTo("#s08-l1", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 0.24);
+      tl.set("#s08-rail", { scaleY: 0 }, 0);
+      tl.to("#s08-rail", { scaleY: 0.18, duration: 0.55, ease: "power2.out" }, 0.34);
+
+      // PASO 2 — ellos eligen
+      tl.fromTo("#s08-n2", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.44, ease: "back.out(1.7)" }, 1.6);
+      tl.fromTo("#s08-l2", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 1.68);
+      tl.to("#s08-rail", { scaleY: 0.5, duration: 0.5, ease: "power2.inOut" }, 1.8);
+
+      // mini calendario
+      tl.fromTo(
+        "#s08-cal .cell",
+        { opacity: 0, scale: 0.82 },
+        { opacity: 1, scale: 1, duration: 0.34, stagger: 0.035, ease: "back.out(1.6)" },
+        2.04,
+      );
+      tl.add(function () {
+        document.getElementById("s08-c7").classList.add("on");
+      }, 2.5);
+      tl.fromTo("#s08-c7", { scale: 1 }, { scale: 1.16, duration: 0.1, ease: "power2.out" }, 2.5);
+      tl.to("#s08-c7", { scale: 1, duration: 0.3, ease: "back.out(2.2)" }, 2.63);
+      tl.fromTo("#s08-tick", { scale: 0, rotate: -45, opacity: 0 }, { scale: 1, rotate: -45, opacity: 1, duration: 0.3, ease: "back.out(2.4)" }, 2.58);
+
+      // PASO 3 — recuperas el control
+      tl.fromTo("#s08-n3", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.44, ease: "back.out(1.7)" }, 3.3);
+      tl.fromTo("#s08-l3", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.42, ease: "power3.out" }, 3.38);
+      tl.to("#s08-rail", { scaleY: 1, duration: 0.55, ease: "power2.inOut" }, 3.5);
+      tl.fromTo(
+        "#s08-ctl",
+        { opacity: 0, y: 26, scale: 1.12 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.56, ease: "expo.out" },
+        3.62,
+      );
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.03, duration: 5.7, ease: "none" }, 0);
+
+      tl.to(
+        "#s08-kicker, #s08-rule, #s08-st1, #s08-st2, #s08-st3, #s08-ctl, #s08-cal, #s08-rail",
+        { opacity: 0, y: -16, duration: 0.2, stagger: 0.01, ease: "power2.in" },
+        5.4,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-08"] = tl;
+    })();
+  </script>
+</template>

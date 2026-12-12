@@ -1,0 +1,207 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Syncopate";
+      src: url("assets/fonts/syncopate-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .glow {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(130px);
+      width: 960px;
+      height: 960px;
+      top: -260px;
+      left: 50%;
+      margin-left: -480px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.34), rgba(201, 169, 97, 0) 66%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 38%, #000 16%, transparent 70%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 40%, transparent 38%, rgba(0, 0, 0, 0.74) 100%);
+    }
+    #root .flare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 32%, rgba(242, 223, 174, 0.55), rgba(242, 223, 174, 0) 58%);
+      opacity: 0;
+    }
+    #root .logo-wrap {
+      position: absolute;
+      top: 366px;
+      left: 50%;
+      margin-left: -130px;
+      width: 260px;
+      height: 260px;
+      opacity: 0;
+    }
+    #root .logo-ring {
+      position: absolute;
+      inset: -26px;
+      border-radius: 50%;
+      border: 2px solid rgba(201, 169, 97, 0.45);
+      border-top-color: var(--gold-hi);
+    }
+    #root .logo {
+      width: 100%;
+      height: 100%;
+      border-radius: 44px;
+      border: 1px solid rgba(201, 169, 97, 0.55);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 60px rgba(201, 169, 97, 0.3);
+      object-fit: cover;
+    }
+    #root .wordmark {
+      position: absolute;
+      top: 668px;
+      left: 0;
+      width: 100%;
+      text-align: center;
+      font-family: "Syncopate", sans-serif;
+      font-weight: 700;
+      font-size: 88px;
+      letter-spacing: 0.16em;
+      color: var(--cream);
+      opacity: 0;
+    }
+    #root .tag {
+      position: absolute;
+      top: 790px;
+      left: 130px;
+      width: 650px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      line-height: 1.6;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .promise {
+      position: absolute;
+      top: 900px;
+      left: 130px;
+      width: 650px;
+      padding: 22px 26px;
+      border-radius: 24px;
+      background: rgba(20, 20, 26, 0.92);
+      border: 1px solid rgba(201, 169, 97, 0.3);
+      text-align: center;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: rgba(247, 242, 231, 0.9);
+      opacity: 0;
+    }
+    #root .promise b {
+      color: var(--gold-hi);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-07" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+    <div class="flare" id="s07-flare" data-layout-ignore></div>
+
+    <div class="logo-wrap" id="s07-logo">
+      <div class="logo-ring" id="s07-ring"></div>
+      <img class="logo" src="assets/img/kamay-logo.png" alt="KAMAY" />
+    </div>
+
+    <div class="wordmark" id="s07-word">KAMAY</div>
+    <div class="tag" id="s07-tag">La app para barberos</div>
+    <div class="promise" id="s07-promise">Genera tu <b>link de reservas</b><br />directo desde WhatsApp</div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s07-flare", { opacity: 0 }, { opacity: 0.9, duration: 0.1, ease: "power2.out" }, 0.02);
+      tl.to("#s07-flare", { opacity: 0, duration: 0.7, ease: "power2.in" }, 0.14);
+
+      tl.fromTo(
+        "#s07-logo",
+        { opacity: 0, scale: 0.72, rotate: -8 },
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.62, ease: "back.out(1.7)" },
+        0.06,
+      );
+      tl.fromTo("#s07-ring", { rotate: -70, opacity: 0 }, { rotate: 0, opacity: 1, duration: 0.9, ease: "power3.out" }, 0.16);
+
+      tl.fromTo(
+        "#s07-word",
+        { opacity: 0, y: 34, scale: 1.06 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: "power3.out" },
+        0.62,
+      );
+      tl.fromTo("#s07-tag", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.36);
+      tl.fromTo(
+        "#s07-promise",
+        { opacity: 0, y: 26, scale: 0.97 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "power3.out" },
+        2.1,
+      );
+
+      tl.to(".atmo", { scale: 1.03, duration: 5.3, ease: "none" }, 0);
+      tl.to("#root .logo-wrap, #root .wordmark, #root .tag, #root .promise", {
+        opacity: 0,
+        y: -18,
+        duration: 0.28,
+        stagger: 0.03,
+        ease: "power2.in",
+      }, 4.96);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-07"] = tl;
+    })();
+  </script>
+</template>

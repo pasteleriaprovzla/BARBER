@@ -1,0 +1,287 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --wa: #25d366;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .glow {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(120px);
+      width: 880px;
+      height: 880px;
+      top: -200px;
+      right: -300px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.26), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .glow2 {
+      left: -300px;
+      right: auto;
+      top: auto;
+      bottom: -280px;
+      background: radial-gradient(circle, rgba(37, 211, 102, 0.14), rgba(37, 211, 102, 0) 70%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 14%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 40%, rgba(0, 0, 0, 0.7) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 296px;
+      left: 130px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    #root .card {
+      position: absolute;
+      top: 356px;
+      left: 130px;
+      width: 650px;
+      padding: 22px 24px 12px;
+      border-radius: 30px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid rgba(201, 169, 97, 0.28);
+      box-shadow: 0 34px 80px rgba(0, 0, 0, 0.6);
+      opacity: 0;
+    }
+    #root .chead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(247, 242, 231, 0.1);
+    }
+    #root .chead .t {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: rgba(247, 242, 231, 0.66);
+      text-transform: uppercase;
+    }
+    #root .chead .b {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--wa);
+    }
+    #root .row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px 0;
+      border-bottom: 1px dashed rgba(247, 242, 231, 0.1);
+      opacity: 0;
+    }
+    #root .row:last-child {
+      border-bottom: none;
+    }
+    #root .time {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 54px;
+      line-height: 1;
+      color: var(--gold-hi);
+      width: 108px;
+    }
+    #root .who {
+      flex: 1;
+      line-height: 1.25;
+    }
+    #root .who .n {
+      font-size: 30px;
+      font-weight: 700;
+      color: var(--cream);
+    }
+    #root .who .s {
+      font-size: 28px;
+      color: rgba(247, 242, 231, 0.55);
+    }
+    #root .ok {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      font-weight: 800;
+      color: #0a0a0a;
+      background: var(--wa);
+      box-shadow: 0 0 26px rgba(37, 211, 102, 0.5);
+      transform: scale(0);
+    }
+    #root .ask {
+      position: absolute;
+      top: 900px;
+      left: 130px;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 24px;
+      border-radius: 20px;
+      background: rgba(22, 22, 28, 0.95);
+      border: 1px solid rgba(247, 242, 231, 0.16);
+      font-size: 28px;
+      color: rgba(247, 242, 231, 0.72);
+      opacity: 0;
+    }
+    #root .ask .strike {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      top: 50%;
+      height: 3px;
+      background: #e2533f;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    #root .chips {
+      position: absolute;
+      top: 980px;
+      left: 130px;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      width: 650px;
+    }
+    #root .chip {
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: rgba(201, 169, 97, 0.12);
+      border: 1px solid rgba(201, 169, 97, 0.4);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--gold-hi);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-06" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="glow glow2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s06-kicker">Mira lo que pasa</div>
+
+    <div class="card" id="s06-card">
+      <div class="chead">
+        <span class="t">Agenda · hoy</span>
+        <span class="b">3 nuevas</span>
+      </div>
+      <div class="row" id="s06-r1">
+        <span class="time">16:30</span>
+        <span class="who"><span class="n">Carlos M.</span><br /><span class="s">Corte + barba</span></span>
+        <span class="ok">✓</span>
+      </div>
+      <div class="row" id="s06-r2">
+        <span class="time">17:15</span>
+        <span class="who"><span class="n">Andrés R.</span><br /><span class="s">Corte clásico</span></span>
+        <span class="ok">✓</span>
+      </div>
+      <div class="row" id="s06-r3">
+        <span class="time">18:00</span>
+        <span class="who"><span class="n">Diego P.</span><br /><span class="s">Perfilado</span></span>
+        <span class="ok">✓</span>
+      </div>
+    </div>
+
+    <div class="ask" id="s06-ask">¿tienes cupo? <span class="strike"></span></div>
+
+    <div class="chips">
+      <span class="chip" id="s06-c1">Sin ir y venir</span>
+      <span class="chip" id="s06-c2">Sin responder tarde</span>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s06-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s06-card", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" }, 0.12);
+
+      const rows = [
+        ["#s06-r1", 0.62],
+        ["#s06-r2", 1.34],
+        ["#s06-r3", 2.04],
+      ];
+      rows.forEach(function (pair) {
+        tl.fromTo(pair[0], { opacity: 0, x: 34 }, { opacity: 1, x: 0, duration: 0.36, ease: "power3.out" }, pair[1]);
+        tl.fromTo(
+          pair[0] + " .ok",
+          { scale: 0, rotate: -30 },
+          { scale: 1, rotate: 0, duration: 0.34, ease: "back.out(2.4)" },
+          pair[1] + 0.18,
+        );
+      });
+
+      tl.fromTo(
+        "#s06-ask",
+        { opacity: 0, y: 18, rotate: -2 },
+        { opacity: 1, y: 0, rotate: -1, duration: 0.32, ease: "back.out(1.6)" },
+        2.3,
+      );
+      tl.fromTo("#s06-ask .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.34, ease: "power3.inOut" }, 2.82);
+      tl.to("#s06-ask", { opacity: 0, y: -14, duration: 0.3, ease: "power2.in" }, 3.3);
+
+      tl.fromTo("#s06-c1", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 3.92);
+      tl.fromTo("#s06-c2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 5.1);
+
+      tl.to(".atmo", { scale: 1.03, duration: 7.6, ease: "none" }, 0);
+      tl.to("#root .kicker, #root .card, #root .chips", {
+        opacity: 0,
+        y: -18,
+        duration: 0.28,
+        stagger: 0.03,
+        ease: "power2.in",
+      }, 7.24);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-06"] = tl;
+    })();
+  </script>
+</template>

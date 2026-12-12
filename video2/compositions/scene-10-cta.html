@@ -1,0 +1,400 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --wa: #25d366;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .phone,
+    #root .pill,
+    #root .card,
+    #root .tick {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      width: 900px;
+      height: 900px;
+      top: 240px;
+      left: -320px;
+      border-radius: 50%;
+      filter: blur(140px);
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.2), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.028) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 40% 44%, #000 12%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 48% 46%, transparent 38%, rgba(0, 0, 0, 0.76) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 296px;
+      left: 130px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .phone {
+      left: 130px;
+      top: 400px;
+      width: 320px;
+      height: 600px;
+      border-radius: 44px;
+      background: linear-gradient(168deg, #1a1a21, #101016 58%, #0b0b10 100%);
+      border: 1px solid rgba(201, 169, 97, 0.3);
+      box-shadow: 0 44px 96px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 70px rgba(201, 169, 97, 0.08);
+      opacity: 0;
+    }
+    #root .notch {
+      position: absolute;
+      left: 50%;
+      top: 22px;
+      width: 92px;
+      height: 8px;
+      margin-left: -46px;
+      border-radius: 99px;
+      background: rgba(247, 242, 231, 0.14);
+    }
+    #root .logo {
+      position: absolute;
+      left: 100px;
+      top: 52px;
+      width: 120px;
+      height: 120px;
+      border-radius: 28px;
+      border: 1px solid rgba(201, 169, 97, 0.4);
+      object-fit: cover;
+      opacity: 0;
+    }
+    #root .bar {
+      position: absolute;
+      left: 20px;
+      top: 200px;
+      width: 280px;
+      height: 96px;
+      display: flex;
+      align-items: center;
+      gap: 40px;
+      padding: 0 18px;
+      border-radius: 22px;
+      background: rgba(247, 242, 231, 0.05);
+      border: 1px solid rgba(201, 169, 97, 0.34);
+      opacity: 0;
+    }
+    #root .bar-t {
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 34px;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+      white-space: nowrap;
+    }
+    #root .sw {
+      position: relative;
+      width: 36px;
+      height: 20px;
+      flex: 0 0 36px;
+      border-radius: 999px;
+      background: rgba(247, 242, 231, 0.16);
+      border: 1px solid rgba(247, 242, 231, 0.22);
+    }
+    #root .sw i {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(247, 242, 231, 0.78);
+    }
+    #root .row {
+      position: absolute;
+      left: 20px;
+      width: 280px;
+      height: 44px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 14px;
+      background: rgba(247, 242, 231, 0.04);
+      border: 1px solid rgba(247, 242, 231, 0.07);
+      opacity: 0;
+    }
+    #root .r1 {
+      top: 320px;
+    }
+    #root .r2 {
+      top: 380px;
+    }
+    #root .r3 {
+      top: 440px;
+    }
+    #root .row .t {
+      font-size: 28px;
+      font-weight: 600;
+      color: rgba(247, 242, 231, 0.9);
+    }
+    #root .row .s {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+    #root .r1 .s {
+      color: rgba(154, 148, 134, 0.85);
+    }
+    #root .r2 .s {
+      color: var(--wa);
+    }
+    #root .r3 .s {
+      color: var(--gold-hi);
+    }
+    #root .home {
+      position: absolute;
+      left: 50%;
+      top: 556px;
+      width: 110px;
+      height: 5px;
+      margin-left: -55px;
+      border-radius: 99px;
+      background: rgba(247, 242, 231, 0.18);
+    }
+    #root .d1,
+    #root .d2 {
+      position: absolute;
+      left: 490px;
+      font-family: "Bebas Neue", sans-serif;
+      line-height: 1;
+      text-transform: uppercase;
+      white-space: nowrap;
+      opacity: 0;
+    }
+    #root .d1 {
+      top: 396px;
+      font-size: 64px;
+      letter-spacing: 0.02em;
+      color: var(--cream);
+    }
+    #root .d2 {
+      top: 496px;
+      font-size: 60px;
+      letter-spacing: 0.02em;
+      color: var(--gold-hi);
+    }
+    #root .tick {
+      left: 800px;
+      top: 504px;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(37, 211, 102, 0.14);
+      border: 1px solid rgba(37, 211, 102, 0.62);
+      box-shadow: 0 0 28px rgba(37, 211, 102, 0.26);
+      opacity: 0;
+    }
+    #root .tick::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: 15px;
+      height: 8px;
+      margin: -5px 0 0 -9px;
+      border-left: 3px solid var(--wa);
+      border-bottom: 3px solid var(--wa);
+      transform: rotate(-45deg);
+    }
+    #root .hair {
+      position: absolute;
+      left: 490px;
+      top: 604px;
+      width: 270px;
+      height: 1px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, rgba(201, 169, 97, 0.45), rgba(201, 169, 97, 0));
+      opacity: 0;
+    }
+    #root .pill {
+      left: 490px;
+      top: 690px;
+      height: 96px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      border-radius: 999px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 40px;
+      line-height: 1;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #14120a;
+      background: linear-gradient(168deg, #fdf6e2, #eedcb0 42%, #c9a961 100%);
+      box-shadow: 0 24px 62px rgba(201, 169, 97, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      opacity: 0;
+    }
+    #root .card {
+      left: 490px;
+      top: 878px;
+      width: 290px;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: rgba(16, 16, 22, 0.95);
+      border: 1px solid rgba(201, 169, 97, 0.24);
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+    }
+    #root .card .k {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    #root .card .v {
+      margin-top: 6px;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: rgba(247, 242, 231, 0.82);
+      white-space: nowrap;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-10" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s10-kicker">En 2 pasos</div>
+
+    <div class="phone" id="s10-phone">
+      <div class="notch" data-layout-ignore></div>
+      <img class="logo" id="s10-logo" src="assets/img/kamay-logo.png" alt="KAMAY" data-layout-ignore />
+      <div class="bar" id="s10-bar">
+        <span class="bar-t" id="s10-bart">Activa tu link</span>
+        <span class="sw" id="s10-sw" data-layout-ignore><i id="s10-knob"></i></span>
+      </div>
+      <div class="row r1" id="s10-r1"><span class="t">17:00</span><span class="s">Ocupado</span></div>
+      <div class="row r2" id="s10-r2"><span class="t">17:30</span><span class="s">Libre</span></div>
+      <div class="row r3" id="s10-r3"><span class="t">18:30</span><span class="s">Reservado</span></div>
+      <div class="home" data-layout-ignore></div>
+    </div>
+
+    <div class="d1" id="s10-d1">Descarga</div>
+    <div class="d2" id="s10-d2">Activa tu link</div>
+    <div class="tick" id="s10-tick" data-layout-ignore></div>
+    <div class="hair" id="s10-hair" data-layout-ignore></div>
+    <div class="pill" id="s10-pill">Descarga kamay</div>
+
+    <div class="card" id="s10-card">
+      <div class="k">Link activo</div>
+      <div class="v">kamay.app/carlos</div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s10-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.02);
+
+      // el teléfono
+      tl.fromTo("#s10-phone", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.62, ease: "power3.out" }, 0.1);
+      tl.fromTo("#s10-logo", { opacity: 0, scale: 0.84 }, { opacity: 1, scale: 1, duration: 0.46, ease: "back.out(1.6)" }, 0.34);
+      tl.fromTo("#s10-bar", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.44, ease: "power3.out" }, 0.52);
+      tl.fromTo("#s10-r1", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.36, ease: "power2.out" }, 0.92);
+      tl.fromTo("#s10-r2", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.36, ease: "power2.out" }, 1.04);
+      tl.fromTo("#s10-r3", { opacity: 0, x: -12 }, { opacity: 1, x: 0, duration: 0.36, ease: "power2.out" }, 1.16);
+
+      // los dos pasos
+      tl.fromTo("#s10-d1", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.44, ease: "power3.out" }, 0.15);
+      tl.fromTo("#s10-d2", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.44, ease: "power3.out" }, 0.9);
+
+      // link activado
+      tl.fromTo("#s10-tick", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.34, ease: "back.out(2.4)" }, 1.64);
+      tl.fromTo(
+        "#s10-sw",
+        { backgroundColor: "rgba(247, 242, 231, 0.16)", borderColor: "rgba(247, 242, 231, 0.22)" },
+        { backgroundColor: "rgba(37, 211, 102, 1)", borderColor: "rgba(37, 211, 102, 0.9)", duration: 0.3, ease: "power2.out" },
+        1.64,
+      );
+      tl.fromTo("#s10-knob", { x: 0 }, { x: 16, duration: 0.34, ease: "back.out(2.2)" }, 1.64);
+
+      tl.fromTo("#s10-hair", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.36, ease: "power3.out" }, 2.02);
+
+      // CTA
+      tl.fromTo(
+        "#s10-pill",
+        { opacity: 0, y: 18, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "back.out(1.6)" },
+        2.16,
+      );
+      tl.fromTo("#s10-card", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 2.86);
+
+      // pulso suave: 2 yoyos, nunca infinito
+      tl.to("#s10-pill", { scale: 1.055, duration: 0.26, ease: "sine.inOut", repeat: 1, yoyo: true }, 3.04);
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.03, duration: 4.6, ease: "none" }, 0);
+
+      tl.to(
+        "#s10-kicker, #s10-phone, #s10-d1, #s10-d2, #s10-tick, #s10-hair, #s10-pill, #s10-card",
+        { opacity: 0, y: -16, duration: 0.2, stagger: 0.01, ease: "power2.in" },
+        4.3,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-10"] = tl;
+    })();
+  </script>
+</template>
