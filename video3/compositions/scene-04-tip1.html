@@ -230,41 +230,39 @@
 
       const bubs = ["#s04-b1", "#s04-b2", "#s04-b3", "#s04-b4", "#s04-b5"];
 
-      tl.fromTo("#s04-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s04-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.24, ease: "power3.out" }, 0.02);
 
       tl.fromTo(
         "#s04-num",
         { opacity: 0, scale: 0.86, y: 10 },
-        { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "expo.out" },
-        0.12,
+        { opacity: 1, scale: 1, y: 0, duration: 0.34, ease: "expo.out" },
+        0.04,
       );
 
       tl.fromTo(
         "#s04-title",
         { opacity: 0, y: 24 },
-        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
-        0.32,
+        { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" },
+        0.3,
       );
 
       bubs.forEach(function (sel, i) {
-        tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.62 + i * 0.12);
+        tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 0.66 + i * 0.11);
       });
 
       bubs.forEach(function (sel, i) {
-        const at = 2.46 + i * 0.11;
-        tl.fromTo(sel + " .bx", { opacity: 0, scale: 0, rotate: -40 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.24, ease: "back.out(2)" }, at);
-        tl.fromTo(sel + " .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: "power3.inOut" }, at + 0.04);
-        tl.to(sel, { opacity: 0.45, duration: 0.26, ease: "power2.out" }, at + 0.02);
+        const at = 1.56 + i * 0.09;
+        tl.fromTo(sel + " .bx", { opacity: 0, scale: 0, rotate: -40 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.2, ease: "back.out(2)" }, at);
+        tl.fromTo(sel + " .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.18, ease: "power3.inOut" }, at + 0.03);
+        tl.to(sel, { opacity: 0.45, duration: 0.2, ease: "power2.out" }, at + 0.01);
       });
 
-      tl.fromTo("#s04-note", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 3.44);
-
-      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.025, duration: 5.56, ease: "none" }, 0);
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.025, duration: 2.64, ease: "none" }, 0);
 
       tl.to(
-        "#s04-kicker, #s04-num, #s04-title, #s04-chat, #s04-note",
-        { opacity: 0, y: -10, duration: 0.28, ease: "power2.in" },
-        5.3,
+        "#s04-kicker, #s04-num, #s04-title, #s04-chat",
+        { opacity: 0, y: -10, duration: 0.24, ease: "power2.in" },
+        2.36,
       );
 
       window.__timelines = window.__timelines || {};

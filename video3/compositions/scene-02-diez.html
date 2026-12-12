@@ -207,7 +207,6 @@
     <div class="solo" id="s02-solo">
       <div class="solo-rule" id="s02-rule"></div>
       <div class="solo-word">SOLO 3</div>
-      <div class="solo-sub">y nada más</div>
     </div>
   </div>
 
@@ -219,31 +218,31 @@
 
       const items = ["#s02-i1", "#s02-i2", "#s02-i3", "#s02-i4", "#s02-i5", "#s02-i6", "#s02-i7", "#s02-i8", "#s02-i9", "#s02-i10"];
 
-      tl.fromTo("#s02-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s02-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.03);
 
       items.forEach(function (sel, i) {
-        tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.26, ease: "power3.out" }, 0.14 + i * 0.17);
+        tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.2, ease: "power3.out" }, 0.06 + i * 0.03);
       });
 
       items.forEach(function (sel, i) {
-        tl.fromTo(sel + " .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: "power3.inOut" }, 2.18 + i * 0.105);
-        tl.to(sel, { opacity: 0.32, scale: 0.985, duration: 0.28, ease: "power2.out" }, 2.22 + i * 0.105);
+        tl.fromTo(sel + " .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.16, ease: "power3.inOut" }, 1.0 + i * 0.05);
+        tl.to(sel, { opacity: 0.32, scale: 0.985, duration: 0.18, ease: "power2.out" }, 1.02 + i * 0.05);
       });
 
-      tl.to("#s02-kicker", { opacity: 0, y: -10, duration: 0.24, ease: "power2.in" }, 3.14);
-      tl.to("#s02-list", { opacity: 0, y: -12, duration: 0.28, ease: "power2.in" }, 3.2);
+      tl.to("#s02-kicker", { opacity: 0, y: -10, duration: 0.2, ease: "power2.in" }, 1.5);
+      tl.to("#s02-list", { opacity: 0, y: -12, duration: 0.24, ease: "power2.in" }, 1.58);
 
       tl.fromTo(
         "#s02-solo",
         { opacity: 0, y: 26, scale: 0.96 },
-        { opacity: 1, y: 0, scale: 1, duration: 0.62, ease: "expo.out" },
-        3.5,
+        { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" },
+        1.92,
       );
-      tl.fromTo("#s02-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.52, ease: "power3.inOut" }, 3.68);
+      tl.fromTo("#s02-rule", { scaleX: 0 }, { scaleX: 1, duration: 0.4, ease: "power3.inOut" }, 2.14);
 
-      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.03, duration: 6.6, ease: "none" }, 0);
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.03, duration: 2.98, ease: "none" }, 0);
 
-      tl.to("#s02-solo", { opacity: 0, y: -20, duration: 0.3, ease: "power2.in" }, 6.34);
+      tl.to("#s02-solo", { opacity: 0, y: -20, duration: 0.26, ease: "power2.in" }, 2.7);
 
       window.__timelines = window.__timelines || {};
       window.__timelines["scene-02"] = tl;

@@ -103,11 +103,11 @@
       // pasa a la izquierda y aparece la agenda llenándose sola
       tl.to("#s05-phone", { x: -228, scale: 0.84, duration: 0.6, ease: "power3.inOut" }, 2.9);
       tl.fromTo("#s05-book", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.44, ease: "power3.out" }, 3.08);
-      [["#s05-r1", 3.3], ["#s05-r2", 4.1], ["#s05-r3", 4.9]].forEach(function (p) {
+      [["#s05-r1", 3.2], ["#s05-r2", 4.4], ["#s05-r3", 5.2]].forEach(function (p) {
         tl.fromTo(p[0], { opacity: 0, x: 24 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, p[1]);
         tl.fromTo(p[0] + " .ok", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)" }, p[1] + 0.16);
       });
-      tl.fromTo("#s05-chip", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 5.7);
+      tl.fromTo("#s05-chip", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 7.25);
 
       tl.to(".atmo", { scale: 1.03, duration: 8.64, ease: "none" }, 0);
       tl.to("#s05-kicker, #s05-book, #s05-chip, #s05-phone", { opacity: 0, y: -16, duration: 0.28, stagger: 0.03, ease: "power2.in" }, 8.3);
