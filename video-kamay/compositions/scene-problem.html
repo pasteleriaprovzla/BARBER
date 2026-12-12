@@ -71,16 +71,24 @@
     </div>
 
     <div class="scissors-wrap">
+      <div class="scissors-kicker">EN PLENO CORTE</div>
       <div class="scissors">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="6" cy="6" r="3"></circle>
-          <path d="M8.12 8.12 12 12"></path>
-          <path d="M20 4 8.12 15.88"></path>
-          <circle cx="6" cy="18" r="3"></circle>
-          <path d="M14.8 14.8 20 20"></path>
+        <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Máquina de barbero (clipper) + mano sosteniéndola -->
+          <path d="M38 12v8M45 10v10M52 10v10M59 10v10M66 12v8"></path>
+          <path d="M34 20h36l3 9H31l3-9Z" fill="rgba(201,169,97,0.18)"></path>
+          <path d="M34 29h36l-3 56c0 4-4 7-8 7H45c-4 0-8-3-8-7l-3-56Z" fill="rgba(201,169,97,0.12)"></path>
+          <path d="M33 36h-6v12h6"></path>
+          <rect x="49" y="35" width="6" height="11" rx="3" fill="currentColor"></rect>
+          <path d="M52 92v8c0 5-5 8-11 8"></path>
+          <!-- Mano sosteniendo la máquina -->
+          <path d="M70 54c3-6 7-14 12-15c4-1 6 3 4 8c-2 4-4 7-6 9c8 3 13 10 13 21c0 11-5 19-13 24l-3 7H63l3-10" fill="#1d1a14"></path>
+          <rect x="33" y="51" width="41" height="10" rx="5" fill="#1d1a14"></rect>
+          <rect x="31" y="61" width="44" height="10" rx="5" fill="#1d1a14"></rect>
+          <rect x="34" y="71" width="40" height="10" rx="5" fill="#1d1a14"></rect>
         </svg>
       </div>
-      <div class="scissors-label">TÚ, CON LA MÁQUINA</div>
+      <div class="scissors-label">TÚ, CON LA MÁQUINA EN LA MANO</div>
     </div>
 
     <div class="payoff">
@@ -136,10 +144,11 @@
       }
       [data-composition-id="scene-problem"] .qmark-bg {
         position: absolute;
-        right: 40px;
-        top: 1010px;
-        width: 250px;
-        height: 400px;
+        left: 50%;
+        top: 320px;
+        transform: translateX(-50%);
+        width: 440px;
+        height: 700px;
         color: rgba(201, 169, 97, 0.08);
         opacity: 0;
       }
@@ -149,9 +158,9 @@
       }
       [data-composition-id="scene-problem"] .head {
         position: absolute;
-        left: 96px;
-        right: 96px;
-        top: 104px;
+        left: 72px;
+        right: 72px;
+        top: 86px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -159,18 +168,18 @@
       [data-composition-id="scene-problem"] .mini-brand {
         display: flex;
         align-items: center;
-        gap: 14px;
+        gap: 16px;
         font-family: "Syncopate", sans-serif;
-        font-size: 17px;
+        font-size: 23px;
         letter-spacing: 0.16em;
-        color: rgba(245, 240, 232, 0.75);
+        color: rgba(245, 240, 232, 0.82);
       }
       [data-composition-id="scene-problem"] .mini-logo {
-        width: 44px;
-        height: 44px;
-        border-radius: 12px;
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
         overflow: hidden;
-        border: 1px solid rgba(201, 169, 97, 0.35);
+        border: 1px solid rgba(201, 169, 97, 0.4);
       }
       [data-composition-id="scene-problem"] .mini-logo img {
         width: 100%;
@@ -180,81 +189,81 @@
       [data-composition-id="scene-problem"] .kicker {
         display: flex;
         align-items: center;
-        gap: 11px;
-        font-size: 15px;
+        gap: 12px;
+        font-size: 20px;
         font-weight: 600;
-        letter-spacing: 0.24em;
+        letter-spacing: 0.22em;
         color: #e74c3c;
       }
       [data-composition-id="scene-problem"] .kicker .dot {
-        width: 8px;
-        height: 8px;
+        width: 11px;
+        height: 11px;
         border-radius: 50%;
         background: #e74c3c;
         box-shadow: 0 0 16px rgba(231, 76, 60, 0.7);
       }
       [data-composition-id="scene-problem"] .notebook {
         position: absolute;
-        left: 44px;
-        top: 532px;
-        width: 312px;
-        height: 438px;
-        padding: 26px 24px;
-        border-radius: 10px;
+        left: 56px;
+        top: 380px;
+        width: 430px;
+        height: 560px;
+        padding: 32px 28px;
+        border-radius: 14px;
         background: #ece5d6;
         color: #28251e;
         box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
         transform-origin: 30% 80%;
-        z-index: 1;
+        z-index: 3;
       }
       [data-composition-id="scene-problem"] .notebook::before {
         content: "";
         position: absolute;
         inset: 0;
-        border-radius: 10px;
-        background: repeating-linear-gradient(180deg, transparent 0 37px, rgba(40, 37, 30, 0.12) 37px 38px);
+        border-radius: 14px;
+        background: repeating-linear-gradient(180deg, transparent 0 44px, rgba(40, 37, 30, 0.12) 44px 45px);
         pointer-events: none;
       }
       [data-composition-id="scene-problem"] .nb-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding-bottom: 12px;
+        padding-bottom: 14px;
         border-bottom: 2px solid rgba(40, 37, 30, 0.55);
         font-family: "Bebas Neue", sans-serif;
-        font-size: 30px;
+        font-size: 40px;
         letter-spacing: 0.08em;
       }
       [data-composition-id="scene-problem"] .nb-date {
         font-family: "Inter", sans-serif;
-        font-size: 10px;
+        font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.12em;
-        background: rgba(40, 37, 30, 0.1);
-        padding: 5px 7px;
-        border-radius: 4px;
+        background: rgba(40, 37, 30, 0.12);
+        padding: 6px 10px;
+        border-radius: 6px;
       }
       [data-composition-id="scene-problem"] .nb-lines {
         position: relative;
         z-index: 1;
-        margin-top: 8px;
+        margin-top: 10px;
       }
       [data-composition-id="scene-problem"] .nb-line {
         display: flex;
         align-items: baseline;
-        gap: 10px;
-        padding: 13px 0;
-        border-bottom: 1px dashed rgba(40, 37, 30, 0.22);
+        gap: 14px;
+        padding: 16px 0;
+        border-bottom: 1px dashed rgba(40, 37, 30, 0.24);
       }
       [data-composition-id="scene-problem"] .nb-line .t {
-        font-size: 12px;
+        font-size: 18px;
         font-weight: 700;
-        color: rgba(40, 37, 30, 0.55);
+        color: rgba(40, 37, 30, 0.62);
       }
       [data-composition-id="scene-problem"] .nb-line .n {
         font-family: "Playfair Display", serif;
         font-style: italic;
-        font-size: 19px;
+        font-size: 27px;
         color: #28251e;
       }
       [data-composition-id="scene-problem"] .crossed {
@@ -263,48 +272,48 @@
       }
       [data-composition-id="scene-problem"] .coffee {
         position: absolute;
-        right: 34px;
-        bottom: 58px;
-        width: 96px;
-        height: 96px;
+        right: 36px;
+        bottom: 66px;
+        width: 112px;
+        height: 112px;
         border-radius: 50%;
-        border: 9px solid rgba(120, 92, 56, 0.13);
-        box-shadow: inset 0 0 0 1px rgba(120, 92, 56, 0.08);
+        border: 10px solid rgba(120, 92, 56, 0.15);
+        box-shadow: inset 0 0 0 1px rgba(120, 92, 56, 0.1);
       }
       [data-composition-id="scene-problem"] .nb-note {
         position: absolute;
-        left: 24px;
-        bottom: 20px;
+        left: 28px;
+        bottom: 24px;
         font-family: "Playfair Display", serif;
         font-style: italic;
-        font-size: 15px;
-        color: rgba(40, 37, 30, 0.52);
+        font-size: 22px;
+        color: rgba(40, 37, 30, 0.62);
         transform: rotate(-3deg);
       }
       [data-composition-id="scene-problem"] .phone {
         position: absolute;
-        left: 300px;
-        top: 408px;
-        width: 520px;
-        height: 1048px;
+        left: 140px;
+        top: 230px;
+        width: 800px;
+        height: 1360px;
         z-index: 2;
       }
       [data-composition-id="scene-problem"] .phone-frame {
         position: absolute;
         inset: 0;
-        border-radius: 58px;
+        border-radius: 68px;
         background: #0d0d0d;
-        border: 2px solid #2d2d2d;
+        border: 2px solid #333;
         box-shadow: 0 50px 120px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.05);
         overflow: hidden;
       }
       [data-composition-id="scene-problem"] .phone-notch {
         position: absolute;
-        top: 16px;
+        top: 18px;
         left: 50%;
         transform: translateX(-50%);
-        width: 132px;
-        height: 26px;
+        width: 170px;
+        height: 32px;
         border-radius: 99px;
         background: #000;
         z-index: 4;
@@ -313,157 +322,158 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 22px 34px 0;
-        font-size: 13px;
+        padding: 24px 44px 0;
+        font-size: 20px;
         font-weight: 600;
-        color: rgba(245, 240, 232, 0.8);
+        color: rgba(245, 240, 232, 0.85);
       }
       [data-composition-id="scene-problem"] .sb-icons {
-        font-size: 8px;
-        letter-spacing: 2px;
+        font-size: 12px;
+        letter-spacing: 3px;
       }
       [data-composition-id="scene-problem"] .chat-head {
         display: flex;
         align-items: center;
-        gap: 14px;
-        padding: 30px 28px 20px;
-        border-bottom: 1px solid rgba(245, 240, 232, 0.07);
+        gap: 18px;
+        padding: 36px 36px 24px;
+        border-bottom: 1px solid rgba(245, 240, 232, 0.09);
       }
       [data-composition-id="scene-problem"] .ch-avatar {
-        width: 54px;
-        height: 54px;
-        border-radius: 18px;
+        width: 72px;
+        height: 72px;
+        border-radius: 22px;
         background: #262626;
         color: #c9a961;
         display: grid;
         place-items: center;
         font-family: "Playfair Display", serif;
-        font-size: 25px;
+        font-size: 34px;
         font-weight: 700;
       }
       [data-composition-id="scene-problem"] .ch-copy {
         flex: 1;
       }
       [data-composition-id="scene-problem"] .ch-name {
-        font-size: 22px;
+        font-size: 32px;
         font-weight: 600;
       }
       [data-composition-id="scene-problem"] .ch-sub {
-        font-size: 13px;
-        color: #8a8578;
-        margin-top: 3px;
+        font-size: 20px;
+        color: #9e988a;
+        margin-top: 4px;
       }
       [data-composition-id="scene-problem"] .ch-sub b {
         color: #e74c3c;
       }
       [data-composition-id="scene-problem"] .ch-dots {
         color: #8a8578;
-        letter-spacing: 2px;
+        font-size: 20px;
+        letter-spacing: 3px;
       }
       [data-composition-id="scene-problem"] .chat-body {
         position: relative;
         height: calc(100% - 210px);
-        padding: 22px 22px 90px;
+        padding: 28px 32px 110px;
         background: radial-gradient(circle at 80% 10%, rgba(201, 169, 97, 0.05), transparent 55%);
       }
       [data-composition-id="scene-problem"] .day-chip {
         width: max-content;
-        margin: 0 auto 18px;
-        font-size: 10px;
+        margin: 0 auto 24px;
+        font-size: 16px;
         font-weight: 700;
-        letter-spacing: 0.12em;
-        color: #8a8578;
+        letter-spacing: 0.14em;
+        color: #9e988a;
         background: #1c1c1c;
-        padding: 6px 12px;
+        padding: 8px 18px;
         border-radius: 99px;
       }
       [data-composition-id="scene-problem"] .bubble {
-        max-width: 360px;
-        padding: 15px 17px 13px;
-        border-radius: 19px 19px 19px 5px;
+        max-width: 600px;
+        padding: 22px 26px 18px;
+        border-radius: 24px 24px 24px 6px;
         background: #1f1f1f;
-        border: 1px solid #2b2b2b;
-        margin-bottom: 13px;
+        border: 1px solid #2e2e2e;
+        margin-bottom: 18px;
         opacity: 0;
       }
       [data-composition-id="scene-problem"] .bubble span {
         display: block;
-        font-size: 17px;
-        line-height: 1.35;
-        color: rgba(245, 240, 232, 0.9);
+        font-size: 28px;
+        line-height: 1.32;
+        color: rgba(245, 240, 232, 0.94);
       }
       [data-composition-id="scene-problem"] .bubble em {
         display: block;
-        margin-top: 6px;
+        margin-top: 8px;
         font-style: normal;
-        font-size: 10px;
-        color: #6f6a60;
+        font-size: 16px;
+        color: #8a8578;
         text-align: right;
       }
       [data-composition-id="scene-problem"] .bubble.b3 {
-        border-color: rgba(231, 76, 60, 0.25);
-        background: rgba(231, 76, 60, 0.07);
+        border-color: rgba(231, 76, 60, 0.3);
+        background: rgba(231, 76, 60, 0.09);
       }
       [data-composition-id="scene-problem"] .bubble.b4 {
-        border-color: rgba(231, 76, 60, 0.38);
-        background: rgba(231, 76, 60, 0.1);
+        border-color: rgba(231, 76, 60, 0.44);
+        background: rgba(231, 76, 60, 0.13);
       }
       [data-composition-id="scene-problem"] .typing {
-        width: 74px;
-        padding: 14px 18px;
-        border-radius: 19px 19px 19px 5px;
+        width: 108px;
+        padding: 18px 24px;
+        border-radius: 24px 24px 24px 6px;
         background: #1f1f1f;
-        color: #8a8578;
-        font-size: 14px;
-        letter-spacing: 4px;
+        color: #9e988a;
+        font-size: 22px;
+        letter-spacing: 5px;
         opacity: 0;
       }
       [data-composition-id="scene-problem"] .chat-input {
         position: absolute;
-        left: 20px;
-        right: 20px;
-        bottom: 22px;
-        height: 54px;
-        border-radius: 27px;
+        left: 28px;
+        right: 28px;
+        bottom: 34px;
+        height: 76px;
+        border-radius: 38px;
         background: #191919;
         border: 1px solid #2b2b2b;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0 20px;
-        font-size: 13px;
-        color: #6f6a60;
+        padding: 0 28px;
+        font-size: 20px;
+        color: #8a8578;
       }
       [data-composition-id="scene-problem"] .mic {
         color: #c9a961;
-        font-size: 18px;
+        font-size: 24px;
       }
       [data-composition-id="scene-problem"] .client-card {
         position: absolute;
-        left: 566px;
-        top: 1152px;
-        width: 408px;
-        height: 128px;
+        left: 110px;
+        right: 110px;
+        top: 1140px;
+        height: 168px;
         display: flex;
         align-items: center;
-        gap: 16px;
-        padding: 0 20px;
-        border-radius: 24px;
-        background: rgba(20, 20, 20, 0.97);
-        border: 1px solid rgba(231, 76, 60, 0.4);
-        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+        gap: 22px;
+        padding: 0 30px;
+        border-radius: 28px;
+        background: rgba(20, 20, 20, 0.98);
+        border: 1px solid rgba(231, 76, 60, 0.48);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
         z-index: 4;
         opacity: 0;
       }
       [data-composition-id="scene-problem"] .cc-avatar {
-        width: 62px;
-        height: 62px;
-        border-radius: 19px;
+        width: 82px;
+        height: 82px;
+        border-radius: 24px;
         background: #333;
         display: grid;
         place-items: center;
         font-family: "Playfair Display", serif;
-        font-size: 28px;
+        font-size: 38px;
         color: #f5f0e8;
       }
       [data-composition-id="scene-problem"] .cc-copy {
@@ -471,62 +481,79 @@
       }
       [data-composition-id="scene-problem"] .cc-name {
         font-family: "Playfair Display", serif;
-        font-size: 22px;
+        font-size: 32px;
         font-weight: 700;
       }
       [data-composition-id="scene-problem"] .cc-sub {
-        font-size: 13px;
-        color: #8a8578;
-        margin-top: 3px;
+        font-size: 21px;
+        color: #9e988a;
+        margin-top: 4px;
       }
       [data-composition-id="scene-problem"] .cc-stamp {
         font-family: "Bebas Neue", sans-serif;
-        font-size: 24px;
+        font-size: 34px;
         letter-spacing: 0.06em;
         color: #e74c3c;
-        border: 2px solid #e74c3c;
-        border-radius: 6px;
-        padding: 4px 8px;
+        border: 3px solid #e74c3c;
+        border-radius: 8px;
+        padding: 6px 12px;
         transform: rotate(-7deg);
       }
       [data-composition-id="scene-problem"] .scissors-wrap {
         position: absolute;
-        right: 24px;
-        top: 470px;
-        width: 250px;
-        text-align: right;
-        z-index: 3;
+        left: 96px;
+        right: 96px;
+        top: 430px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        z-index: 5;
         opacity: 0;
       }
-      [data-composition-id="scene-problem"] .scissors {
-        width: 190px;
-        height: 190px;
-        margin-left: auto;
+      [data-composition-id="scene-problem"] .scissors-kicker {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
         color: #c9a961;
-        filter: drop-shadow(0 0 34px rgba(201, 169, 97, 0.28));
+        margin-bottom: 26px;
+      }
+      [data-composition-id="scene-problem"] .scissors {
+        width: 340px;
+        height: 340px;
+        padding: 44px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.18), rgba(20, 20, 20, 0.94) 72%);
+        border: 2px solid rgba(201, 169, 97, 0.55);
+        color: #c9a961;
+        box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 80px rgba(201, 169, 97, 0.22);
       }
       [data-composition-id="scene-problem"] .scissors svg {
         width: 100%;
         height: 100%;
       }
       [data-composition-id="scene-problem"] .scissors-label {
-        margin-top: 8px;
-        font-size: 12px;
-        font-weight: 700;
-        letter-spacing: 0.16em;
-        color: #c9a961;
+        margin-top: 30px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 60px;
+        line-height: 0.95;
+        letter-spacing: 0.03em;
+        color: #f5f0e8;
+        text-shadow: 0 12px 40px rgba(0, 0, 0, 0.7);
       }
       [data-composition-id="scene-problem"] .payoff {
         position: absolute;
         left: 96px;
-        bottom: 250px;
+        right: 96px;
+        top: 1030px;
+        text-align: center;
         z-index: 6;
       }
       [data-composition-id="scene-problem"] .payoff-line {
         font-family: "Bebas Neue", sans-serif;
-        font-size: 112px;
+        font-size: 148px;
         line-height: 0.9;
-        letter-spacing: 0.01em;
+        letter-spacing: 0.015em;
         opacity: 0;
       }
       [data-composition-id="scene-problem"] .pl1 {
@@ -562,13 +589,11 @@
         tl.fromTo(q + ".client-card", { opacity: 0, x: 60, rotate: 2 }, { opacity: 1, x: 0, rotate: -1, duration: 0.46, ease: "power3.out" }, 3.46);
         tl.to(q + ".client-card", { opacity: 0, x: 90, y: 30, rotate: 5, duration: 0.44, ease: "power2.in" }, 4.58);
 
-        tl.fromTo(q + ".scissors-wrap", { opacity: 0, x: 30, scale: 0.8 }, { opacity: 1, x: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 4.84);
-        tl.to(q + ".phone", { x: -22, scale: 0.965, duration: 0.6, ease: "power2.inOut" }, 4.9);
-        tl.to(q + ".phone-frame", { opacity: 0.58, duration: 0.55 }, 4.9);
+        tl.fromTo(q + ".scissors-wrap", { opacity: 0, y: 36, scale: 0.84 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.6)" }, 4.84);
+        tl.to(q + ".phone", { x: 0, scale: 0.9, opacity: 0, duration: 0.45, ease: "power2.inOut" }, 4.84);
 
         tl.fromTo(q + ".pl1", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 6.7);
         tl.fromTo(q + ".payoff .pl2", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 6.98);
-        tl.to(q + ".phone", { y: 26, opacity: 0.72, duration: 0.6, ease: "power2.inOut" }, 6.7);
 
         tl.to(q + ".head, " + q + ".phone, " + q + ".scissors-wrap, " + q + ".payoff, " + q + ".qmark-bg", {
           opacity: 0,

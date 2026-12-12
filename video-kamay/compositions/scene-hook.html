@@ -8,7 +8,7 @@
       <div class="vignette"></div>
     </div>
 
-    <div class="side-rail">
+    <div class="side-rail" data-layout-ignore data-layout-allow-safe-zone>
       <span>KAMAY</span>
       <span class="rail-line"></span>
       <span>01 / 06</span>
@@ -120,17 +120,17 @@
       }
       [data-composition-id="scene-hook"] .side-rail {
         position: absolute;
-        left: 38px;
-        top: 300px;
-        bottom: 300px;
+        left: 26px;
+        top: 280px;
+        bottom: 280px;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: space-between;
         writing-mode: vertical-rl;
-        font-size: 15px;
-        letter-spacing: 0.32em;
-        color: rgba(245, 240, 232, 0.32);
+        font-size: 18px;
+        letter-spacing: 0.28em;
+        color: rgba(245, 240, 232, 0.56);
         text-transform: uppercase;
       }
       [data-composition-id="scene-hook"] .rail-line {
@@ -141,9 +141,9 @@
       }
       [data-composition-id="scene-hook"] .brand {
         position: absolute;
-        left: 96px;
-        right: 96px;
-        top: 104px;
+        left: 84px;
+        right: 68px;
+        top: 86px;
         display: flex;
         align-items: center;
         justify-content: space-between;
@@ -151,15 +151,15 @@
       [data-composition-id="scene-hook"] .brand-left {
         display: flex;
         align-items: center;
-        gap: 18px;
+        gap: 20px;
       }
       [data-composition-id="scene-hook"] .logo-box {
-        width: 62px;
-        height: 62px;
-        border-radius: 16px;
+        width: 74px;
+        height: 74px;
+        border-radius: 18px;
         overflow: hidden;
-        border: 1px solid rgba(201, 169, 97, 0.4);
-        box-shadow: 0 0 30px rgba(201, 169, 97, 0.18);
+        border: 1px solid rgba(201, 169, 97, 0.45);
+        box-shadow: 0 0 30px rgba(201, 169, 97, 0.2);
       }
       [data-composition-id="scene-hook"] .logo-box img {
         width: 100%;
@@ -169,39 +169,39 @@
       [data-composition-id="scene-hook"] .brand-name {
         font-family: "Syncopate", sans-serif;
         font-weight: 700;
-        font-size: 25px;
+        font-size: 30px;
         letter-spacing: 0.2em;
         color: #f5f0e8;
       }
       [data-composition-id="scene-hook"] .brand-right {
-        font-size: 15px;
-        letter-spacing: 0.32em;
+        font-size: 19px;
+        letter-spacing: 0.28em;
         color: #8a8578;
       }
       [data-composition-id="scene-hook"] .kicker {
         position: absolute;
-        top: 296px;
-        left: 104px;
+        top: 232px;
+        left: 84px;
         display: flex;
         align-items: center;
         gap: 14px;
-        font-size: 19px;
+        font-size: 24px;
         font-weight: 600;
-        letter-spacing: 0.3em;
+        letter-spacing: 0.26em;
         color: #c9a961;
       }
       [data-composition-id="scene-hook"] .kicker .dot {
-        width: 9px;
-        height: 9px;
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
         background: #c9a961;
         box-shadow: 0 0 18px rgba(201, 169, 97, 0.8);
       }
       [data-composition-id="scene-hook"] .headline {
         position: absolute;
-        top: 360px;
-        left: 96px;
-        width: 920px;
+        top: 296px;
+        left: 84px;
+        width: 936px;
       }
       [data-composition-id="scene-hook"] .line {
         font-family: "Bebas Neue", sans-serif;
@@ -212,25 +212,25 @@
         opacity: 0;
       }
       [data-composition-id="scene-hook"] .hk1 {
-        font-size: 108px;
+        font-size: 120px;
         color: #f5f0e8;
       }
       [data-composition-id="scene-hook"] .hk2 {
-        font-size: 198px;
+        font-size: 214px;
         color: #c9a961;
         margin-top: 4px;
       }
       [data-composition-id="scene-hook"] .hk3 {
-        font-size: 99px;
+        font-size: 108px;
         color: #f5f0e8;
         margin-top: 10px;
       }
       [data-composition-id="scene-hook"] .hk4 {
-        font-size: 99px;
+        font-size: 108px;
         color: #f5f0e8;
       }
       [data-composition-id="scene-hook"] .hk5 {
-        font-size: 174px;
+        font-size: 190px;
         color: #c9a961;
         margin-top: 12px;
       }
@@ -239,21 +239,21 @@
         margin-left: 4px;
       }
       [data-composition-id="scene-hook"] .underline {
-        width: 560px;
-        height: 5px;
+        width: 640px;
+        height: 6px;
         margin-top: 16px;
         background: linear-gradient(90deg, #c9a961, rgba(201, 169, 97, 0));
         transform-origin: left center;
       }
       [data-composition-id="scene-hook"] .agenda-card {
         position: absolute;
-        left: 564px;
-        top: 1128px;
-        width: 416px;
-        padding: 20px;
-        border-radius: 22px;
-        background: rgba(20, 20, 20, 0.94);
-        border: 1px solid rgba(231, 76, 60, 0.28);
+        left: 320px;
+        right: 68px;
+        top: 1112px;
+        padding: 26px 28px;
+        border-radius: 26px;
+        background: rgba(20, 20, 20, 0.95);
+        border: 1px solid rgba(231, 76, 60, 0.34);
         box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
         opacity: 0;
       }
@@ -261,37 +261,38 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
       }
       [data-composition-id="scene-hook"] .ac-label {
-        font-size: 12px;
-        letter-spacing: 0.18em;
-        color: #8a8578;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        color: #9e988a;
       }
       [data-composition-id="scene-hook"] .ac-badge {
-        font-size: 10px;
+        font-size: 15px;
         font-weight: 700;
         letter-spacing: 0.08em;
         color: #e74c3c;
-        background: rgba(231, 76, 60, 0.12);
-        padding: 5px 8px;
+        background: rgba(231, 76, 60, 0.14);
+        padding: 7px 12px;
         border-radius: 99px;
       }
       [data-composition-id="scene-hook"] .ac-row {
         display: flex;
         align-items: center;
-        gap: 12px;
-        padding: 10px 0;
-        border-top: 1px dashed rgba(245, 240, 232, 0.1);
-        font-size: 14px;
+        gap: 16px;
+        padding: 12px 0;
+        border-top: 1px dashed rgba(245, 240, 232, 0.12);
+        font-size: 22px;
       }
       [data-composition-id="scene-hook"] .ac-time {
         color: #c9a961;
-        font-weight: 600;
+        font-weight: 700;
       }
       [data-composition-id="scene-hook"] .ac-name {
         flex: 1;
-        color: rgba(245, 240, 232, 0.78);
+        color: rgba(245, 240, 232, 0.88);
       }
       [data-composition-id="scene-hook"] .ac-state.no {
         color: #e74c3c;
@@ -299,30 +300,30 @@
       }
       [data-composition-id="scene-hook"] .barber-chip {
         position: absolute;
-        left: 96px;
-        top: 1392px;
-        width: 640px;
-        height: 132px;
+        left: 84px;
+        right: 68px;
+        top: 1384px;
+        height: 156px;
         display: flex;
         align-items: center;
-        gap: 22px;
-        padding: 0 26px;
-        border-radius: 30px;
-        background: rgba(20, 20, 20, 0.92);
-        border: 1px solid rgba(201, 169, 97, 0.3);
+        gap: 24px;
+        padding: 0 32px;
+        border-radius: 32px;
+        background: rgba(20, 20, 20, 0.94);
+        border: 1px solid rgba(201, 169, 97, 0.35);
         box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
         opacity: 0;
       }
       [data-composition-id="scene-hook"] .avatar {
-        width: 84px;
-        height: 84px;
-        border-radius: 24px;
+        width: 96px;
+        height: 96px;
+        border-radius: 26px;
         background: linear-gradient(145deg, #d8b978, #9a7635);
         color: #0a0a0a;
         display: grid;
         place-items: center;
         font-family: "Playfair Display", serif;
-        font-size: 44px;
+        font-size: 50px;
         font-weight: 700;
         box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.25);
       }
@@ -331,60 +332,60 @@
       }
       [data-composition-id="scene-hook"] .chip-name {
         font-family: "Playfair Display", serif;
-        font-size: 34px;
+        font-size: 40px;
         font-weight: 700;
         line-height: 1.1;
       }
       [data-composition-id="scene-hook"] .chip-sub {
-        font-size: 18px;
-        color: #8a8578;
+        font-size: 23px;
+        color: #9e988a;
         margin-top: 6px;
       }
       [data-composition-id="scene-hook"] .chip-status {
         display: flex;
         align-items: center;
-        gap: 9px;
-        font-size: 12px;
+        gap: 10px;
+        font-size: 16px;
         font-weight: 700;
         letter-spacing: 0.08em;
         color: #2ecc71;
-        background: rgba(46, 204, 113, 0.1);
-        padding: 9px 13px;
+        background: rgba(46, 204, 113, 0.12);
+        padding: 12px 18px;
         border-radius: 99px;
       }
       [data-composition-id="scene-hook"] .pulse-dot {
-        width: 7px;
-        height: 7px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
         background: #2ecc71;
         box-shadow: 0 0 12px rgba(46, 204, 113, 0.8);
       }
       [data-composition-id="scene-hook"] .team-note {
         position: absolute;
-        left: 104px;
-        top: 1600px;
+        left: 84px;
+        top: 1592px;
         display: flex;
         align-items: center;
-        gap: 16px;
-        font-size: 17px;
+        gap: 20px;
+        font-size: 24px;
         letter-spacing: 0.02em;
-        color: rgba(245, 240, 232, 0.55);
+        color: rgba(245, 240, 232, 0.72);
         opacity: 0;
       }
       [data-composition-id="scene-hook"] .mini-avatars {
         display: flex;
       }
       [data-composition-id="scene-hook"] .ma {
-        width: 42px;
-        height: 42px;
+        width: 56px;
+        height: 56px;
         border-radius: 50%;
         display: grid;
         place-items: center;
-        font-size: 16px;
+        font-size: 22px;
         font-weight: 700;
         color: #0a0a0a;
-        border: 2px solid #0a0a0a;
-        margin-left: -12px;
+        border: 3px solid #0a0a0a;
+        margin-left: -14px;
       }
       [data-composition-id="scene-hook"] .ma:first-child {
         margin-left: 0;
