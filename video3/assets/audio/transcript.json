@@ -1,0 +1,1424 @@
+[
+  {
+    "id": "w0",
+    "text": "¿Quieres",
+    "start": 0,
+    "end": 0.48
+  },
+  {
+    "id": "w1",
+    "text": "más",
+    "start": 0.48,
+    "end": 0.56
+  },
+  {
+    "id": "w2",
+    "text": "reservas",
+    "start": 0.56,
+    "end": 1.04
+  },
+  {
+    "id": "w3",
+    "text": "cada",
+    "start": 1.04,
+    "end": 1.28
+  },
+  {
+    "id": "w4",
+    "text": "semana",
+    "start": 1.28,
+    "end": 1.6
+  },
+  {
+    "id": "w5",
+    "text": "sin",
+    "start": 1.6,
+    "end": 1.84
+  },
+  {
+    "id": "w6",
+    "text": "vivir",
+    "start": 1.84,
+    "end": 2.16
+  },
+  {
+    "id": "w7",
+    "text": "pegado",
+    "start": 2.16,
+    "end": 2.56
+  },
+  {
+    "id": "w8",
+    "text": "al",
+    "start": 2.56,
+    "end": 2.72
+  },
+  {
+    "id": "w9",
+    "text": "celular?",
+    "start": 2.72,
+    "end": 3.44
+  },
+  {
+    "id": "w10",
+    "text": "Sí.",
+    "start": 3.44,
+    "end": 3.92
+  },
+  {
+    "id": "w11",
+    "text": "Y",
+    "start": 3.92,
+    "end": 4.08
+  },
+  {
+    "id": "w12",
+    "text": "no",
+    "start": 4.08,
+    "end": 4.32
+  },
+  {
+    "id": "w13",
+    "text": "necesitas",
+    "start": 4.32,
+    "end": 4.72
+  },
+  {
+    "id": "w14",
+    "text": "hacer",
+    "start": 4.88,
+    "end": 5.12
+  },
+  {
+    "id": "w15",
+    "text": "10",
+    "start": 5.12,
+    "end": 5.44
+  },
+  {
+    "id": "w16",
+    "text": "cosas,",
+    "start": 5.44,
+    "end": 6
+  },
+  {
+    "id": "w17",
+    "text": "solo",
+    "start": 6,
+    "end": 6.16
+  },
+  {
+    "id": "w18",
+    "text": "3.",
+    "start": 6.32,
+    "end": 6.88
+  },
+  {
+    "id": "w19",
+    "text": "Estas",
+    "start": 6.88,
+    "end": 7.2
+  },
+  {
+    "id": "w20",
+    "text": "tres",
+    "start": 7.2,
+    "end": 7.44
+  },
+  {
+    "id": "w21",
+    "text": "cosas",
+    "start": 7.44,
+    "end": 7.76
+  },
+  {
+    "id": "w22",
+    "text": "pueden",
+    "start": 7.76,
+    "end": 8.08
+  },
+  {
+    "id": "w23",
+    "text": "ayudarte",
+    "start": 8.08,
+    "end": 8.56
+  },
+  {
+    "id": "w24",
+    "text": "a",
+    "start": 8.56,
+    "end": 8.72
+  },
+  {
+    "id": "w25",
+    "text": "llenar",
+    "start": 8.72,
+    "end": 9.2
+  },
+  {
+    "id": "w26",
+    "text": "más",
+    "start": 9.2,
+    "end": 9.44
+  },
+  {
+    "id": "w27",
+    "text": "reservas",
+    "start": 9.44,
+    "end": 10
+  },
+  {
+    "id": "w28",
+    "text": "cada",
+    "start": 10,
+    "end": 10.24
+  },
+  {
+    "id": "w29",
+    "text": "semana",
+    "start": 10.24,
+    "end": 10.64
+  },
+  {
+    "id": "w30",
+    "text": "y",
+    "start": 10.72,
+    "end": 10.96
+  },
+  {
+    "id": "w31",
+    "text": "ahorrarte",
+    "start": 10.96,
+    "end": 11.68
+  },
+  {
+    "id": "w32",
+    "text": "hasta",
+    "start": 11.68,
+    "end": 12
+  },
+  {
+    "id": "w33",
+    "text": "60",
+    "start": 12,
+    "end": 12.56
+  },
+  {
+    "id": "w34",
+    "text": "horas",
+    "start": 12.56,
+    "end": 12.88
+  },
+  {
+    "id": "w35",
+    "text": "al",
+    "start": 12.88,
+    "end": 13.12
+  },
+  {
+    "id": "w36",
+    "text": "mes.",
+    "start": 13.12,
+    "end": 13.52
+  },
+  {
+    "id": "w37",
+    "text": "Quédate",
+    "start": 13.52,
+    "end": 14.08
+  },
+  {
+    "id": "w38",
+    "text": "hasta",
+    "start": 14.08,
+    "end": 14.32
+  },
+  {
+    "id": "w39",
+    "text": "el",
+    "start": 14.32,
+    "end": 14.4
+  },
+  {
+    "id": "w40",
+    "text": "final,",
+    "start": 14.4,
+    "end": 14.88
+  },
+  {
+    "id": "w41",
+    "text": "porque",
+    "start": 14.88,
+    "end": 15.12
+  },
+  {
+    "id": "w42",
+    "text": "la",
+    "start": 15.12,
+    "end": 15.28
+  },
+  {
+    "id": "w43",
+    "text": "tercera",
+    "start": 15.28,
+    "end": 15.84
+  },
+  {
+    "id": "w44",
+    "text": "es",
+    "start": 15.84,
+    "end": 16
+  },
+  {
+    "id": "w45",
+    "text": "la",
+    "start": 16,
+    "end": 16.16
+  },
+  {
+    "id": "w46",
+    "text": "que",
+    "start": 16.16,
+    "end": 16.4
+  },
+  {
+    "id": "w47",
+    "text": "más",
+    "start": 16.4,
+    "end": 16.64
+  },
+  {
+    "id": "w48",
+    "text": "dinero",
+    "start": 16.64,
+    "end": 17.04
+  },
+  {
+    "id": "w49",
+    "text": "te",
+    "start": 17.04,
+    "end": 17.28
+  },
+  {
+    "id": "w50",
+    "text": "está",
+    "start": 17.28,
+    "end": 17.44
+  },
+  {
+    "id": "w51",
+    "text": "haciendo",
+    "start": 17.44,
+    "end": 17.92
+  },
+  {
+    "id": "w52",
+    "text": "perder.",
+    "start": 17.92,
+    "end": 18.56
+  },
+  {
+    "id": "w53",
+    "text": "1.",
+    "start": 18.56,
+    "end": 18.96
+  },
+  {
+    "id": "w54",
+    "text": "Deja",
+    "start": 19.2,
+    "end": 19.6
+  },
+  {
+    "id": "w55",
+    "text": "de",
+    "start": 19.6,
+    "end": 19.76
+  },
+  {
+    "id": "w56",
+    "text": "responder",
+    "start": 19.76,
+    "end": 20.24
+  },
+  {
+    "id": "w57",
+    "text": "uno",
+    "start": 20.24,
+    "end": 20.56
+  },
+  {
+    "id": "w58",
+    "text": "por",
+    "start": 20.64,
+    "end": 20.8
+  },
+  {
+    "id": "w59",
+    "text": "uno.",
+    "start": 20.8,
+    "end": 21.2
+  },
+  {
+    "id": "w60",
+    "text": "Comparte",
+    "start": 21.2,
+    "end": 21.68
+  },
+  {
+    "id": "w61",
+    "text": "tu",
+    "start": 21.68,
+    "end": 21.76
+  },
+  {
+    "id": "w62",
+    "text": "link",
+    "start": 21.76,
+    "end": 22
+  },
+  {
+    "id": "w63",
+    "text": "de",
+    "start": 22,
+    "end": 22.16
+  },
+  {
+    "id": "w64",
+    "text": "Kamay",
+    "start": 22.16,
+    "end": 22.72
+  },
+  {
+    "id": "w65",
+    "text": "en",
+    "start": 22.72,
+    "end": 22.88
+  },
+  {
+    "id": "w66",
+    "text": "tu",
+    "start": 22.88,
+    "end": 22.96
+  },
+  {
+    "id": "w67",
+    "text": "estado",
+    "start": 22.96,
+    "end": 23.28
+  },
+  {
+    "id": "w68",
+    "text": "de",
+    "start": 23.28,
+    "end": 23.36
+  },
+  {
+    "id": "w69",
+    "text": "WhatsApp.",
+    "start": 23.36,
+    "end": 24.08
+  },
+  {
+    "id": "w70",
+    "text": "Tus",
+    "start": 24.08,
+    "end": 24.32
+  },
+  {
+    "id": "w71",
+    "text": "clientes",
+    "start": 24.32,
+    "end": 24.72
+  },
+  {
+    "id": "w72",
+    "text": "reservan",
+    "start": 24.72,
+    "end": 25.36
+  },
+  {
+    "id": "w73",
+    "text": "solos.",
+    "start": 25.36,
+    "end": 25.92
+  },
+  {
+    "id": "w74",
+    "text": "Eigen",
+    "start": 25.92,
+    "end": 26.24
+  },
+  {
+    "id": "w75",
+    "text": "día",
+    "start": 26.48,
+    "end": 26.88
+  },
+  {
+    "id": "w76",
+    "text": "y",
+    "start": 26.88,
+    "end": 27.04
+  },
+  {
+    "id": "w77",
+    "text": "hora,",
+    "start": 27.04,
+    "end": 27.6
+  },
+  {
+    "id": "w78",
+    "text": "incluso",
+    "start": 27.6,
+    "end": 28.08
+  },
+  {
+    "id": "w79",
+    "text": "mientras",
+    "start": 28.08,
+    "end": 28.48
+  },
+  {
+    "id": "w80",
+    "text": "tú",
+    "start": 28.48,
+    "end": 28.64
+  },
+  {
+    "id": "w81",
+    "text": "estás",
+    "start": 28.64,
+    "end": 28.96
+  },
+  {
+    "id": "w82",
+    "text": "cortando.",
+    "start": 28.96,
+    "end": 29.84
+  },
+  {
+    "id": "w83",
+    "text": "2.",
+    "start": 29.84,
+    "end": 30.32
+  },
+  {
+    "id": "w84",
+    "text": "Tu",
+    "start": 30.48,
+    "end": 30.64
+  },
+  {
+    "id": "w85",
+    "text": "QR",
+    "start": 30.64,
+    "end": 31.28
+  },
+  {
+    "id": "w86",
+    "text": "trabaja",
+    "start": 31.36,
+    "end": 31.76
+  },
+  {
+    "id": "w87",
+    "text": "por",
+    "start": 31.76,
+    "end": 31.92
+  },
+  {
+    "id": "w88",
+    "text": "ti.",
+    "start": 31.92,
+    "end": 32.24
+  },
+  {
+    "id": "w89",
+    "text": "Pégalo",
+    "start": 32.24,
+    "end": 32.64
+  },
+  {
+    "id": "w90",
+    "text": "en",
+    "start": 32.72,
+    "end": 32.8
+  },
+  {
+    "id": "w91",
+    "text": "la",
+    "start": 32.8,
+    "end": 32.96
+  },
+  {
+    "id": "w92",
+    "text": "pared",
+    "start": 32.96,
+    "end": 33.28
+  },
+  {
+    "id": "w93",
+    "text": "o",
+    "start": 33.28,
+    "end": 33.44
+  },
+  {
+    "id": "w94",
+    "text": "en",
+    "start": 33.44,
+    "end": 33.6
+  },
+  {
+    "id": "w95",
+    "text": "la",
+    "start": 33.6,
+    "end": 33.68
+  },
+  {
+    "id": "w96",
+    "text": "puerta",
+    "start": 33.68,
+    "end": 33.92
+  },
+  {
+    "id": "w97",
+    "text": "de",
+    "start": 33.92,
+    "end": 34.08
+  },
+  {
+    "id": "w98",
+    "text": "tu",
+    "start": 34.08,
+    "end": 34.16
+  },
+  {
+    "id": "w99",
+    "text": "barbería.",
+    "start": 34.16,
+    "end": 34.96
+  },
+  {
+    "id": "w100",
+    "text": "El",
+    "start": 34.96,
+    "end": 35.12
+  },
+  {
+    "id": "w101",
+    "text": "cliente",
+    "start": 35.12,
+    "end": 35.44
+  },
+  {
+    "id": "w102",
+    "text": "que",
+    "start": 35.44,
+    "end": 35.6
+  },
+  {
+    "id": "w103",
+    "text": "pasa",
+    "start": 35.6,
+    "end": 35.92
+  },
+  {
+    "id": "w104",
+    "text": "apurado",
+    "start": 35.92,
+    "end": 36.56
+  },
+  {
+    "id": "w105",
+    "text": "y",
+    "start": 36.56,
+    "end": 36.64
+  },
+  {
+    "id": "w106",
+    "text": "no",
+    "start": 36.64,
+    "end": 36.8
+  },
+  {
+    "id": "w107",
+    "text": "puede",
+    "start": 36.8,
+    "end": 37.12
+  },
+  {
+    "id": "w108",
+    "text": "hoy,",
+    "start": 37.12,
+    "end": 37.6
+  },
+  {
+    "id": "w109",
+    "text": "escanea",
+    "start": 37.6,
+    "end": 38.32
+  },
+  {
+    "id": "w110",
+    "text": "y",
+    "start": 38.32,
+    "end": 38.48
+  },
+  {
+    "id": "w111",
+    "text": "reserva",
+    "start": 38.48,
+    "end": 38.96
+  },
+  {
+    "id": "w112",
+    "text": "para",
+    "start": 38.96,
+    "end": 39.2
+  },
+  {
+    "id": "w113",
+    "text": "mañana.",
+    "start": 39.2,
+    "end": 39.68
+  },
+  {
+    "id": "w114",
+    "text": "Y",
+    "start": 39.68,
+    "end": 39.84
+  },
+  {
+    "id": "w115",
+    "text": "si",
+    "start": 39.84,
+    "end": 40
+  },
+  {
+    "id": "w116",
+    "text": "la",
+    "start": 40,
+    "end": 40.08
+  },
+  {
+    "id": "w117",
+    "text": "barbería",
+    "start": 40.08,
+    "end": 40.64
+  },
+  {
+    "id": "w118",
+    "text": "está",
+    "start": 40.64,
+    "end": 40.88
+  },
+  {
+    "id": "w119",
+    "text": "cerrada,",
+    "start": 40.88,
+    "end": 41.44
+  },
+  {
+    "id": "w120",
+    "text": "el",
+    "start": 41.44,
+    "end": 41.6
+  },
+  {
+    "id": "w121",
+    "text": "QR",
+    "start": 41.6,
+    "end": 42
+  },
+  {
+    "id": "w122",
+    "text": "sigue",
+    "start": 42.16,
+    "end": 42.48
+  },
+  {
+    "id": "w123",
+    "text": "ahí.",
+    "start": 42.48,
+    "end": 42.96
+  },
+  {
+    "id": "w124",
+    "text": "Escena,",
+    "start": 42.96,
+    "end": 43.68
+  },
+  {
+    "id": "w125",
+    "text": "ve",
+    "start": 43.68,
+    "end": 43.92
+  },
+  {
+    "id": "w126",
+    "text": "los",
+    "start": 43.92,
+    "end": 44.08
+  },
+  {
+    "id": "w127",
+    "text": "cupos",
+    "start": 44.08,
+    "end": 44.48
+  },
+  {
+    "id": "w128",
+    "text": "disponibles",
+    "start": 44.48,
+    "end": 45.04
+  },
+  {
+    "id": "w129",
+    "text": "y",
+    "start": 45.12,
+    "end": 45.28
+  },
+  {
+    "id": "w130",
+    "text": "reserva",
+    "start": 45.28,
+    "end": 45.84
+  },
+  {
+    "id": "w131",
+    "text": "para",
+    "start": 45.84,
+    "end": 46
+  },
+  {
+    "id": "w132",
+    "text": "el",
+    "start": 46,
+    "end": 46.08
+  },
+  {
+    "id": "w133",
+    "text": "día",
+    "start": 46.08,
+    "end": 46.32
+  },
+  {
+    "id": "w134",
+    "text": "que",
+    "start": 46.32,
+    "end": 46.48
+  },
+  {
+    "id": "w135",
+    "text": "le",
+    "start": 46.48,
+    "end": 46.64
+  },
+  {
+    "id": "w136",
+    "text": "convenga.",
+    "start": 46.64,
+    "end": 47.44
+  },
+  {
+    "id": "w137",
+    "text": "3.",
+    "start": 47.44,
+    "end": 48
+  },
+  {
+    "id": "w138",
+    "text": "Recuperas",
+    "start": 48,
+    "end": 48.88
+  },
+  {
+    "id": "w139",
+    "text": "tiempo",
+    "start": 48.88,
+    "end": 49.2
+  },
+  {
+    "id": "w140",
+    "text": "real.",
+    "start": 49.28,
+    "end": 49.84
+  },
+  {
+    "id": "w141",
+    "text": "Según",
+    "start": 49.84,
+    "end": 50.16
+  },
+  {
+    "id": "w142",
+    "text": "datos",
+    "start": 50.16,
+    "end": 50.48
+  },
+  {
+    "id": "w143",
+    "text": "del",
+    "start": 50.48,
+    "end": 50.72
+  },
+  {
+    "id": "w144",
+    "text": "sector,",
+    "start": 50.72,
+    "end": 51.28
+  },
+  {
+    "id": "w145",
+    "text": "un",
+    "start": 51.28,
+    "end": 51.44
+  },
+  {
+    "id": "w146",
+    "text": "barbero",
+    "start": 51.44,
+    "end": 51.92
+  },
+  {
+    "id": "w147",
+    "text": "puede",
+    "start": 51.92,
+    "end": 52.16
+  },
+  {
+    "id": "w148",
+    "text": "gastar",
+    "start": 52.16,
+    "end": 52.56
+  },
+  {
+    "id": "w149",
+    "text": "de",
+    "start": 52.56,
+    "end": 52.72
+  },
+  {
+    "id": "w150",
+    "text": "una",
+    "start": 52.72,
+    "end": 52.88
+  },
+  {
+    "id": "w151",
+    "text": "a",
+    "start": 53.04,
+    "end": 53.2
+  },
+  {
+    "id": "w152",
+    "text": "tres",
+    "start": 53.2,
+    "end": 53.44
+  },
+  {
+    "id": "w153",
+    "text": "horas",
+    "start": 53.44,
+    "end": 53.68
+  },
+  {
+    "id": "w154",
+    "text": "diarias",
+    "start": 53.68,
+    "end": 54.16
+  },
+  {
+    "id": "w155",
+    "text": "coordinando",
+    "start": 54.16,
+    "end": 54.88
+  },
+  {
+    "id": "w156",
+    "text": "citas",
+    "start": 54.88,
+    "end": 55.28
+  },
+  {
+    "id": "w157",
+    "text": "por",
+    "start": 55.28,
+    "end": 55.44
+  },
+  {
+    "id": "w158",
+    "text": "mensaje.",
+    "start": 55.44,
+    "end": 56
+  },
+  {
+    "id": "w159",
+    "text": "Al",
+    "start": 56.05,
+    "end": 56.37
+  },
+  {
+    "id": "w160",
+    "text": "mes",
+    "start": 56.37,
+    "end": 56.61
+  },
+  {
+    "id": "w161",
+    "text": "pueden",
+    "start": 56.77,
+    "end": 57.09
+  },
+  {
+    "id": "w162",
+    "text": "ser",
+    "start": 57.09,
+    "end": 57.25
+  },
+  {
+    "id": "w163",
+    "text": "hasta",
+    "start": 57.25,
+    "end": 57.57
+  },
+  {
+    "id": "w164",
+    "text": "60",
+    "start": 57.57,
+    "end": 58.13
+  },
+  {
+    "id": "w165",
+    "text": "horas",
+    "start": 58.13,
+    "end": 58.45
+  },
+  {
+    "id": "w166",
+    "text": "que",
+    "start": 58.45,
+    "end": 58.69
+  },
+  {
+    "id": "w167",
+    "text": "no",
+    "start": 58.69,
+    "end": 58.85
+  },
+  {
+    "id": "w168",
+    "text": "te",
+    "start": 58.85,
+    "end": 59.01
+  },
+  {
+    "id": "w169",
+    "text": "pagan.",
+    "start": 59.01,
+    "end": 59.57
+  },
+  {
+    "id": "w170",
+    "text": "Y",
+    "start": 59.57,
+    "end": 59.73
+  },
+  {
+    "id": "w171",
+    "text": "con",
+    "start": 59.73,
+    "end": 59.89
+  },
+  {
+    "id": "w172",
+    "text": "recordatorios",
+    "start": 59.89,
+    "end": 60.77
+  },
+  {
+    "id": "w173",
+    "text": "automáticos,",
+    "start": 60.77,
+    "end": 61.49
+  },
+  {
+    "id": "w174",
+    "text": "los",
+    "start": 61.49,
+    "end": 61.65
+  },
+  {
+    "id": "w175",
+    "text": "plantones",
+    "start": 61.65,
+    "end": 62.29
+  },
+  {
+    "id": "w176",
+    "text": "bajan",
+    "start": 62.29,
+    "end": 62.69
+  },
+  {
+    "id": "w177",
+    "text": "entre",
+    "start": 62.69,
+    "end": 62.93
+  },
+  {
+    "id": "w178",
+    "text": "un",
+    "start": 62.93,
+    "end": 63.17
+  },
+  {
+    "id": "w179",
+    "text": "30%",
+    "start": 63.17,
+    "end": 63.97
+  },
+  {
+    "id": "w180",
+    "text": "y",
+    "start": 63.97,
+    "end": 64.21
+  },
+  {
+    "id": "w181",
+    "text": "un",
+    "start": 64.21,
+    "end": 64.37
+  },
+  {
+    "id": "w182",
+    "text": "50%.",
+    "start": 64.37,
+    "end": 65.65
+  },
+  {
+    "id": "w183",
+    "text": "Menos",
+    "start": 65.65,
+    "end": 65.97
+  },
+  {
+    "id": "w184",
+    "text": "huecos",
+    "start": 65.97,
+    "end": 66.45
+  },
+  {
+    "id": "w185",
+    "text": "vacíos,",
+    "start": 66.45,
+    "end": 67.25
+  },
+  {
+    "id": "w186",
+    "text": "más",
+    "start": 67.25,
+    "end": 67.49
+  },
+  {
+    "id": "w187",
+    "text": "ingresos.",
+    "start": 67.49,
+    "end": 68.29
+  },
+  {
+    "id": "w188",
+    "text": "Eso",
+    "start": 68.29,
+    "end": 68.53
+  },
+  {
+    "id": "w189",
+    "text": "es",
+    "start": 68.53,
+    "end": 68.69
+  },
+  {
+    "id": "w190",
+    "text": "Kamai,",
+    "start": 68.69,
+    "end": 69.57
+  },
+  {
+    "id": "w191",
+    "text": "la",
+    "start": 69.57,
+    "end": 69.73
+  },
+  {
+    "id": "w192",
+    "text": "app",
+    "start": 69.73,
+    "end": 69.97
+  },
+  {
+    "id": "w193",
+    "text": "para",
+    "start": 69.97,
+    "end": 70.13
+  },
+  {
+    "id": "w194",
+    "text": "barberos",
+    "start": 70.13,
+    "end": 70.69
+  },
+  {
+    "id": "w195",
+    "text": "que",
+    "start": 70.69,
+    "end": 70.85
+  },
+  {
+    "id": "w196",
+    "text": "crea",
+    "start": 70.85,
+    "end": 71.09
+  },
+  {
+    "id": "w197",
+    "text": "tu",
+    "start": 71.09,
+    "end": 71.25
+  },
+  {
+    "id": "w198",
+    "text": "link",
+    "start": 71.25,
+    "end": 71.57
+  },
+  {
+    "id": "w199",
+    "text": "de",
+    "start": 71.57,
+    "end": 71.65
+  },
+  {
+    "id": "w200",
+    "text": "reservas",
+    "start": 71.65,
+    "end": 72.13
+  },
+  {
+    "id": "w201",
+    "text": "desde",
+    "start": 72.13,
+    "end": 72.45
+  },
+  {
+    "id": "w202",
+    "text": "WhatsApp.",
+    "start": 72.45,
+    "end": 73.25
+  },
+  {
+    "id": "w203",
+    "text": "Tú",
+    "start": 73.25,
+    "end": 73.41
+  },
+  {
+    "id": "w204",
+    "text": "compartes",
+    "start": 73.41,
+    "end": 73.97
+  },
+  {
+    "id": "w205",
+    "text": "el",
+    "start": 73.97,
+    "end": 74.13
+  },
+  {
+    "id": "w206",
+    "text": "enlace",
+    "start": 74.13,
+    "end": 74.53
+  },
+  {
+    "id": "w207",
+    "text": "o",
+    "start": 74.53,
+    "end": 74.69
+  },
+  {
+    "id": "w208",
+    "text": "pegas",
+    "start": 74.69,
+    "end": 75.09
+  },
+  {
+    "id": "w209",
+    "text": "tu",
+    "start": 75.09,
+    "end": 75.25
+  },
+  {
+    "id": "w210",
+    "text": "QR.",
+    "start": 75.25,
+    "end": 75.97
+  },
+  {
+    "id": "w211",
+    "text": "Ellos",
+    "start": 75.97,
+    "end": 76.29
+  },
+  {
+    "id": "w212",
+    "text": "reservan,",
+    "start": 76.29,
+    "end": 77.09
+  },
+  {
+    "id": "w213",
+    "text": "tú",
+    "start": 77.09,
+    "end": 77.25
+  },
+  {
+    "id": "w214",
+    "text": "recuperas",
+    "start": 77.25,
+    "end": 77.89
+  },
+  {
+    "id": "w215",
+    "text": "tu",
+    "start": 77.89,
+    "end": 78.05
+  },
+  {
+    "id": "w216",
+    "text": "tiempo",
+    "start": 78.05,
+    "end": 78.37
+  },
+  {
+    "id": "w217",
+    "text": "y",
+    "start": 78.37,
+    "end": 78.53
+  },
+  {
+    "id": "w218",
+    "text": "tus",
+    "start": 78.53,
+    "end": 78.69
+  },
+  {
+    "id": "w219",
+    "text": "cupos.",
+    "start": 78.69,
+    "end": 79.33
+  },
+  {
+    "id": "w220",
+    "text": "Y",
+    "start": 79.33,
+    "end": 79.49
+  },
+  {
+    "id": "w221",
+    "text": "por",
+    "start": 79.49,
+    "end": 79.65
+  },
+  {
+    "id": "w222",
+    "text": "tiempo",
+    "start": 79.65,
+    "end": 79.89
+  },
+  {
+    "id": "w223",
+    "text": "limitado,",
+    "start": 80.05,
+    "end": 80.69
+  },
+  {
+    "id": "w224",
+    "text": "puedes",
+    "start": 80.69,
+    "end": 81.01
+  },
+  {
+    "id": "w225",
+    "text": "probarla",
+    "start": 81.01,
+    "end": 81.57
+  },
+  {
+    "id": "w226",
+    "text": "gratis.",
+    "start": 81.57,
+    "end": 82.21
+  },
+  {
+    "id": "w227",
+    "text": "Escribe",
+    "start": 82.21,
+    "end": 82.93
+  },
+  {
+    "id": "w228",
+    "text": "Acceso",
+    "start": 82.93,
+    "end": 83.41
+  },
+  {
+    "id": "w229",
+    "text": "y",
+    "start": 83.57,
+    "end": 83.73
+  },
+  {
+    "id": "w230",
+    "text": "te",
+    "start": 83.73,
+    "end": 83.89
+  },
+  {
+    "id": "w231",
+    "text": "paso",
+    "start": 83.89,
+    "end": 84.21
+  },
+  {
+    "id": "w232",
+    "text": "el",
+    "start": 84.21,
+    "end": 84.29
+  },
+  {
+    "id": "w233",
+    "text": "acceso",
+    "start": 84.29,
+    "end": 84.61
+  },
+  {
+    "id": "w234",
+    "text": "a",
+    "start": 84.61,
+    "end": 84.69
+  },
+  {
+    "id": "w235",
+    "text": "Kamai",
+    "start": 84.69,
+    "end": 85.25
+  },
+  {
+    "id": "w236",
+    "text": "gratis.",
+    "start": 85.41,
+    "end": 85.89
+  }
+]

@@ -1,0 +1,67 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow { position: absolute; border-radius: 50%; filter: blur(120px); width: 900px; height: 900px; top: -240px; left: 50%; margin-left: -450px; background: radial-gradient(circle, rgba(201,169,97,.28), rgba(201,169,97,0) 66%); }
+    #root .grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(247,242,231,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,.03) 1px, transparent 1px); background-size: 108px 108px; mask-image: radial-gradient(circle at 50% 40%, #000 16%, transparent 72%); }
+    #root .noise { position: absolute; inset: 0; opacity: .05; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, transparent 40%, rgba(0,0,0,.72) 100%); }
+    #root .kicker { position: absolute; top: 296px; left: 130px; font-size: 28px; font-weight: 700; letter-spacing: .26em; color: var(--gold); text-transform: uppercase; }
+    #root .hl { display: block; font-family: "Bebas Neue", sans-serif; line-height: .88; text-transform: uppercase; letter-spacing: .008em; }
+    #root .head { position: absolute; top: 352px; left: 128px; width: 780px; }
+    #root .l1 { font-size: 126px; color: var(--cream); }
+    #root .l2 { font-size: 126px; color: var(--cream); margin-top: 2px; }
+    #root .l3 { font-size: 94px; color: rgba(247,242,231,.82); margin-top: 12px; }
+    #root .l4 { font-size: 132px; margin-top: 8px; background: linear-gradient(174deg, #f7edd2 8%, #c9a961 60%, #8a7340 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    #root .si { position: absolute; top: 520px; left: 0; width: 100%; text-align: center; opacity: 0; }
+    #root .si .txt { font-family: "Bebas Neue", sans-serif; font-size: 330px; line-height: .8; color: #fff; letter-spacing: .02em; text-shadow: 0 0 90px rgba(37,211,102,.55); }
+    #root .si .tick { display: block; margin: 26px auto 0; width: 96px; height: 96px; border-radius: 50%; background: rgba(37,211,102,.94); color: #06110a; font-family: "Inter", sans-serif; font-size: 52px; font-weight: 800; line-height: 96px; text-align: center; }
+  </style>
+
+  <div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div><div class="grid"></div><div class="noise"></div><div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s01-kicker">3 cosas · para barberos</div>
+
+    <div class="head" id="s01-head">
+      <span class="hl l1" id="s01-l1">¿Más reservas</span>
+      <span class="hl l2" id="s01-l2">cada semana</span>
+      <span class="hl l3" id="s01-l3">sin vivir pegado</span>
+      <span class="hl l4" id="s01-l4">al celular?</span>
+    </div>
+
+    <div class="si" id="s01-si">
+      <span class="txt">Sí.</span>
+      <span class="tick">✓</span>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s01-l1", { scale: 1.07 }, { scale: 1, duration: 0.5, ease: "expo.out" }, 0);
+      tl.fromTo("#s01-kicker", { opacity: 0, x: -16 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s01-l2", { opacity: 0, y: 56, skewY: 4 }, { opacity: 1, y: 0, skewY: 0, duration: 0.44, ease: "expo.out" }, 0.16);
+      tl.fromTo("#s01-l3", { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: 0.42, ease: "power3.out" }, 0.5);
+      tl.fromTo("#s01-l4", { opacity: 0, scale: 0.94, x: -16 }, { opacity: 1, scale: 1, x: 0, duration: 0.52, ease: "back.out(1.4)" }, 0.9);
+
+      tl.to("#s01-head, #s01-kicker", { opacity: 0.12, duration: 0.24, ease: "power2.in" }, 3.3);
+      tl.fromTo("#s01-si", { opacity: 0, scale: 0.72, rotate: -6 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.34, ease: "back.out(2.2)" }, 3.42);
+
+      tl.to(".atmo", { scale: 1.03, duration: 3.94, ease: "none" }, 0);
+      tl.to("#s01-si", { opacity: 0, y: -20, duration: 0.22, ease: "power2.in" }, 3.79);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-01"] = tl;
+    })();
+  </script>
+</template>

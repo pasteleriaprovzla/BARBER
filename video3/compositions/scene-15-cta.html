@@ -1,0 +1,290 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Syncopate";
+      src: url("assets/fonts/syncopate-700.woff2") format("woff2");
+      font-weight: 700;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root,
+    #root * {
+      box-sizing: border-box;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .flash,
+    #root .logo,
+    #root .wm,
+    #root .l1,
+    #root .l2,
+    #root .pill {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      width: 1000px;
+      height: 1000px;
+      top: -140px;
+      left: 50%;
+      margin-left: -500px;
+      border-radius: 50%;
+      filter: blur(150px);
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.22), rgba(201, 169, 97, 0) 66%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.028) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.028) 1px, transparent 1px);
+      background-size: 120px 120px;
+      mask-image: radial-gradient(circle at 50% 40%, #000 10%, transparent 66%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.055;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 32%, rgba(0, 0, 0, 0.84) 100%);
+    }
+    #root .flash {
+      left: 40px;
+      top: 260px;
+      width: 1000px;
+      height: 1000px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(247, 236, 208, 0.42), rgba(201, 169, 97, 0.12) 42%, rgba(201, 169, 97, 0) 66%);
+      filter: blur(50px);
+      opacity: 0;
+    }
+    #root .logo {
+      left: 440px;
+      top: 296px;
+      width: 200px;
+      height: 200px;
+      border-radius: 44px;
+      border: 1px solid rgba(201, 169, 97, 0.55);
+      object-fit: cover;
+      box-shadow: 0 34px 76px rgba(0, 0, 0, 0.65), 0 0 64px rgba(201, 169, 97, 0.16);
+      opacity: 0;
+    }
+    #root .wm {
+      left: 270px;
+      top: 540px;
+      width: 540px;
+      text-align: center;
+      font-family: "Syncopate", sans-serif;
+      font-weight: 700;
+      font-size: 76px;
+      line-height: 1.15;
+      letter-spacing: 0.26em;
+      text-indent: 0.13em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--cream);
+      opacity: 0;
+    }
+    #root .l1 {
+      left: 300px;
+      top: 668px;
+      width: 480px;
+      text-align: center;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 112px;
+      line-height: 0.86;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      color: var(--cream);
+      opacity: 0;
+    }
+    #root .l2 {
+      left: 300px;
+      top: 772px;
+      width: 480px;
+      text-align: center;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 112px;
+      line-height: 0.86;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      background: linear-gradient(174deg, #fdf6e2 4%, #ecd8a8 36%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      opacity: 0;
+    }
+    #root .cta {
+      position: absolute;
+      left: 300px;
+      top: 890px;
+      width: 480px;
+      height: 92px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 0 16px 0 18px;
+      border-radius: 999px;
+      background: rgba(20, 20, 26, 0.96);
+      border: 1px solid rgba(201, 169, 97, 0.55);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 40px rgba(201, 169, 97, 0.16);
+      opacity: 0;
+    }
+    #root .cav {
+      width: 58px;
+      height: 58px;
+      flex: none;
+      border-radius: 50%;
+      border: 2px solid rgba(201, 169, 97, 0.7);
+      object-fit: cover;
+    }
+    #root .cbox {
+      flex: 1;
+      font-size: 34px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: rgba(247, 242, 231, 0.88);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    #root .cbox b {
+      color: var(--gold-hi);
+      font-weight: 800;
+    }
+    #root .caret {
+      display: inline-block;
+      width: 3px;
+      height: 34px;
+      background: var(--gold-hi);
+      margin-left: 2px;
+    }
+    #root .csend {
+      width: 58px;
+      height: 58px;
+      flex: none;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 30px;
+      color: #14120a;
+      background: linear-gradient(168deg, #fdf6e2, #eedcb0 46%, #c9a961 100%);
+      box-shadow: 0 0 22px rgba(201, 169, 97, 0.35);
+    }
+    #root .sub {
+      position: absolute;
+      left: 300px;
+      top: 998px;
+      width: 480px;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 600;
+      line-height: 1.3;
+      letter-spacing: 0.01em;
+      color: rgba(247, 242, 231, 0.82);
+      opacity: 0;
+    }
+    #root .sub b {
+      color: var(--gold-hi);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-15" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="flash" id="s15-flash" data-layout-ignore></div>
+
+    <img class="logo" id="s15-logo" src="assets/img/kamay-logo.png" alt="KAMAY" data-layout-ignore />
+
+    <div class="wm" id="s15-wm">Kamay</div>
+    <div class="l1" id="s15-l1">Más reservas.</div>
+    <div class="l2" id="s15-l2">Menos caos.</div>
+    <div class="cta" id="s15-cta">
+      <img class="cav" src="assets/img/avatar-kamay.png" alt="" />
+      <span class="cbox">Escribe <b>«acceso»</b><i class="caret" id="s15-caret"></i></span>
+      <span class="csend">↑</span>
+    </div>
+    <div class="sub" id="s15-sub"><b>Acceso a KAMAY gratis</b> por privado</div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo(
+        "#s15-logo",
+        { opacity: 0, scale: 0.8, rotate: -7 },
+        { opacity: 1, scale: 1, rotate: 0, duration: 0.62, ease: "back.out(1.5)" },
+        0.02,
+      );
+      tl.fromTo(
+        "#s15-wm",
+        { opacity: 0, scale: 1.12 },
+        { opacity: 1, scale: 1, duration: 0.92, ease: "power3.out" },
+        0.3,
+      );
+      tl.fromTo("#s15-l1", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.46, ease: "expo.out" }, 0.7);
+      tl.fromTo("#s15-l2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.46, ease: "expo.out" }, 0.95);
+      tl.fromTo(
+        "#s15-cta",
+        { opacity: 0, y: 22, scale: 0.95 },
+        { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" },
+        0.94,
+      );
+      tl.fromTo("#s15-sub", { opacity: 0, y: 14 }, { opacity: 0.95, y: 0, duration: 0.34, ease: "power2.out" }, 0.9);
+      tl.fromTo("#s15-caret", { opacity: 0 }, { opacity: 1, duration: 0.28, repeat: 3, yoyo: true, ease: "none" }, 1.12);
+      tl.to("#s15-caret", { opacity: 0, duration: 0.1, ease: "none" }, 2.4);
+
+      // destello dorado suave al cierre
+      tl.fromTo(
+        "#s15-flash",
+        { opacity: 0, scale: 0.72 },
+        { opacity: 0.6, scale: 1.14, duration: 0.42, ease: "power2.out" },
+        2.4,
+      );
+      tl.to("#s15-flash", { opacity: 0.2, duration: 0.26, ease: "power2.out" }, 2.82);
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.025, duration: 3.98, ease: "none" }, 0);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-15"] = tl;
+    })();
+  </script>
+</template>

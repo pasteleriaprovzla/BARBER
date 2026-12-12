@@ -1,0 +1,274 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --loss: #e2533f;
+      --wa: #25d366;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root,
+    #root *,
+    #root *::before,
+    #root *::after {
+      box-sizing: border-box;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(130px);
+      width: 880px;
+      height: 880px;
+      top: -220px;
+      right: -260px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.22), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .glow2 {
+      width: 760px;
+      height: 760px;
+      top: auto;
+      right: auto;
+      bottom: -240px;
+      left: -220px;
+      background: radial-gradient(circle, rgba(226, 83, 63, 0.13), rgba(226, 83, 63, 0) 70%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 14%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0, 0, 0, 0.74) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 310px;
+      left: 130px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .kicker i {
+      flex: none;
+      width: 30px;
+      height: 2px;
+      background: rgba(201, 169, 97, 0.72);
+    }
+    #root .bignum {
+      position: absolute;
+      left: 130px;
+      top: 348px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 168px;
+      line-height: 0.8;
+      letter-spacing: 0.01em;
+      background: linear-gradient(172deg, #fdf6e2 6%, #ecd8a8 40%, #c9a961 76%, #8a7340 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 34px rgba(201, 169, 97, 0.22));
+      opacity: 0;
+    }
+    #root .title {
+      position: absolute;
+      left: 130px;
+      top: 492px;
+      margin: 0;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 86px;
+      font-weight: 400;
+      line-height: 0.84;
+      letter-spacing: 0.015em;
+      color: var(--cream);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .title .gold {
+      color: var(--gold-hi);
+    }
+    #root .chat {
+      position: absolute;
+      left: 130px;
+      top: 722px;
+      width: 620px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    #root .bub {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      height: 44px;
+      padding: 0 20px;
+      border-radius: 16px 16px 16px 6px;
+      background: #16161c;
+      border: 1px solid rgba(247, 242, 231, 0.07);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+    }
+    #root .bub .dot {
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: rgba(37, 211, 102, 0.85);
+      box-shadow: 0 0 12px rgba(37, 211, 102, 0.5);
+    }
+    #root .bub .bt {
+      font-size: 30px;
+      line-height: 1;
+      font-weight: 400;
+      color: rgba(247, 242, 231, 0.9);
+      white-space: nowrap;
+    }
+    #root .bub .bx {
+      margin-left: auto;
+      font-size: 34px;
+      line-height: 1;
+      font-weight: 800;
+      color: var(--loss);
+      opacity: 0;
+      transform: scale(0);
+    }
+    #root .bub .strike {
+      position: absolute;
+      left: 42px;
+      right: 66px;
+      top: 50%;
+      height: 2px;
+      background: rgba(226, 83, 63, 0.9);
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+    #root .note {
+      position: absolute;
+      left: 130px;
+      top: 1000px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(201, 169, 97, 0.82);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-04" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="glow glow2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s04-kicker"><i></i>Tip 01</div>
+
+    <div class="bignum" id="s04-num">1</div>
+
+    <h2 class="title" id="s04-title">Deja de<br />responder<br /><span class="gold">uno por uno</span></h2>
+
+    <div class="chat" id="s04-chat">
+      <div class="bub" id="s04-b1"><span class="dot"></span><span class="bt">¿cupo?</span><span class="strike"></span><span class="bx">✕</span></div>
+      <div class="bub" id="s04-b2"><span class="dot"></span><span class="bt">¿precio?</span><span class="strike"></span><span class="bx">✕</span></div>
+      <div class="bub" id="s04-b3"><span class="dot"></span><span class="bt">¿y mañana?</span><span class="strike"></span><span class="bx">✕</span></div>
+      <div class="bub" id="s04-b4"><span class="dot"></span><span class="bt">¿me confirmas?</span><span class="strike"></span><span class="bx">✕</span></div>
+      <div class="bub" id="s04-b5"><span class="dot"></span><span class="bt">hola?</span><span class="strike"></span><span class="bx">✕</span></div>
+    </div>
+
+    <div class="note" id="s04-note">5 chats, 5 cortes</div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const bubs = ["#s04-b1", "#s04-b2", "#s04-b3", "#s04-b4", "#s04-b5"];
+
+      tl.fromTo("#s04-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+
+      tl.fromTo(
+        "#s04-num",
+        { opacity: 0, scale: 0.86, y: 10 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.5, ease: "expo.out" },
+        0.12,
+      );
+
+      tl.fromTo(
+        "#s04-title",
+        { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.48, ease: "power3.out" },
+        0.32,
+      );
+
+      bubs.forEach(function (sel, i) {
+        tl.fromTo(sel, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.62 + i * 0.12);
+      });
+
+      bubs.forEach(function (sel, i) {
+        const at = 2.46 + i * 0.11;
+        tl.fromTo(sel + " .bx", { opacity: 0, scale: 0, rotate: -40 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.24, ease: "back.out(2)" }, at);
+        tl.fromTo(sel + " .strike", { scaleX: 0 }, { scaleX: 1, duration: 0.24, ease: "power3.inOut" }, at + 0.04);
+        tl.to(sel, { opacity: 0.45, duration: 0.26, ease: "power2.out" }, at + 0.02);
+      });
+
+      tl.fromTo("#s04-note", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 3.44);
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.025, duration: 5.56, ease: "none" }, 0);
+
+      tl.to(
+        "#s04-kicker, #s04-num, #s04-title, #s04-chat, #s04-note",
+        { opacity: 0, y: -10, duration: 0.28, ease: "power2.in" },
+        5.3,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-04"] = tl;
+    })();
+  </script>
+</template>

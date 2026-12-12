@@ -1,0 +1,348 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --loss: #e2533f;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root,
+    #root *,
+    #root *::before,
+    #root *::after {
+      box-sizing: border-box;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig,
+    #root .clock,
+    #root .bar {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(130px);
+      width: 900px;
+      height: 900px;
+      top: -240px;
+      right: -280px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.2), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .glow2 {
+      width: 780px;
+      height: 780px;
+      top: auto;
+      right: auto;
+      bottom: -260px;
+      left: -240px;
+      background: radial-gradient(circle, rgba(226, 83, 63, 0.14), rgba(226, 83, 63, 0) 70%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 14%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0, 0, 0, 0.74) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 310px;
+      left: 130px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .kicker i {
+      flex: none;
+      width: 30px;
+      height: 2px;
+      background: rgba(201, 169, 97, 0.72);
+    }
+    #root .bignum {
+      position: absolute;
+      left: 130px;
+      top: 344px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 170px;
+      line-height: 0.8;
+      background: linear-gradient(172deg, #fdf6e2 6%, #ecd8a8 40%, #c9a961 76%, #8a7340 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 34px rgba(201, 169, 97, 0.22));
+      opacity: 0;
+    }
+    #root .title {
+      position: absolute;
+      left: 130px;
+      top: 502px;
+      margin: 0;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 92px;
+      font-weight: 400;
+      line-height: 0.86;
+      letter-spacing: 0.012em;
+      color: var(--cream);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .title .gold {
+      color: var(--gold-hi);
+    }
+    #root .clock {
+      left: 672px;
+      top: 486px;
+      width: 200px;
+      height: 200px;
+      border-radius: 50%;
+      border: 3px solid rgba(201, 169, 97, 0.82);
+      background: radial-gradient(circle at 50% 38%, rgba(201, 169, 97, 0.08), rgba(7, 7, 10, 0.6) 70%);
+      box-shadow: 0 0 54px rgba(201, 169, 97, 0.16), inset 0 0 44px rgba(201, 169, 97, 0.06);
+      opacity: 0;
+    }
+    #root .clock .inner {
+      position: absolute;
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px dashed rgba(201, 169, 97, 0.28);
+    }
+    #root .tk {
+      position: absolute;
+      background: rgba(242, 223, 174, 0.7);
+    }
+    #root .tk.t12 {
+      left: 96px;
+      top: 12px;
+      width: 2px;
+      height: 14px;
+    }
+    #root .tk.t3 {
+      right: 12px;
+      top: 96px;
+      width: 14px;
+      height: 2px;
+    }
+    #root .tk.t6 {
+      left: 96px;
+      bottom: 12px;
+      width: 2px;
+      height: 14px;
+    }
+    #root .tk.t9 {
+      left: 12px;
+      top: 96px;
+      width: 14px;
+      height: 2px;
+    }
+    #root .hand {
+      position: absolute;
+      left: 50%;
+      border-radius: 4px;
+      background: var(--gold-hi);
+      box-shadow: 0 0 14px rgba(242, 223, 174, 0.4);
+    }
+    #root .hand.hour {
+      margin-left: -4px;
+      top: 56px;
+      width: 8px;
+      height: 44px;
+      transform-origin: 50% 100%;
+      background: rgba(201, 169, 97, 0.9);
+    }
+    #root .hand.minute {
+      margin-left: -3px;
+      top: 34px;
+      width: 6px;
+      height: 66px;
+      transform-origin: 50% 100%;
+    }
+    #root .pin {
+      position: absolute;
+      left: 92px;
+      top: 92px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 18px rgba(201, 169, 97, 0.6);
+    }
+    #root .blabel {
+      position: absolute;
+      left: 130px;
+      top: 706px;
+      width: 700px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(247, 242, 231, 0.68);
+      opacity: 0;
+    }
+    #root .blabel b {
+      color: var(--gold);
+      font-weight: 700;
+    }
+    #root .bar {
+      left: 130px;
+      top: 756px;
+      width: 660px;
+      height: 56px;
+      opacity: 0;
+    }
+    #root .bar .edge {
+      position: absolute;
+      top: 4px;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 50px;
+      line-height: 1;
+      color: var(--gold-hi);
+    }
+    #root .bar .edge.l {
+      left: 0;
+    }
+    #root .bar .edge.r {
+      left: 586px;
+    }
+    #root .track {
+      position: absolute;
+      left: 86px;
+      top: 16px;
+      width: 480px;
+      height: 24px;
+      border-radius: 12px;
+      background: rgba(247, 242, 231, 0.07);
+      border: 1px solid rgba(247, 242, 231, 0.1);
+      overflow: hidden;
+    }
+    #root .fill {
+      width: 100%;
+      height: 100%;
+      border-radius: 10px;
+      transform-origin: left center;
+      background: linear-gradient(90deg, #7d3227, #e2533f 60%, #ff8d77);
+      box-shadow: 0 0 30px rgba(226, 83, 63, 0.55);
+    }
+    #root .note {
+      position: absolute;
+      left: 130px;
+      top: 880px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(154, 148, 134, 0.9);
+      opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-09" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="glow glow2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s09-kicker"><i></i>Tip 03</div>
+
+    <div class="bignum" id="s09-num">3</div>
+
+    <h2 class="title" id="s09-title">Recuperas<br /><span class="gold">tiempo real</span></h2>
+
+    <div class="clock" id="s09-clock" data-layout-ignore>
+      <div class="inner"></div>
+      <span class="tk t12"></span><span class="tk t3"></span><span class="tk t6"></span><span class="tk t9"></span>
+      <div class="hand hour" id="s09-hour"></div>
+      <div class="hand minute" id="s09-min"></div>
+      <div class="pin"></div>
+    </div>
+
+    <div class="blabel" id="s09-label">Horas al día <b>coordinando citas</b></div>
+
+    <div class="bar" id="s09-bar">
+      <span class="edge l">1 h</span>
+      <div class="track"><div class="fill" id="s09-fill"></div></div>
+      <span class="edge r">3 h</span>
+    </div>
+
+    <div class="note" id="s09-note">Datos del sector</div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s09-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 0.04);
+
+      tl.fromTo(
+        "#s09-num",
+        { opacity: 0, scale: 0.86, y: 12 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.52, ease: "expo.out" },
+        0.12,
+      );
+
+      tl.fromTo("#s09-title", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.46, ease: "power3.out" }, 0.62);
+
+      tl.fromTo("#s09-clock", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, 0.5);
+      tl.fromTo("#s09-hour", { rotate: 0 }, { rotate: 120, duration: 2.6, ease: "power2.inOut" }, 0.8);
+      tl.fromTo("#s09-min", { rotate: 0 }, { rotate: 720, duration: 2.6, ease: "power2.inOut" }, 0.8);
+
+      tl.fromTo("#s09-label", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.2);
+      tl.fromTo("#s09-bar", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.3);
+      tl.fromTo("#s09-fill", { scaleX: 0.33 }, { scaleX: 1, duration: 1.5, ease: "power2.inOut" }, 4.4);
+
+      tl.fromTo("#s09-note", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 6.3);
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.02, duration: 8.5, ease: "none" }, 0);
+
+      tl.to(
+        "#s09-kicker, #s09-num, #s09-title, #s09-clock, #s09-label, #s09-bar, #s09-note",
+        { opacity: 0, y: -10, duration: 0.26, ease: "power2.in" },
+        8.3,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-09"] = tl;
+    })();
+  </script>
+</template>

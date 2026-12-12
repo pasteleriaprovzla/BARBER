@@ -1,0 +1,83 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root .atmo, #root .grid, #root .noise, #root .vig, #root .glow { position: absolute; }
+    #root .atmo { inset: 0; }
+    #root .glow { border-radius: 50%; filter: blur(120px); width: 860px; height: 860px; top: -220px; left: -240px; background: radial-gradient(circle, rgba(201,169,97,.26), rgba(201,169,97,0) 68%); }
+    #root .grid { inset: 0; background-image: linear-gradient(rgba(247,242,231,.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,.03) 1px, transparent 1px); background-size: 108px 108px; mask-image: radial-gradient(circle at 50% 44%, #000 14%, transparent 72%); }
+    #root .noise { inset: 0; opacity: .05; mix-blend-mode: soft-light; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E"); }
+    #root .vig { inset: 0; background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0,0,0,.72) 100%); }
+
+    #root .num { position: absolute; top: 302px; left: 126px; font-family: "Bebas Neue", sans-serif; font-size: 176px; line-height: .8; color: var(--gold); opacity: 0; }
+    #root .t1 { position: absolute; top: 470px; left: 126px; font-family: "Bebas Neue", sans-serif; font-size: 124px; line-height: .88; text-transform: uppercase; color: var(--cream); opacity: 0; }
+    #root .t2 { position: absolute; top: 590px; left: 126px; font-family: "Bebas Neue", sans-serif; font-size: 124px; line-height: .88; text-transform: uppercase; opacity: 0;
+      background: linear-gradient(174deg, #f7edd2 8%, #c9a961 60%, #8a7340 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+
+    #root .qr-card {
+      position: absolute; left: 128px; top: 726px; width: 320px; padding: 26px 26px 18px;
+      border-radius: 28px; background: linear-gradient(168deg, #fdf8ee, #f2ead9 62%, #e6dcc4);
+      border: 1px solid rgba(255,255,255,.6);
+      box-shadow: 0 34px 80px rgba(0,0,0,.62), inset 0 1px 0 rgba(255,255,255,.9);
+      opacity: 0;
+    }
+    #root .qr-img { display: block; width: 268px; height: 268px; image-rendering: pixelated; }
+    #root .qr-lbl { margin-top: 10px; text-align: center; font-size: 28px; font-weight: 800; letter-spacing: .12em; color: #14100a; text-transform: uppercase; }
+
+    #root .col { position: absolute; left: 496px; top: 742px; width: 284px; }
+    #root .line { display: block; font-size: 34px; font-weight: 700; line-height: 1.32; color: rgba(247,242,231,.92); opacity: 0; }
+    #root .line b { color: var(--hi); }
+    #root .hint { display: flex; align-items: center; gap: 10px; margin-top: 20px; padding: 12px 18px; border-radius: 999px;
+      background: rgba(201,169,97,.14); border: 1px solid rgba(201,169,97,.5); color: var(--hi);
+      font-size: 28px; font-weight: 700; opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="scene-06" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div><div class="grid"></div><div class="noise"></div><div class="vig"></div>
+    </div>
+
+    <div class="num" id="s06-num">2</div>
+    <div class="t1" id="s06-t1">Tu QR</div>
+    <div class="t2" id="s06-t2">trabaja por ti</div>
+
+    <div class="qr-card" id="s06-qr">
+      <img class="qr-img" src="assets/img/qr-carlos.png" alt="QR para reservar" />
+      <div class="qr-lbl">Escanea y reserva</div>
+    </div>
+
+    <div class="col" id="s06-col">
+      <span class="line" id="s06-l1">Pégalo en la <b>pared</b></span>
+      <span class="line" id="s06-l2">o en la <b>puerta</b></span>
+      <span class="line" id="s06-l3">de tu barbería.</span>
+      <span class="hint" id="s06-hint">✓ Sigue ahí cuando estás cerrado</span>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s06-num", { opacity: 0, y: 40, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.8)" }, 0.06);
+      tl.fromTo("#s06-t1", { opacity: 0, y: 34, skewY: 3 }, { opacity: 1, y: 0, skewY: 0, duration: 0.4, ease: "expo.out" }, 0.18);
+      tl.fromTo("#s06-t2", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.44, ease: "power3.out" }, 0.4);
+
+      tl.fromTo("#s06-qr", { opacity: 0, scale: 0.88, rotate: -5 }, { opacity: 1, scale: 1, rotate: 0, duration: 0.52, ease: "back.out(1.6)" }, 0.9);
+      tl.fromTo("#s06-l1", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 1.5);
+      tl.fromTo("#s06-l2", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 1.9);
+      tl.fromTo("#s06-l3", { opacity: 0, x: 26 }, { opacity: 1, x: 0, duration: 0.34, ease: "power3.out" }, 2.3);
+      tl.fromTo("#s06-hint", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.34, ease: "power2.out" }, 2.9);
+
+      tl.to(".atmo", { scale: 1.03, duration: 5.12, ease: "none" }, 0);
+      tl.to("#s06-num, #s06-t1, #s06-t2, #s06-qr, #s06-col", { opacity: 0, y: -16, duration: 0.26, stagger: 0.03, ease: "power2.in" }, 4.82);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-06"] = tl;
+    })();
+  </script>
+</template>

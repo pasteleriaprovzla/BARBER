@@ -1,0 +1,257 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      position: absolute;
+      inset: 0;
+      --ink: #07070a;
+      --gold: #c9a961;
+      --gold-hi: #f2dfae;
+      --cream: #f7f2e7;
+      --muted: #9a9486;
+      --loss: #e2533f;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root,
+    #root *,
+    #root *::before,
+    #root *::after {
+      box-sizing: border-box;
+    }
+    #root .atmo,
+    #root .glow,
+    #root .grid,
+    #root .noise,
+    #root .vig {
+      position: absolute;
+    }
+    #root .atmo {
+      inset: 0;
+    }
+    #root .glow {
+      border-radius: 50%;
+      filter: blur(130px);
+      width: 880px;
+      height: 880px;
+      top: -220px;
+      left: -240px;
+      background: radial-gradient(circle, rgba(201, 169, 97, 0.2), rgba(201, 169, 97, 0) 68%);
+    }
+    #root .glow2 {
+      width: 760px;
+      height: 760px;
+      top: auto;
+      left: auto;
+      right: -260px;
+      bottom: -200px;
+      background: radial-gradient(circle, rgba(226, 83, 63, 0.16), rgba(226, 83, 63, 0) 70%);
+    }
+    #root .grid {
+      inset: 0;
+      background-image: linear-gradient(rgba(247, 242, 231, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247, 242, 231, 0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 44%, #000 14%, transparent 72%);
+    }
+    #root .noise {
+      inset: 0;
+      opacity: 0.05;
+      mix-blend-mode: soft-light;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='150' height='150' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+    #root .vig {
+      inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 40%, rgba(0, 0, 0, 0.74) 100%);
+    }
+    #root .kicker {
+      position: absolute;
+      top: 310px;
+      left: 130px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+    #root .kicker i {
+      flex: none;
+      width: 30px;
+      height: 2px;
+      background: rgba(201, 169, 97, 0.72);
+    }
+    #root .chip {
+      position: absolute;
+      left: 130px;
+      width: 620px;
+      height: 150px;
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding: 0 38px;
+      border-radius: 28px;
+      background: linear-gradient(160deg, rgba(27, 27, 34, 0.96), rgba(12, 12, 16, 0.97));
+      border: 1px solid rgba(201, 169, 97, 0.22);
+      box-shadow: 0 26px 60px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      opacity: 0;
+    }
+    #root .c1 {
+      top: 372px;
+    }
+    #root .c2 {
+      top: 542px;
+    }
+    #root .c3 {
+      top: 712px;
+      border-color: rgba(226, 83, 63, 0.52);
+      background: linear-gradient(160deg, rgba(40, 20, 18, 0.97), rgba(15, 11, 11, 0.97));
+      box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55), 0 0 60px rgba(226, 83, 63, 0.16);
+    }
+    #root .chip .n {
+      flex: none;
+      width: 54px;
+      text-align: center;
+      font-family: "Bebas Neue", sans-serif;
+      font-size: 92px;
+      line-height: 1;
+      color: rgba(201, 169, 97, 0.68);
+    }
+    #root .chip .lab {
+      font-size: 30px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(247, 242, 231, 0.72);
+    }
+    #root .c3 .n {
+      color: var(--loss);
+      text-shadow: 0 0 34px rgba(226, 83, 63, 0.65);
+    }
+    #root .c3 .lab {
+      color: #f2a294;
+    }
+    #root .halo {
+      position: absolute;
+      inset: -30px;
+      border-radius: 44px;
+      background: radial-gradient(ellipse at 18% 50%, rgba(226, 83, 63, 0.5), rgba(226, 83, 63, 0) 70%);
+      filter: blur(28px);
+      opacity: 0;
+    }
+    #root .pulse {
+      position: absolute;
+      inset: -6px;
+      border-radius: 34px;
+      border: 2px solid rgba(226, 83, 63, 0.7);
+      opacity: 0;
+    }
+    #root .cap {
+      position: absolute;
+      left: 130px;
+      top: 896px;
+      width: 620px;
+      font-size: 32px;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #f2a294;
+      opacity: 0;
+    }
+    #root .cap .cl {
+      display: block;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-03" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="glow glow2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s03-kicker"><i></i>Quédate hasta el final</div>
+
+    <div class="chip c1" id="s03-c1"><span class="n">1</span><span class="lab">Link que reserva</span></div>
+    <div class="chip c2" id="s03-c2"><span class="n">2</span><span class="lab">QR en la pared</span></div>
+    <div class="chip c3" id="s03-c3">
+      <div class="halo" id="s03-halo"></div>
+      <div class="pulse" id="s03-pulse"></div>
+      <span class="n">3</span><span class="lab">Tiempo que vuelve</span>
+    </div>
+
+    <div class="cap" id="s03-cap"><span class="cl">La que más plata</span><span class="cl">te hace perder</span></div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s03-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.04);
+
+      tl.fromTo(
+        "#s03-c1",
+        { opacity: 0, y: 22, x: -10 },
+        { opacity: 1, y: 0, x: 0, duration: 0.42, ease: "power3.out" },
+        0.34,
+      );
+      tl.fromTo(
+        "#s03-c2",
+        { opacity: 0, y: 22, x: -10 },
+        { opacity: 1, y: 0, x: 0, duration: 0.42, ease: "power3.out" },
+        0.62,
+      );
+
+      tl.fromTo(
+        "#s03-c3",
+        { opacity: 0, scale: 1.15 },
+        { opacity: 1, scale: 1, duration: 0.34, ease: "power4.out" },
+        3.2,
+      );
+      tl.fromTo(
+        "#s03-pulse",
+        { opacity: 0.85, scale: 0.9 },
+        { opacity: 0, scale: 1.5, duration: 0.62, ease: "power2.out" },
+        3.22,
+      );
+
+      tl.fromTo("#s03-halo", { opacity: 0, scale: 0.94 }, { opacity: 0.9, scale: 1, duration: 0.35, ease: "power2.out" }, 3.3);
+      tl.to("#s03-halo", { opacity: 0.45, duration: 0.45, ease: "sine.inOut" }, 3.75);
+      tl.to("#s03-halo", { opacity: 0.88, duration: 0.5, ease: "sine.inOut" }, 4.22);
+
+      tl.to("#s03-c1", { opacity: 0.58, duration: 0.34, ease: "power2.out" }, 3.46);
+      tl.to("#s03-c2", { opacity: 0.58, duration: 0.34, ease: "power2.out" }, 3.5);
+
+      tl.fromTo("#s03-cap", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 3.4);
+
+      tl.fromTo("#root .atmo", { scale: 1 }, { scale: 1.025, duration: 5, ease: "none" }, 0);
+
+      tl.to(
+        "#s03-kicker, #s03-c1, #s03-c2, #s03-c3, #s03-cap",
+        { opacity: 0, y: -10, duration: 0.3, ease: "power2.in" },
+        4.74,
+      );
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-03"] = tl;
+    })();
+  </script>
+</template>
