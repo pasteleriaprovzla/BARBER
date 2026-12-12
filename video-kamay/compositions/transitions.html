@@ -1,0 +1,133 @@
+<template id="transitions-template">
+  <div data-composition-id="transitions" data-width="1080" data-height="1920" data-duration="42.2">
+    <div class="trans t1">
+      <div class="shutter v">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="trans t2">
+      <div class="shutter v">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="trans t3">
+      <div class="shutter h">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="trans t4">
+      <div class="shutter v">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="trans t5">
+      <div class="shutter v">
+        <span></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="flash f2"></div>
+    <div class="flash f5"></div>
+
+    <style>
+      [data-composition-id="transitions"] {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: transparent;
+        pointer-events: none;
+      }
+      [data-composition-id="transitions"] .trans {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+      }
+      [data-composition-id="transitions"] .shutter {
+        position: absolute;
+        inset: 0;
+        display: flex;
+      }
+      [data-composition-id="transitions"] .shutter.v {
+        flex-direction: row;
+      }
+      [data-composition-id="transitions"] .shutter.h {
+        flex-direction: column;
+      }
+      [data-composition-id="transitions"] .shutter span {
+        flex: 1;
+        display: block;
+        background: linear-gradient(180deg, #0e0e0e, #070707);
+        box-shadow: inset -2px 0 0 rgba(201, 169, 97, 0.48), inset 0 0 26px rgba(201, 169, 97, 0.05);
+      }
+      [data-composition-id="transitions"] .shutter.h span {
+        box-shadow: inset 0 -2px 0 rgba(201, 169, 97, 0.48), inset 0 0 26px rgba(201, 169, 97, 0.05);
+        background: linear-gradient(90deg, #0e0e0e, #070707);
+      }
+      [data-composition-id="transitions"] .flash {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(255, 230, 170, 0.85), rgba(201, 169, 97, 0.25) 34%, transparent 68%);
+        opacity: 0;
+        pointer-events: none;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const q = '[data-composition-id="transitions"] ';
+
+        function shutterUp(t, selector, flash) {
+          const g = q + selector;
+          const panels = g + " .shutter span";
+          tl.set(g, { opacity: 1 }, t);
+          tl.fromTo(panels, { yPercent: 112 }, { yPercent: 0, duration: 0.22, stagger: 0.018, ease: "power3.out" }, t);
+          tl.to(panels, { yPercent: -112, duration: 0.25, stagger: 0.018, ease: "power3.in" }, t + 0.3);
+          tl.set(g, { opacity: 0 }, t + 0.68);
+          if (flash) {
+            tl.fromTo(q + flash, { opacity: 0, scale: 0.8 }, { opacity: 0.62, scale: 1.05, duration: 0.2, ease: "power2.out" }, t + 0.08);
+            tl.to(q + flash, { opacity: 0, scale: 1.2, duration: 0.34, ease: "power2.in" }, t + 0.34);
+          }
+        }
+
+        function shutterDown(t, selector, flash) {
+          const g = q + selector;
+          const panels = g + " .shutter span";
+          tl.set(g, { opacity: 1 }, t);
+          tl.fromTo(panels, { yPercent: -112 }, { yPercent: 0, duration: 0.22, stagger: 0.018, ease: "power3.out" }, t);
+          tl.to(panels, { yPercent: 112, duration: 0.25, stagger: 0.018, ease: "power3.in" }, t + 0.3);
+          tl.set(g, { opacity: 0 }, t + 0.68);
+          if (flash) {
+            tl.fromTo(q + flash, { opacity: 0, scale: 0.8 }, { opacity: 0.62, scale: 1.05, duration: 0.2, ease: "power2.out" }, t + 0.08);
+            tl.to(q + flash, { opacity: 0, scale: 1.2, duration: 0.34, ease: "power2.in" }, t + 0.34);
+          }
+        }
+
+        function shutterLeft(t, selector) {
+          const g = q + selector;
+          const panels = g + " .shutter span";
+          tl.set(g, { opacity: 1 }, t);
+          tl.fromTo(panels, { xPercent: 112 }, { xPercent: 0, duration: 0.22, stagger: 0.018, ease: "power3.out" }, t);
+          tl.to(panels, { xPercent: -112, duration: 0.25, stagger: 0.018, ease: "power3.in" }, t + 0.3);
+          tl.set(g, { opacity: 0 }, t + 0.68);
+        }
+
+        shutterUp(4.42, ".t1", null);
+        shutterDown(12.66, ".t2", ".f2");
+        shutterLeft(20.42, ".t3");
+        shutterUp(28.9, ".t4", null);
+        shutterUp(34.42, ".t5", ".f5");
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["transitions"] = tl;
+      })();
+    </script>
+  </div>
+</template>

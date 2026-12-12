@@ -1,0 +1,1205 @@
+<template id="scene-booking-template">
+  <div data-composition-id="scene-booking" data-width="1080" data-height="1920" data-duration="8.48">
+    <div class="bg">
+      <div class="glow g1"></div>
+      <div class="glow g2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+    </div>
+
+    <header class="head">
+      <div class="kicker"><span class="dot"></span>RESERVAS 24/7</div>
+      <div class="headline">COMPARTE TU LINK<span class="gold">.</span></div>
+    </header>
+
+    <div class="phone">
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="statusbar"><span>9:41</span><span class="sb-icons">▪ ▪ ▮</span></div>
+
+        <div class="screens">
+          <!-- PANTALLA 1: LINK -->
+          <div class="screen s1">
+            <div class="app-top">
+              <div>
+                <div class="app-eyebrow">TU BARBERÍA</div>
+                <div class="app-title">Comparte tu link</div>
+              </div>
+              <div class="mini-avatar">K</div>
+            </div>
+
+            <div class="linkbox">
+              <div class="lb-icon">⌁</div>
+              <div class="lb-url">kamay.barberz.workers.dev/<b>tu-barberia</b></div>
+              <div class="lb-copy">COPIAR</div>
+            </div>
+
+            <div class="share-label">COMPARTE EN</div>
+            <div class="socials">
+              <div class="social ig">
+                <span class="soc-ic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.3" cy="6.7" r="1"></circle>
+                  </svg>
+                </span>
+                <span>Instagram</span>
+              </div>
+              <div class="social wa">
+                <span class="soc-ic">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 11.5a8.5 8.5 0 0 1-12.7 7.4L3 21l2.1-5.1A8.5 8.5 0 1 1 21 11.5z"></path>
+                    <path d="M8.8 8.9c.2-.5.5-.5.8-.5h.4c.2 0 .3.1.4.4l.6 1.4c.1.2 0 .4-.1.5l-.5.6c-.1.1-.2.3 0 .6.4.7 1.1 1.4 1.9 1.8.3.2.5.1.6-.1l.6-.7c.1-.2.3-.2.5-.1l1.4.7c.2.1.3.2.3.4 0 .3-.1 1.1-.5 1.5-.4.4-1 .6-1.6.5-1.5-.3-3-1.1-4.1-2.2-1.1-1.1-1.9-2.6-2.2-4.1-.1-.5.1-1 .5-1.3z"></path>
+                  </svg>
+                </span>
+                <span>WhatsApp</span>
+              </div>
+            </div>
+
+            <div class="preview-card">
+              <div class="pc-top"><span>VISTA PREVIA</span><span class="pc-live">● ACTIVA</span></div>
+              <div class="pc-body">
+                <div class="pc-avatar a">C</div>
+                <div class="pc-copy">
+                  <div class="pc-name">Carlos Mendoza</div>
+                  <div class="pc-sub">Corte + barba · 45 min</div>
+                </div>
+                <div class="pc-time">16:30</div>
+              </div>
+            </div>
+
+            <div class="availability"><span class="av-dot"></span>Disponible hoy · 6 horarios libres</div>
+
+            <div class="queue">
+              <div class="queue-head"><span>PRÓXIMAS CITAS</span><span>HOY</span></div>
+              <div class="queue-row">
+                <span class="q-time">16:30</span>
+                <div class="q-avatar a">C</div>
+                <div class="q-copy"><b>Carlos Mendoza</b><span>Corte + barba</span></div>
+                <span class="q-state">Confirmada</span>
+              </div>
+              <div class="queue-row">
+                <span class="q-time">18:00</span>
+                <div class="q-avatar b">A</div>
+                <div class="q-copy"><b>Andrés Rojas</b><span>Corte clásico</span></div>
+                <span class="q-state">Confirmada</span>
+              </div>
+            </div>
+
+            <div class="steps">
+              <div class="step-item"><b>1</b><span>Comparte</span></div>
+              <span class="step-line"></span>
+              <div class="step-item"><b>2</b><span>Elige</span></div>
+              <span class="step-line"></span>
+              <div class="step-item"><b>3</b><span>Corta</span></div>
+            </div>
+          </div>
+
+          <!-- PANTALLA 2: RESERVA -->
+          <div class="screen s2">
+            <div class="form-top">
+              <div class="back">‹</div>
+              <div class="form-title">Nueva reserva</div>
+              <div class="step">2 / 3</div>
+            </div>
+
+            <div class="field-label">ELIGE TU BARBERO</div>
+            <div class="barber-row">
+              <div class="bopt active">
+                <div class="bavatar a">C</div>
+                <span>Carlos</span>
+              </div>
+              <div class="bopt">
+                <div class="bavatar b">A</div>
+                <span>Andrés</span>
+              </div>
+              <div class="bopt">
+                <div class="bavatar c">D</div>
+                <span>Diego</span>
+              </div>
+            </div>
+
+            <div class="field-label">SERVICIO</div>
+            <div class="service-card">
+              <div class="sc-ic">✂</div>
+              <div class="sc-copy">
+                <div class="sc-name">Corte + barba</div>
+                <div class="sc-sub">45 min · Carlos</div>
+              </div>
+              <div class="sc-price">Bs 60</div>
+            </div>
+
+            <div class="field-label">FECHA</div>
+            <div class="dates">
+              <div class="date active"><span>HOY</span><b>15</b></div>
+              <div class="date"><span>VIE</span><b>16</b></div>
+              <div class="date"><span>SÁB</span><b>17</b></div>
+              <div class="date"><span>DOM</span><b>18</b></div>
+            </div>
+
+            <div class="field-label">HORA</div>
+            <div class="times">
+              <div class="time">14:00</div>
+              <div class="time">15:00</div>
+              <div class="time active">16:30</div>
+              <div class="time">17:30</div>
+              <div class="time">18:00</div>
+              <div class="time">18:30</div>
+            </div>
+
+            <div class="confirm">CONFIRMAR RESERVA<span class="tap-ring"></span></div>
+            <div class="tap-hint">Toca para confirmar</div>
+          </div>
+
+          <!-- PANTALLA 3: CONFIRMADA -->
+          <div class="screen s3">
+            <div class="success-mark">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"></path>
+              </svg>
+            </div>
+            <div class="success-title">Reserva confirmada</div>
+            <div class="success-sub">Tu cliente ya tiene su cita.</div>
+
+            <div class="summary">
+              <div class="sum-top">
+                <div class="sum-avatar a">C</div>
+                <div class="sum-copy">
+                  <div class="sum-name">Carlos Mendoza</div>
+                  <div class="sum-role">Barbero · Corte + barba</div>
+                </div>
+                <div class="sum-price">Bs 60</div>
+              </div>
+              <div class="sum-line"><span class="sl-ic">▦</span><span>Hoy, 15 de diciembre</span><b>16:30</b></div>
+              <div class="sum-line"><span class="sl-ic">◷</span><span>Duración estimada</span><b>45 min</b></div>
+            </div>
+
+            <div class="reminder">
+              <div class="rem-ic">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"></path>
+                  <path d="M13.7 21a2 2 0 0 1-3.4 0"></path>
+                </svg>
+              </div>
+              <div class="rem-copy">
+                <div class="rem-title">Recordatorio automático activado</div>
+                <div class="rem-sub">Se enviará 24 h antes por WhatsApp.</div>
+              </div>
+              <div class="rem-check">✓</div>
+            </div>
+
+            <div class="wa-preview">
+              <div class="wa-head"><span class="wa-ic">⌁</span><span>EL CLIENTE RECIBE</span><span class="wa-time">ahora</span></div>
+              <div class="wa-bubble">✅ Tu cita en KAMAY está confirmada.<br /><b>Hoy 16:30 · Carlos · Corte + barba</b></div>
+            </div>
+
+            <div class="s3-actions">
+              <div class="s3-btn">Añadir al calendario</div>
+              <div class="s3-btn ghost">Recordatorio 24 h</div>
+            </div>
+
+            <div class="next-note">Tú no tienes que escribir nada.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="notif">
+      <div class="nf-ic">✓</div>
+      <div class="nf-copy">
+        <div class="nf-title">Nueva reserva</div>
+        <div class="nf-sub">Carlos · Hoy 16:30 · Corte + barba</div>
+      </div>
+      <div class="nf-time">ahora</div>
+    </div>
+
+    <div class="cut-note">
+      <div class="cut-scissors">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="6" r="3"></circle>
+          <path d="M8.12 8.12 12 12"></path>
+          <path d="M20 4 8.12 15.88"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <path d="M14.8 14.8 20 20"></path>
+        </svg>
+      </div>
+      <div class="cut-copy">
+        <div class="cut-title">TÚ SOLO A CORTAR</div>
+        <div class="cut-sub">La agenda se llena sola.</div>
+      </div>
+    </div>
+
+    <footer class="foot">TUS CLIENTES AGENDAN SOLOS</footer>
+
+    <style>
+      [data-composition-id="scene-booking"] {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a0a0a;
+        color: #f5f0e8;
+        font-family: "Inter", sans-serif;
+      }
+      [data-composition-id="scene-booking"] .bg,
+      [data-composition-id="scene-booking"] .grid,
+      [data-composition-id="scene-booking"] .noise {
+        position: absolute;
+        inset: 0;
+      }
+      [data-composition-id="scene-booking"] .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+      }
+      [data-composition-id="scene-booking"] .g1 {
+        width: 800px;
+        height: 800px;
+        left: -300px;
+        top: 180px;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.17), transparent 70%);
+      }
+      [data-composition-id="scene-booking"] .g2 {
+        width: 700px;
+        height: 700px;
+        right: -300px;
+        bottom: -100px;
+        background: radial-gradient(circle, rgba(46, 204, 113, 0.08), transparent 70%);
+      }
+      [data-composition-id="scene-booking"] .grid {
+        background-image: linear-gradient(rgba(245, 240, 232, 0.026) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 240, 232, 0.026) 1px, transparent 1px);
+        background-size: 120px 120px;
+        mask-image: radial-gradient(circle at 50% 45%, #000 18%, transparent 76%);
+      }
+      [data-composition-id="scene-booking"] .noise {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+        opacity: 0.05;
+        mix-blend-mode: soft-light;
+      }
+      [data-composition-id="scene-booking"] .head {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 112px;
+        z-index: 2;
+      }
+      [data-composition-id="scene-booking"] .kicker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.26em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #c9a961;
+        box-shadow: 0 0 16px rgba(201, 169, 97, 0.8);
+      }
+      [data-composition-id="scene-booking"] .headline {
+        margin-top: 12px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 88px;
+        line-height: 0.92;
+        letter-spacing: 0.01em;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-booking"] .gold {
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .phone {
+        position: absolute;
+        left: 200px;
+        top: 340px;
+        width: 680px;
+        height: 1240px;
+        z-index: 3;
+      }
+      [data-composition-id="scene-booking"] .phone-frame {
+        position: absolute;
+        inset: 0;
+        border-radius: 62px;
+        background: #0d0d0d;
+        border: 2px solid #303030;
+        box-shadow: 0 60px 140px rgba(0, 0, 0, 0.82), 0 0 80px rgba(201, 169, 97, 0.08);
+        overflow: hidden;
+      }
+      [data-composition-id="scene-booking"] .phone-notch {
+        position: absolute;
+        top: 15px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 138px;
+        height: 26px;
+        border-radius: 99px;
+        background: #000;
+        z-index: 8;
+      }
+      [data-composition-id="scene-booking"] .statusbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 21px 34px 0;
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(245, 240, 232, 0.8);
+        position: relative;
+        z-index: 7;
+      }
+      [data-composition-id="scene-booking"] .sb-icons {
+        font-size: 8px;
+        letter-spacing: 2px;
+      }
+      [data-composition-id="scene-booking"] .screens {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 66px;
+        bottom: 0;
+        display: flex;
+        flex-direction: column;
+      }
+      [data-composition-id="scene-booking"] .screen {
+        flex: 0 0 100%;
+        width: 100%;
+        padding: 26px 30px 0;
+        position: relative;
+        overflow: hidden;
+      }
+      [data-composition-id="scene-booking"] .s1 {
+        background: radial-gradient(circle at 80% 10%, rgba(201, 169, 97, 0.07), transparent 50%);
+      }
+      [data-composition-id="scene-booking"] .app-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      [data-composition-id="scene-booking"] .app-eyebrow {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.24em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .app-title {
+        margin-top: 8px;
+        font-family: "Playfair Display", serif;
+        font-size: 40px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      [data-composition-id="scene-booking"] .mini-avatar {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: #1c1c1c;
+        border: 1px solid #303030;
+        display: grid;
+        place-items: center;
+        font-family: "Syncopate", sans-serif;
+        font-size: 18px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .linkbox {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+        padding: 16px 16px;
+        border-radius: 16px;
+        background: #151515;
+        border: 1px solid rgba(201, 169, 97, 0.26);
+      }
+      [data-composition-id="scene-booking"] .lb-icon {
+        width: 30px;
+        height: 30px;
+        border-radius: 9px;
+        background: rgba(201, 169, 97, 0.13);
+        color: #c9a961;
+        display: grid;
+        place-items: center;
+        font-size: 18px;
+      }
+      [data-composition-id="scene-booking"] .lb-url {
+        flex: 1;
+        font-size: 15px;
+        color: #8a8578;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      [data-composition-id="scene-booking"] .lb-url b {
+        color: #f5f0e8;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .lb-copy {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .share-label,
+      [data-composition-id="scene-booking"] .field-label {
+        margin: 30px 0 12px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .socials {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      [data-composition-id="scene-booking"] .social {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        height: 74px;
+        border-radius: 18px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        font-size: 16px;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .soc-ic {
+        width: 24px;
+        height: 24px;
+        display: inline-flex;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .soc-ic svg {
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="scene-booking"] .wa .soc-ic {
+        color: #2ecc71;
+      }
+      [data-composition-id="scene-booking"] .preview-card {
+        margin-top: 26px;
+        border-radius: 20px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        overflow: hidden;
+      }
+      [data-composition-id="scene-booking"] .pc-top {
+        display: flex;
+        justify-content: space-between;
+        padding: 14px 18px;
+        border-bottom: 1px solid #242424;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .pc-live {
+        color: #2ecc71;
+      }
+      [data-composition-id="scene-booking"] .pc-body {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 18px;
+      }
+      [data-composition-id="scene-booking"] .pc-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .pc-avatar.a,
+      [data-composition-id="scene-booking"] .bavatar.a,
+      [data-composition-id="scene-booking"] .sum-avatar.a {
+        background: linear-gradient(145deg, #d8b978, #9a7635);
+        color: #0a0a0a;
+      }
+      [data-composition-id="scene-booking"] .pc-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-booking"] .pc-name {
+        font-family: "Playfair Display", serif;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .pc-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .pc-time {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 30px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .availability {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 20px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .av-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #2ecc71;
+      }
+      [data-composition-id="scene-booking"] .queue {
+        margin-top: 24px;
+        border-radius: 18px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        overflow: hidden;
+      }
+      [data-composition-id="scene-booking"] .queue-head {
+        display: flex;
+        justify-content: space-between;
+        padding: 11px 16px;
+        border-bottom: 1px solid #242424;
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .queue-row {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 11px 16px;
+      }
+      [data-composition-id="scene-booking"] .queue-row + .queue-row {
+        border-top: 1px solid #202020;
+      }
+      [data-composition-id="scene-booking"] .q-time {
+        width: 44px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 22px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .q-avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 16px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      [data-composition-id="scene-booking"] .q-avatar.a {
+        background: linear-gradient(145deg, #d8b978, #9a7635);
+        color: #0a0a0a;
+      }
+      [data-composition-id="scene-booking"] .q-avatar.b {
+        background: linear-gradient(145deg, #d5805e, #97442c);
+        color: #fff;
+      }
+      [data-composition-id="scene-booking"] .q-copy {
+        flex: 1;
+        min-width: 0;
+      }
+      [data-composition-id="scene-booking"] .q-copy b {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .q-copy span {
+        font-size: 10px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .q-state {
+        font-size: 9px;
+        font-weight: 700;
+        color: #2ecc71;
+        background: rgba(46, 204, 113, 0.1);
+        padding: 4px 7px;
+        border-radius: 99px;
+        flex-shrink: 0;
+      }
+      [data-composition-id="scene-booking"] .steps {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 24px;
+      }
+      [data-composition-id="scene-booking"] .step-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+      }
+      [data-composition-id="scene-booking"] .step-item b {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        border: 1px solid rgba(201, 169, 97, 0.4);
+        color: #c9a961;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .step-item span {
+        font-size: 10px;
+        letter-spacing: 0.06em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .step-line {
+        width: 34px;
+        height: 1px;
+        background: rgba(201, 169, 97, 0.25);
+        margin-top: 8px;
+      }
+      [data-composition-id="scene-booking"] .s2,
+      [data-composition-id="scene-booking"] .s3 {
+        background: radial-gradient(circle at 20% 0%, rgba(201, 169, 97, 0.06), transparent 46%);
+      }
+      [data-composition-id="scene-booking"] .s3 {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      [data-composition-id="scene-booking"] .form-top {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      [data-composition-id="scene-booking"] .back {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: #1a1a1a;
+        display: grid;
+        place-items: center;
+        font-size: 27px;
+        color: #c9a961;
+        line-height: 1;
+      }
+      [data-composition-id="scene-booking"] .form-title {
+        flex: 1;
+        font-family: "Playfair Display", serif;
+        font-size: 27px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .step {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .barber-row {
+        display: flex;
+        gap: 10px;
+      }
+      [data-composition-id="scene-booking"] .bopt {
+        flex: 1;
+        height: 104px;
+        border-radius: 17px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .bopt.active {
+        background: rgba(201, 169, 97, 0.1);
+        border-color: #c9a961;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-booking"] .bavatar {
+        width: 46px;
+        height: 46px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .bavatar.b {
+        background: linear-gradient(145deg, #d5805e, #97442c);
+        color: #fff;
+      }
+      [data-composition-id="scene-booking"] .bavatar.c {
+        background: linear-gradient(145deg, #9baa74, #5f6f3f);
+        color: #fff;
+      }
+      [data-composition-id="scene-booking"] .service-card {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+        border-radius: 17px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+      }
+      [data-composition-id="scene-booking"] .sc-ic {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+        background: rgba(201, 169, 97, 0.1);
+        color: #c9a961;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+      }
+      [data-composition-id="scene-booking"] .sc-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-booking"] .sc-name {
+        font-size: 16px;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .sc-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .sc-price {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 28px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .dates {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 9px;
+      }
+      [data-composition-id="scene-booking"] .date {
+        height: 76px;
+        border-radius: 15px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .date span {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+      }
+      [data-composition-id="scene-booking"] .date b {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 26px;
+        font-weight: 400;
+      }
+      [data-composition-id="scene-booking"] .date.active {
+        background: rgba(201, 169, 97, 0.12);
+        border-color: #c9a961;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-booking"] .times {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 9px;
+      }
+      [data-composition-id="scene-booking"] .time {
+        height: 54px;
+        border-radius: 13px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .time.active {
+        background: #c9a961;
+        border-color: #c9a961;
+        color: #0a0a0a;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .confirm {
+        position: relative;
+        margin-top: 22px;
+        height: 74px;
+        border-radius: 20px;
+        background: linear-gradient(135deg, #d8b978, #b08a45);
+        color: #0a0a0a;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        box-shadow: 0 18px 40px rgba(201, 169, 97, 0.22);
+      }
+      [data-composition-id="scene-booking"] .tap-hint {
+        margin-top: 10px;
+        text-align: center;
+        font-size: 10px;
+        letter-spacing: 0.08em;
+        color: #6f6a60;
+      }
+      [data-composition-id="scene-booking"] .tap-ring {
+        position: absolute;
+        inset: -6px;
+        border-radius: 26px;
+        border: 2px solid rgba(255, 255, 255, 0.9);
+        opacity: 0;
+        pointer-events: none;
+      }
+      [data-composition-id="scene-booking"] .success-mark {
+        width: 112px;
+        height: 112px;
+        margin: 0 auto;
+        border-radius: 50%;
+        background: rgba(46, 204, 113, 0.12);
+        border: 2px solid rgba(46, 204, 113, 0.55);
+        color: #2ecc71;
+        display: grid;
+        place-items: center;
+        box-shadow: 0 0 60px rgba(46, 204, 113, 0.18);
+      }
+      [data-composition-id="scene-booking"] .success-mark svg {
+        width: 52px;
+        height: 52px;
+      }
+      [data-composition-id="scene-booking"] .success-title {
+        margin-top: 24px;
+        text-align: center;
+        font-family: "Playfair Display", serif;
+        font-size: 36px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .success-sub {
+        margin-top: 8px;
+        text-align: center;
+        font-size: 14px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .summary {
+        margin-top: 34px;
+        padding: 20px;
+        border-radius: 22px;
+        background: #151515;
+        border: 1px solid #2b2b2b;
+      }
+      [data-composition-id="scene-booking"] .sum-top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding-bottom: 16px;
+        border-bottom: 1px dashed #2b2b2b;
+      }
+      [data-composition-id="scene-booking"] .sum-avatar {
+        width: 56px;
+        height: 56px;
+        border-radius: 17px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .sum-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-booking"] .sum-name {
+        font-family: "Playfair Display", serif;
+        font-size: 21px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .sum-role {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .sum-price {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 30px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .sum-line {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding-top: 14px;
+        font-size: 13px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .sum-line b {
+        margin-left: auto;
+        color: #f5f0e8;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .sl-ic {
+        color: #c9a961;
+        font-size: 15px;
+      }
+      [data-composition-id="scene-booking"] .reminder {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-top: 18px;
+        padding: 16px;
+        border-radius: 18px;
+        background: rgba(201, 169, 97, 0.08);
+        border: 1px solid rgba(201, 169, 97, 0.25);
+      }
+      [data-composition-id="scene-booking"] .rem-ic {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: rgba(201, 169, 97, 0.12);
+        color: #c9a961;
+        display: grid;
+        place-items: center;
+      }
+      [data-composition-id="scene-booking"] .rem-ic svg {
+        width: 22px;
+        height: 22px;
+      }
+      [data-composition-id="scene-booking"] .rem-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-booking"] .rem-title {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .rem-sub {
+        margin-top: 3px;
+        font-size: 11px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .rem-check {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        background: rgba(46, 204, 113, 0.13);
+        color: #2ecc71;
+        display: grid;
+        place-items: center;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .wa-preview {
+        margin-top: 16px;
+        padding: 13px 15px;
+        border-radius: 18px;
+        background: #101710;
+        border: 1px solid rgba(46, 204, 113, 0.22);
+      }
+      [data-composition-id="scene-booking"] .wa-head {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .wa-ic {
+        color: #2ecc71;
+        font-size: 13px;
+      }
+      [data-composition-id="scene-booking"] .wa-time {
+        margin-left: auto;
+        font-weight: 500;
+        letter-spacing: 0;
+      }
+      [data-composition-id="scene-booking"] .wa-bubble {
+        margin-top: 9px;
+        padding: 10px 12px;
+        border-radius: 4px 14px 14px 14px;
+        background: #18251a;
+        font-size: 12px;
+        line-height: 1.45;
+        color: rgba(245, 240, 232, 0.82);
+      }
+      [data-composition-id="scene-booking"] .wa-bubble b {
+        color: #2ecc71;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-booking"] .s3-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 12px;
+      }
+      [data-composition-id="scene-booking"] .s3-btn {
+        height: 46px;
+        display: grid;
+        place-items: center;
+        border-radius: 13px;
+        background: #c9a961;
+        color: #0a0a0a;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.03em;
+      }
+      [data-composition-id="scene-booking"] .s3-btn.ghost {
+        background: #151515;
+        border: 1px solid #2b2b2b;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .next-note {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 13px;
+        color: #6f6a60;
+      }
+      [data-composition-id="scene-booking"] .notif {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 250px;
+        height: 108px;
+        border-radius: 24px;
+        background: rgba(20, 20, 20, 0.98);
+        border: 1px solid rgba(46, 204, 113, 0.35);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 0 20px;
+        z-index: 10;
+        opacity: 0;
+      }
+      [data-composition-id="scene-booking"] .nf-ic {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: rgba(46, 204, 113, 0.14);
+        color: #2ecc71;
+        display: grid;
+        place-items: center;
+        font-size: 20px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      [data-composition-id="scene-booking"] .nf-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-booking"] .nf-title {
+        font-size: 15px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-booking"] .nf-sub {
+        margin-top: 3px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .nf-time {
+        font-size: 10px;
+        color: #6f6a60;
+      }
+      [data-composition-id="scene-booking"] .cut-note {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 178px;
+        height: 108px;
+        border-radius: 24px;
+        background: rgba(20, 20, 20, 0.97);
+        border: 1px solid rgba(201, 169, 97, 0.38);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 0 22px;
+        z-index: 10;
+        opacity: 0;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+      }
+      [data-composition-id="scene-booking"] .cut-scissors {
+        width: 54px;
+        height: 54px;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-booking"] .cut-scissors svg {
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="scene-booking"] .cut-title {
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 30px;
+        letter-spacing: 0.04em;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-booking"] .cut-sub {
+        margin-top: 2px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-booking"] .foot {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 96px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        color: rgba(201, 169, 97, 0.75);
+        z-index: 2;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const q = '[data-composition-id="scene-booking"] ';
+
+        tl.fromTo(q + ".head", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.04);
+        tl.fromTo(q + ".phone", { opacity: 0, y: 120, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.8, ease: "power4.out" }, 0.16);
+        tl.fromTo(q + ".s1 .app-top, " + q + ".s1 .linkbox", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.1, ease: "power2.out" }, 0.3);
+        tl.fromTo(q + ".share-label, " + q + ".socials", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" }, 0.68);
+        tl.fromTo(q + ".preview-card", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 1.02);
+        tl.fromTo(q + ".availability", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 1.28);
+        tl.fromTo(q + ".queue", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.42, ease: "power2.out" }, 1.4);
+        tl.fromTo(q + ".steps", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 1.56);
+
+        tl.to(q + ".screens", { yPercent: -100, duration: 0.55, ease: "power3.inOut" }, 2.34);
+        tl.fromTo(q + ".s2 .form-top, " + q + ".s2 .field-label", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.06, ease: "power2.out" }, 2.6);
+        tl.fromTo(q + ".barber-row", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 2.78);
+        tl.fromTo(q + ".service-card", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.0);
+        tl.fromTo(q + ".dates", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.18);
+        tl.fromTo(q + ".times", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.36);
+        tl.fromTo(q + ".confirm", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.5);
+
+        tl.fromTo(q + ".tap-ring", { opacity: 0, scale: 0.98 }, { opacity: 0.85, scale: 1.015, duration: 0.2, ease: "power2.out" }, 3.64);
+        tl.to(q + ".tap-ring", { opacity: 0, scale: 1.045, duration: 0.26, ease: "power2.in" }, 3.84);
+        tl.to(q + ".screens", { yPercent: -200, duration: 0.5, ease: "power3.inOut" }, 3.82);
+
+        tl.fromTo(q + ".notif", { opacity: 0, y: -28, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.5)" }, 3.9);
+        tl.to(q + ".notif", { opacity: 0, y: -24, duration: 0.4, ease: "power2.in" }, 6.32);
+
+        tl.fromTo(q + ".s3 .success-mark", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.55, ease: "back.out(1.8)" }, 3.98);
+        tl.fromTo(q + ".success-title, " + q + ".success-sub", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power2.out" }, 4.14);
+        tl.fromTo(q + ".summary", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.34);
+        tl.fromTo(q + ".reminder", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 4.56);
+        tl.fromTo(q + ".wa-preview", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 4.72);
+        tl.fromTo(q + ".s3-actions", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.88);
+        tl.fromTo(q + ".next-note", { opacity: 0 }, { opacity: 1, duration: 0.4 }, 5.04);
+
+        tl.fromTo(q + ".cut-note", { opacity: 0, y: 38 }, { opacity: 1, y: 0, duration: 0.55, ease: "back.out(1.4)" }, 6.6);
+        tl.fromTo(q + ".cut-scissors", { rotate: -14, scale: 0.8 }, { rotate: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, 6.6);
+
+        tl.to(q + ".phone, " + q + ".head, " + q + ".cut-note, " + q + ".foot", { opacity: 0, y: -24, duration: 0.42, stagger: 0.02, ease: "power2.in" }, 8.02);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["scene-booking"] = tl;
+      })();
+    </script>
+  </div>
+</template>

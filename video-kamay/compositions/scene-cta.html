@@ -1,0 +1,389 @@
+<template id="scene-cta-template">
+  <div data-composition-id="scene-cta" data-width="1080" data-height="1920" data-duration="7.48">
+    <div class="bg">
+      <div class="halo"></div>
+      <div class="ring-bg"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="k-mark" aria-hidden="true">
+      <svg viewBox="0 0 120 170" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="square">
+        <path d="M28 18v134"></path>
+        <path d="M102 18 28 92"></path>
+        <path d="M50 72l58 80"></path>
+      </svg>
+    </div>
+
+    <header class="top">
+      <div class="mini-logo"></div>
+      <div class="top-name">KAMAY</div>
+      <div class="top-tag">BARBER APP</div>
+    </header>
+
+    <main class="stage">
+      <div class="kicker">TU BARBERÍA, ORGANIZADA</div>
+      <div class="logo-ring">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div class="logo-mark"><img src="assets/img/kamay-logo.png" alt="KAMAY" /></div>
+      </div>
+      <div class="wordmark">KAMAY</div>
+      <div class="tagline">
+        <div class="tl1">MENOS DESORDEN.</div>
+        <div class="tl2">MÁS CLIENTES.</div>
+      </div>
+
+      <div class="cta">
+        <span class="cta-ic">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"></path>
+            <path d="m7 10 5 5 5-5"></path>
+            <path d="M5 21h14"></path>
+          </svg>
+        </span>
+        <span class="cta-txt">DESCARGA KAMAY</span>
+        <span class="cta-shine"></span>
+      </div>
+      <div class="cta-sub">Android · Gratis</div>
+      <div class="url">kamay.barberz.workers.dev</div>
+
+      <div class="team">
+        <div class="avatars">
+          <span class="av a">C</span>
+          <span class="av b">A</span>
+          <span class="av c">D</span>
+        </div>
+        <div class="team-copy">Hecho para barberos que quieren más citas.</div>
+      </div>
+    </main>
+
+    <footer class="foot">
+      <span class="foot-line"></span>
+      <span>KAMAY · EL FUTURO DE TU BARBERÍA</span>
+      <span class="foot-line"></span>
+    </footer>
+
+    <style>
+      [data-composition-id="scene-cta"] {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a0a0a;
+        color: #f5f0e8;
+        font-family: "Inter", sans-serif;
+      }
+      [data-composition-id="scene-cta"] .bg,
+      [data-composition-id="scene-cta"] .grid,
+      [data-composition-id="scene-cta"] .noise,
+      [data-composition-id="scene-cta"] .vignette {
+        position: absolute;
+        inset: 0;
+      }
+      [data-composition-id="scene-cta"] .halo {
+        position: absolute;
+        left: 50%;
+        top: 620px;
+        width: 1500px;
+        height: 1500px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.24), rgba(201, 169, 97, 0.05) 40%, transparent 68%);
+        filter: blur(20px);
+      }
+      [data-composition-id="scene-cta"] .ring-bg {
+        position: absolute;
+        left: 50%;
+        top: 780px;
+        width: 1250px;
+        height: 1250px;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 1px solid rgba(201, 169, 97, 0.12);
+      }
+      [data-composition-id="scene-cta"] .ring-bg::after {
+        content: "";
+        position: absolute;
+        inset: 150px;
+        border-radius: 50%;
+        border: 1px dashed rgba(201, 169, 97, 0.16);
+      }
+      [data-composition-id="scene-cta"] .grid {
+        background-image: linear-gradient(rgba(245, 240, 232, 0.026) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 240, 232, 0.026) 1px, transparent 1px);
+        background-size: 108px 108px;
+        mask-image: radial-gradient(circle at 50% 42%, #000 16%, transparent 74%);
+      }
+      [data-composition-id="scene-cta"] .noise {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+        opacity: 0.055;
+        mix-blend-mode: soft-light;
+      }
+      [data-composition-id="scene-cta"] .vignette {
+        background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(0, 0, 0, 0.66) 100%);
+      }
+      [data-composition-id="scene-cta"] .k-mark {
+        position: absolute;
+        right: 34px;
+        bottom: 30px;
+        width: 340px;
+        height: 500px;
+        color: rgba(201, 169, 97, 0.06);
+      }
+      [data-composition-id="scene-cta"] .k-mark svg {
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="scene-cta"] .top {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 100px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        z-index: 3;
+      }
+      [data-composition-id="scene-cta"] .mini-logo {
+        width: 48px;
+        height: 48px;
+        border-radius: 13px;
+        overflow: hidden;
+        border: 1px solid rgba(201, 169, 97, 0.4);
+        background-image: url("assets/img/kamay-logo.png");
+        background-size: cover;
+        background-position: center;
+      }
+      [data-composition-id="scene-cta"] .top-name {
+        font-family: "Syncopate", sans-serif;
+        font-size: 19px;
+        letter-spacing: 0.18em;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-cta"] .top-tag {
+        margin-left: auto;
+        font-size: 12px;
+        letter-spacing: 0.26em;
+        color: #6f6a60;
+      }
+      [data-composition-id="scene-cta"] .stage {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 280px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 2;
+      }
+      [data-composition-id="scene-cta"] .kicker {
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.3em;
+        color: #c9a961;
+        opacity: 0;
+      }
+      [data-composition-id="scene-cta"] .logo-ring {
+        position: relative;
+        width: 330px;
+        height: 330px;
+        margin-top: 54px;
+        display: grid;
+        place-items: center;
+      }
+      [data-composition-id="scene-cta"] .ring {
+        position: absolute;
+        border-radius: 50%;
+      }
+      [data-composition-id="scene-cta"] .r1 {
+        inset: 0;
+        border: 1px solid rgba(201, 169, 97, 0.25);
+      }
+      [data-composition-id="scene-cta"] .r2 {
+        inset: 34px;
+        border: 1px dashed rgba(201, 169, 97, 0.4);
+      }
+      [data-composition-id="scene-cta"] .logo-mark {
+        width: 196px;
+        height: 196px;
+        border-radius: 46px;
+        overflow: hidden;
+        border: 2px solid rgba(201, 169, 97, 0.72);
+        box-shadow: 0 0 90px rgba(201, 169, 97, 0.4);
+      }
+      [data-composition-id="scene-cta"] .logo-mark img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      [data-composition-id="scene-cta"] .wordmark {
+        margin-top: 28px;
+        font-family: "Syncopate", sans-serif;
+        font-weight: 700;
+        font-size: 104px;
+        letter-spacing: 0.16em;
+        text-indent: 0.16em;
+        color: #f5f0e8;
+        text-shadow: 0 0 70px rgba(201, 169, 97, 0.2);
+      }
+      [data-composition-id="scene-cta"] .tagline {
+        margin-top: 24px;
+        text-align: center;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 76px;
+        line-height: 0.94;
+        letter-spacing: 0.015em;
+      }
+      [data-composition-id="scene-cta"] .tl1 {
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-cta"] .tl2 {
+        color: #c9a961;
+      }
+      [data-composition-id="scene-cta"] .cta {
+        position: relative;
+        margin-top: 58px;
+        width: 646px;
+        height: 112px;
+        border-radius: 28px;
+        background: linear-gradient(135deg, #e3c98f, #c9a961 42%, #a57c34);
+        color: #0a0a0a;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 16px;
+        box-shadow: 0 26px 70px rgba(201, 169, 97, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        overflow: hidden;
+      }
+      [data-composition-id="scene-cta"] .cta-ic {
+        width: 30px;
+        height: 30px;
+        display: inline-flex;
+      }
+      [data-composition-id="scene-cta"] .cta-ic svg {
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="scene-cta"] .cta-txt {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+      }
+      [data-composition-id="scene-cta"] .cta-shine {
+        position: absolute;
+        top: -40%;
+        left: -30%;
+        width: 26%;
+        height: 180%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+        transform: rotate(18deg);
+      }
+      [data-composition-id="scene-cta"] .cta-sub {
+        margin-top: 20px;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-cta"] .url {
+        margin-top: 8px;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-cta"] .team {
+        margin-top: 62px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        opacity: 0;
+      }
+      [data-composition-id="scene-cta"] .avatars {
+        display: flex;
+      }
+      [data-composition-id="scene-cta"] .av {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 26px;
+        font-weight: 700;
+        color: #0a0a0a;
+        border: 3px solid #0a0a0a;
+        margin-left: -14px;
+        box-shadow: 0 0 24px rgba(0, 0, 0, 0.4);
+      }
+      [data-composition-id="scene-cta"] .av:first-child {
+        margin-left: 0;
+      }
+      [data-composition-id="scene-cta"] .av.a {
+        background: linear-gradient(145deg, #d8b978, #9a7635);
+      }
+      [data-composition-id="scene-cta"] .av.b {
+        background: linear-gradient(145deg, #d5805e, #97442c);
+        color: #fff;
+      }
+      [data-composition-id="scene-cta"] .av.c {
+        background: linear-gradient(145deg, #9baa74, #5f6f3f);
+        color: #fff;
+      }
+      [data-composition-id="scene-cta"] .team-copy {
+        font-size: 14px;
+        color: rgba(245, 240, 232, 0.55);
+        letter-spacing: 0.02em;
+      }
+      [data-composition-id="scene-cta"] .foot {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 88px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.22em;
+        color: rgba(201, 169, 97, 0.5);
+        z-index: 3;
+      }
+      [data-composition-id="scene-cta"] .foot-line {
+        width: 120px;
+        height: 1px;
+        background: rgba(201, 169, 97, 0.24);
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const q = '[data-composition-id="scene-cta"] ';
+
+        tl.fromTo(q + ".top", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.02);
+        tl.fromTo(q + ".kicker", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, ease: "power2.out" }, 0.1);
+        tl.fromTo(q + ".ring", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.9, ease: "power3.out" }, 0.06);
+        tl.fromTo(q + ".logo-mark", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.72, ease: "back.out(1.8)" }, 0.04);
+        tl.fromTo(q + ".wordmark", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.8, ease: "power4.out" }, 0.22);
+        tl.fromTo(q + ".tl1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 0.8);
+        tl.fromTo(q + ".tl2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, ease: "power4.out" }, 1.02);
+
+        tl.fromTo(q + ".team", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, 1.7);
+        tl.fromTo(q + ".cta", { opacity: 0, y: 30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 2.84);
+        tl.fromTo(q + ".cta-sub, " + q + ".url", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, stagger: 0.08, ease: "power2.out" }, 3.06);
+        tl.fromTo(q + ".cta-shine", { x: -260 }, { x: 900, duration: 0.75, ease: "power2.inOut" }, 4.5);
+
+        tl.to(q + ".halo", { scale: 1.06, duration: 7.48, ease: "none" }, 0);
+        tl.to(q + ".ring-bg", { rotate: 8, duration: 7.48, ease: "none" }, 0);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["scene-cta"] = tl;
+      })();
+    </script>
+  </div>
+</template>

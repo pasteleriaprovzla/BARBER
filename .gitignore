@@ -9,3 +9,8 @@ node_modules/
 .env
 .DS_Store
 Thumbs.db
+video-kamay/.hyperframes/
+video-kamay/.thumbnails/
+video-kamay/renders/
+video-kamay/check-latest.json
+*.mp4

@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="es" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>KAMAY — Video vertical</title>
+    <link rel="stylesheet" href="assets/fonts/fonts.css" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a0a0a;
+      }
+      :root {
+        --bg: #0a0a0a;
+        --surface: #141414;
+        --surface-2: #1c1c1c;
+        --text: #f5f0e8;
+        --muted: #8a8578;
+        --accent: #c9a961;
+        --accent-2: #e3c98f;
+        --accent-soft: rgba(201, 169, 97, 0.14);
+        --border: #262626;
+        --danger: #e74c3c;
+        --success: #2ecc71;
+      }
+      body {
+        font-family: "Inter", sans-serif;
+        color: var(--text);
+        -webkit-font-smoothing: antialiased;
+      }
+      #root {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: var(--bg);
+      }
+      .clip,
+      .scene-host {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+      .scene-host {
+        z-index: 1;
+      }
+      #transition-host {
+        z-index: 50;
+      }
+      #progress-wrap {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        z-index: 60;
+        background: rgba(201, 169, 97, 0.1);
+        pointer-events: none;
+      }
+      #progress {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, #8b6914, var(--accent), var(--accent-2));
+        transform-origin: left center;
+        box-shadow: 0 0 18px rgba(201, 169, 97, 0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="42.2"
+      data-width="1080"
+      data-height="1920"
+    >
+      <!-- ESCENAS -->
+      <div
+        id="scene-hook-host"
+        class="scene-host clip"
+        data-composition-id="scene-hook"
+        data-composition-src="compositions/scene-hook.html"
+        data-start="0"
+        data-duration="4.72"
+        data-track-index="1"
+        data-track-kind="graphics"
+      ></div>
+
+      <div
+        id="scene-problem-host"
+        class="scene-host clip"
+        data-composition-id="scene-problem"
+        data-composition-src="compositions/scene-problem.html"
+        data-start="4.72"
+        data-duration="8.24"
+        data-track-index="2"
+        data-track-kind="graphics"
+      ></div>
+
+      <div
+        id="scene-reveal-host"
+        class="scene-host clip"
+        data-composition-id="scene-reveal"
+        data-composition-src="compositions/scene-reveal.html"
+        data-start="12.96"
+        data-duration="7.76"
+        data-track-index="3"
+        data-track-kind="graphics"
+      ></div>
+
+      <div
+        id="scene-booking-host"
+        class="scene-host clip"
+        data-composition-id="scene-booking"
+        data-composition-src="compositions/scene-booking.html"
+        data-start="20.72"
+        data-duration="8.48"
+        data-track-index="4"
+        data-track-kind="graphics"
+      ></div>
+
+      <div
+        id="scene-reports-host"
+        class="scene-host clip"
+        data-composition-id="scene-reports"
+        data-composition-src="compositions/scene-reports.html"
+        data-start="29.2"
+        data-duration="5.52"
+        data-track-index="5"
+        data-track-kind="graphics"
+      ></div>
+
+      <div
+        id="scene-cta-host"
+        class="scene-host clip"
+        data-composition-id="scene-cta"
+        data-composition-src="compositions/scene-cta.html"
+        data-start="34.72"
+        data-duration="7.48"
+        data-track-index="6"
+        data-track-kind="graphics"
+      ></div>
+
+      <!-- TRANSICIONES -->
+      <div
+        id="transition-host"
+        class="clip"
+        data-composition-id="transitions"
+        data-composition-src="compositions/transitions.html"
+        data-start="0"
+        data-duration="42.2"
+        data-track-index="8"
+        data-track-kind="graphics"
+      ></div>
+
+      <!-- BARRA DE PROGRESO -->
+      <div
+        id="progress-wrap"
+        class="clip"
+        data-start="0"
+        data-duration="42.2"
+        data-track-index="9"
+        data-track-kind="graphics"
+      >
+        <div id="progress"></div>
+      </div>
+
+      <!-- AUDIO: VOZ -->
+      <audio
+        id="vo"
+        src="assets/audio/voz-kamay-norm.mp3"
+        data-start="0.8"
+        data-duration="39.16"
+        data-track-index="20"
+        data-volume="1"
+      ></audio>
+
+      <!-- AUDIO: MÚSICA -->
+      <audio
+        id="music"
+        src="assets/audio/music-bed.wav"
+        data-start="0"
+        data-duration="42.2"
+        data-track-index="19"
+        data-volume="0.15"
+        data-fade-in="1.2"
+        data-fade-out="2.6"
+      ></audio>
+
+      <!-- AUDIO: DISEÑO SONORO -->
+      <audio id="sfx-intro-impact" src="assets/audio/sfx-impact.wav" data-start="0.02" data-duration="1.35" data-track-index="21" data-volume="0.55"></audio>
+      <audio id="sfx-intro-click" src="assets/audio/sfx-click.wav" data-start="0.52" data-duration="0.09" data-track-index="22" data-volume="0.45"></audio>
+      <audio id="sfx-whoosh-1" src="assets/audio/sfx-whoosh.wav" data-start="4.42" data-duration="0.62" data-track-index="23" data-volume="0.5"></audio>
+      <audio id="sfx-riser" src="assets/audio/sfx-riser.wav" data-start="11.85" data-duration="1.55" data-track-index="24" data-volume="0.42"></audio>
+      <audio id="sfx-whoosh-2" src="assets/audio/sfx-whoosh.wav" data-start="12.66" data-duration="0.62" data-track-index="25" data-volume="0.5"></audio>
+      <audio id="sfx-reveal-impact" src="assets/audio/sfx-impact.wav" data-start="12.96" data-duration="1.35" data-track-index="26" data-volume="0.55"></audio>
+      <audio id="sfx-logo-pop" src="assets/audio/sfx-pop.wav" data-start="13.18" data-duration="0.16" data-track-index="27" data-volume="0.35"></audio>
+      <audio id="sfx-phone-in" src="assets/audio/sfx-click.wav" data-start="15.62" data-duration="0.09" data-track-index="28" data-volume="0.4"></audio>
+      <audio id="sfx-chip-agenda" src="assets/audio/sfx-pop.wav" data-start="16.6" data-duration="0.16" data-track-index="29" data-volume="0.32"></audio>
+      <audio id="sfx-chip-clientes" src="assets/audio/sfx-pop.wav" data-start="17.3" data-duration="0.16" data-track-index="30" data-volume="0.32"></audio>
+      <audio id="sfx-chip-equipo" src="assets/audio/sfx-pop.wav" data-start="17.98" data-duration="0.16" data-track-index="31" data-volume="0.4"></audio>
+      <audio id="sfx-chip-ingresos" src="assets/audio/sfx-pop.wav" data-start="18.58" data-duration="0.16" data-track-index="32" data-volume="0.32"></audio>
+      <audio id="sfx-whoosh-3" src="assets/audio/sfx-whoosh.wav" data-start="20.42" data-duration="0.62" data-track-index="33" data-volume="0.5"></audio>
+      <audio id="sfx-link-click" src="assets/audio/sfx-click.wav" data-start="21.3" data-duration="0.09" data-track-index="34" data-volume="0.38"></audio>
+      <audio id="sfx-social-pop" src="assets/audio/sfx-pop.wav" data-start="22.05" data-duration="0.16" data-track-index="35" data-volume="0.35"></audio>
+      <audio id="sfx-confirm" src="assets/audio/sfx-click.wav" data-start="24.38" data-duration="0.09" data-track-index="36" data-volume="0.5"></audio>
+      <audio id="sfx-notify" src="assets/audio/sfx-notify.wav" data-start="24.6" data-duration="1.15" data-track-index="37" data-volume="0.62"></audio>
+      <audio id="sfx-whoosh-4" src="assets/audio/sfx-whoosh.wav" data-start="28.9" data-duration="0.62" data-track-index="38" data-volume="0.5"></audio>
+      <audio id="sfx-bar-1" src="assets/audio/sfx-tick.wav" data-start="30.05" data-duration="0.06" data-track-index="39" data-volume="0.35"></audio>
+      <audio id="sfx-bar-2" src="assets/audio/sfx-tick.wav" data-start="30.38" data-duration="0.06" data-track-index="40" data-volume="0.32"></audio>
+      <audio id="sfx-bar-3" src="assets/audio/sfx-tick.wav" data-start="30.7" data-duration="0.06" data-track-index="41" data-volume="0.3"></audio>
+      <audio id="sfx-whoosh-5" src="assets/audio/sfx-whoosh.wav" data-start="34.42" data-duration="0.62" data-track-index="42" data-volume="0.5"></audio>
+      <audio id="sfx-cta-impact" src="assets/audio/sfx-impact.wav" data-start="34.72" data-duration="1.35" data-track-index="43" data-volume="0.6"></audio>
+      <audio id="sfx-cta-click" src="assets/audio/sfx-click.wav" data-start="37.65" data-duration="0.09" data-track-index="44" data-volume="0.45"></audio>
+      <audio id="sfx-outro" src="assets/audio/sfx-swish.wav" data-start="39.95" data-duration="0.34" data-track-index="45" data-volume="0.35"></audio>
+
+      <script>
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#progress", { scaleX: 0 }, { scaleX: 1, duration: 42.2, ease: "none" }, 0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      </script>
+    </div>
+  </body>
+</html>

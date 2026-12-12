@@ -1,0 +1,530 @@
+<template id="scene-reports-template">
+  <div data-composition-id="scene-reports" data-width="1080" data-height="1920" data-duration="5.52">
+    <div class="bg">
+      <div class="glow g1"></div>
+      <div class="glow g2"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+    </div>
+
+    <header class="head">
+      <div class="kicker"><span class="dot"></span>REPORTES</div>
+      <div class="headline">TU NEGOCIO, EN NÚMEROS<span class="gold">.</span></div>
+    </header>
+
+    <div class="kpis">
+      <div class="kpi k1">
+        <div class="kpi-label">INGRESOS DEL MES</div>
+        <div class="kpi-value">Bs 4.860</div>
+        <div class="kpi-sub up">↑ 18% vs. mes anterior</div>
+        <div class="kpi-spark">
+          <svg viewBox="0 0 300 60" preserveAspectRatio="none">
+            <path d="M0 48 L40 42 L80 45 L120 30 L160 34 L200 18 L240 22 L300 6" fill="none" stroke="currentColor" stroke-width="3"></path>
+          </svg>
+        </div>
+      </div>
+      <div class="kpi k2">
+        <div class="kpi-label">RESERVAS</div>
+        <div class="kpi-value">128</div>
+        <div class="kpi-sub">en el período</div>
+      </div>
+      <div class="kpi k3">
+        <div class="kpi-label">TICKET PROMEDIO</div>
+        <div class="kpi-value">Bs 38</div>
+        <div class="kpi-sub">por servicio</div>
+      </div>
+      <div class="kpi k4">
+        <div class="kpi-label">CLIENTES NUEVOS</div>
+        <div class="kpi-value">24</div>
+        <div class="kpi-sub">este mes</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div>
+          <div class="chart-title">Rendimiento por barbero</div>
+          <div class="chart-sub">Ingresos generados · este mes</div>
+        </div>
+        <div class="range">ESTE MES</div>
+      </div>
+
+      <div class="rows">
+        <div class="row r1">
+          <div class="r-avatar a">C</div>
+          <div class="r-main">
+            <div class="r-top"><span class="r-name">Carlos <b class="top">TOP</b></span><span class="r-val">Bs 2.180</span></div>
+            <div class="r-bar"><span class="fill f1"></span></div>
+            <div class="r-foot">42 citas · 31% del total</div>
+          </div>
+        </div>
+        <div class="row r2">
+          <div class="r-avatar b">A</div>
+          <div class="r-main">
+            <div class="r-top"><span class="r-name">Andrés</span><span class="r-val">Bs 1.720</span></div>
+            <div class="r-bar"><span class="fill f2"></span></div>
+            <div class="r-foot">35 citas · 26% del total</div>
+          </div>
+        </div>
+        <div class="row r3">
+          <div class="r-avatar c">D</div>
+          <div class="r-main">
+            <div class="r-top"><span class="r-name">Diego</span><span class="r-val">Bs 960</span></div>
+            <div class="r-bar"><span class="fill f3"></span></div>
+            <div class="r-foot">28 citas · 18% del total</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="no-sheets">
+      <div class="ns-copy">
+        <div class="ns-kicker">SIN HOJAS DE CÁLCULO</div>
+        <div class="ns-title">CERO CAOS<span>.</span></div>
+        <div class="ns-sub">Todo claro, en un solo lugar.</div>
+        <div class="sin-caos">SIN CAOS</div>
+      </div>
+      <div class="ns-visual">
+        <div class="sheet">
+          <div class="sheet-top"><span>HOJA 1</span><span>✕</span></div>
+          <div class="sheet-grid">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+        <div class="ok-badge">✓</div>
+      </div>
+    </div>
+
+    <footer class="foot">DECISIONES CLARAS, NO SUPOSICIONES</footer>
+
+    <style>
+      [data-composition-id="scene-reports"] {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a0a0a;
+        color: #f5f0e8;
+        font-family: "Inter", sans-serif;
+      }
+      [data-composition-id="scene-reports"] .bg,
+      [data-composition-id="scene-reports"] .grid,
+      [data-composition-id="scene-reports"] .noise {
+        position: absolute;
+        inset: 0;
+      }
+      [data-composition-id="scene-reports"] .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(100px);
+      }
+      [data-composition-id="scene-reports"] .g1 {
+        width: 760px;
+        height: 760px;
+        right: -300px;
+        top: -80px;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.15), transparent 70%);
+      }
+      [data-composition-id="scene-reports"] .g2 {
+        width: 700px;
+        height: 700px;
+        left: -300px;
+        bottom: -180px;
+        background: radial-gradient(circle, rgba(46, 204, 113, 0.06), transparent 70%);
+      }
+      [data-composition-id="scene-reports"] .grid {
+        background-image: linear-gradient(rgba(245, 240, 232, 0.024) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 240, 232, 0.024) 1px, transparent 1px);
+        background-size: 108px 108px;
+        mask-image: radial-gradient(circle at 50% 36%, #000 18%, transparent 76%);
+      }
+      [data-composition-id="scene-reports"] .noise {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+        opacity: 0.05;
+        mix-blend-mode: soft-light;
+      }
+      [data-composition-id="scene-reports"] .head {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 104px;
+        z-index: 2;
+      }
+      [data-composition-id="scene-reports"] .kicker {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: 0.26em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-reports"] .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #c9a961;
+        box-shadow: 0 0 16px rgba(201, 169, 97, 0.8);
+      }
+      [data-composition-id="scene-reports"] .headline {
+        margin-top: 12px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 84px;
+        line-height: 0.94;
+        letter-spacing: 0.01em;
+      }
+      [data-composition-id="scene-reports"] .gold {
+        color: #c9a961;
+      }
+      [data-composition-id="scene-reports"] .kpis {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 300px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      [data-composition-id="scene-reports"] .kpi {
+        position: relative;
+        height: 176px;
+        padding: 20px 22px;
+        border-radius: 22px;
+        background: #141414;
+        border: 1px solid #262626;
+        overflow: hidden;
+      }
+      [data-composition-id="scene-reports"] .kpi-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-reports"] .kpi-value {
+        margin-top: 8px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 58px;
+        line-height: 1;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-reports"] .k1 .kpi-value {
+        color: #c9a961;
+      }
+      [data-composition-id="scene-reports"] .kpi-sub {
+        margin-top: 6px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-reports"] .kpi-sub.up {
+        color: #2ecc71;
+      }
+      [data-composition-id="scene-reports"] .kpi-spark {
+        position: absolute;
+        left: 22px;
+        right: 22px;
+        bottom: 12px;
+        height: 34px;
+        color: rgba(201, 169, 97, 0.5);
+      }
+      [data-composition-id="scene-reports"] .kpi-spark svg {
+        width: 100%;
+        height: 100%;
+      }
+      [data-composition-id="scene-reports"] .chart-card {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 700px;
+        padding: 24px 22px;
+        border-radius: 26px;
+        background: rgba(20, 20, 20, 0.92);
+        border: 1px solid #262626;
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+      }
+      [data-composition-id="scene-reports"] .chart-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      [data-composition-id="scene-reports"] .chart-title {
+        font-family: "Playfair Display", serif;
+        font-size: 24px;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-reports"] .chart-sub {
+        margin-top: 4px;
+        font-size: 12px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-reports"] .range {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        color: #c9a961;
+        background: rgba(201, 169, 97, 0.1);
+        border: 1px solid rgba(201, 169, 97, 0.2);
+        padding: 8px 11px;
+        border-radius: 99px;
+      }
+      [data-composition-id="scene-reports"] .rows {
+        margin-top: 18px;
+      }
+      [data-composition-id="scene-reports"] .row {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 15px 0;
+        border-top: 1px dashed #2a2a2a;
+      }
+      [data-composition-id="scene-reports"] .row:first-child {
+        border-top: 0;
+      }
+      [data-composition-id="scene-reports"] .r-avatar {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 25px;
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+      [data-composition-id="scene-reports"] .r-avatar.a {
+        background: linear-gradient(145deg, #d8b978, #9a7635);
+        color: #0a0a0a;
+      }
+      [data-composition-id="scene-reports"] .r-avatar.b {
+        background: linear-gradient(145deg, #d5805e, #97442c);
+        color: #fff;
+      }
+      [data-composition-id="scene-reports"] .r-avatar.c {
+        background: linear-gradient(145deg, #9baa74, #5f6f3f);
+        color: #fff;
+      }
+      [data-composition-id="scene-reports"] .r-main {
+        flex: 1;
+        min-width: 0;
+      }
+      [data-composition-id="scene-reports"] .r-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      [data-composition-id="scene-reports"] .r-name {
+        font-family: "Playfair Display", serif;
+        font-size: 19px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      [data-composition-id="scene-reports"] .top {
+        font-family: "Inter", sans-serif;
+        font-size: 9px;
+        letter-spacing: 0.08em;
+        color: #c9a961;
+        background: rgba(201, 169, 97, 0.12);
+        border: 1px solid rgba(201, 169, 97, 0.3);
+        border-radius: 99px;
+        padding: 3px 6px;
+      }
+      [data-composition-id="scene-reports"] .r-val {
+        font-size: 15px;
+        font-weight: 600;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-reports"] .r-bar {
+        width: 100%;
+        height: 10px;
+        margin-top: 9px;
+        border-radius: 99px;
+        background: #222;
+        overflow: hidden;
+      }
+      [data-composition-id="scene-reports"] .fill {
+        display: block;
+        height: 100%;
+        border-radius: 99px;
+        transform-origin: left center;
+      }
+      [data-composition-id="scene-reports"] .f1 {
+        width: 100%;
+        background: linear-gradient(90deg, #8b6914, #c9a961, #e3c98f);
+      }
+      [data-composition-id="scene-reports"] .f2 {
+        width: 82%;
+        background: linear-gradient(90deg, #7d3924, #c96a4a, #e09577);
+      }
+      [data-composition-id="scene-reports"] .f3 {
+        width: 64%;
+        background: linear-gradient(90deg, #49552f, #7f8f5a, #a8b583);
+      }
+      [data-composition-id="scene-reports"] .r-foot {
+        margin-top: 6px;
+        font-size: 10px;
+        color: #6f6a60;
+      }
+      [data-composition-id="scene-reports"] .no-sheets {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 1394px;
+        height: 306px;
+        border-radius: 26px;
+        background: linear-gradient(135deg, rgba(201, 169, 97, 0.12), rgba(20, 20, 20, 0.96) 52%);
+        border: 1px solid rgba(201, 169, 97, 0.28);
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 34px;
+      }
+      [data-composition-id="scene-reports"] .ns-copy {
+        position: relative;
+        z-index: 2;
+      }
+      [data-composition-id="scene-reports"] .ns-kicker {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.2em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-reports"] .ns-title {
+        margin-top: 8px;
+        font-family: "Bebas Neue", sans-serif;
+        font-size: 84px;
+        line-height: 0.9;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-reports"] .ns-title span {
+        color: #c9a961;
+      }
+      [data-composition-id="scene-reports"] .ns-sub {
+        margin-top: 8px;
+        font-size: 13px;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-reports"] .sin-caos {
+        margin-top: 14px;
+        width: max-content;
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.16em;
+        color: #2ecc71;
+        background: rgba(46, 204, 113, 0.1);
+        border: 1px solid rgba(46, 204, 113, 0.3);
+        padding: 7px 11px;
+        border-radius: 99px;
+        opacity: 0;
+      }
+      [data-composition-id="scene-reports"] .ns-visual {
+        position: relative;
+        width: 280px;
+        height: 230px;
+        flex-shrink: 0;
+      }
+      [data-composition-id="scene-reports"] .sheet {
+        position: absolute;
+        right: 10px;
+        top: 20px;
+        width: 242px;
+        height: 192px;
+        border-radius: 10px;
+        background: #f1ecdf;
+        color: #27241d;
+        box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45);
+        overflow: hidden;
+        transform: rotate(6deg);
+      }
+      [data-composition-id="scene-reports"] .sheet-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 12px;
+        background: #ded6c4;
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        color: rgba(39, 36, 29, 0.65);
+      }
+      [data-composition-id="scene-reports"] .sheet-grid {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 1px;
+        padding: 1px;
+        background: rgba(39, 36, 29, 0.15);
+      }
+      [data-composition-id="scene-reports"] .sheet-grid span {
+        height: 34px;
+        background: #f7f3e8;
+      }
+      [data-composition-id="scene-reports"] .ok-badge {
+        position: absolute;
+        right: 44px;
+        top: 62px;
+        width: 118px;
+        height: 118px;
+        border-radius: 50%;
+        background: rgba(46, 204, 113, 0.13);
+        border: 2px solid rgba(46, 204, 113, 0.65);
+        color: #2ecc71;
+        display: grid;
+        place-items: center;
+        font-size: 54px;
+        font-weight: 700;
+        box-shadow: 0 0 52px rgba(46, 204, 113, 0.25);
+        opacity: 0;
+      }
+      [data-composition-id="scene-reports"] .foot {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        bottom: 92px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.28em;
+        color: rgba(201, 169, 97, 0.65);
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const q = '[data-composition-id="scene-reports"] ';
+
+        tl.fromTo(q + ".head", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" }, 0.03);
+        tl.fromTo(q + ".kpi", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.08, ease: "power3.out" }, 0.15);
+        tl.fromTo(q + ".chart-card", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.36);
+        tl.fromTo(q + ".row", { opacity: 0, x: -22 }, { opacity: 1, x: 0, duration: 0.42, stagger: 0.1, ease: "power2.out" }, 0.52);
+
+        tl.fromTo(q + ".f1", { scaleX: 0 }, { scaleX: 1, duration: 0.72, ease: "power3.out" }, 0.82);
+        tl.fromTo(q + ".f2", { scaleX: 0 }, { scaleX: 1, duration: 0.66, ease: "power3.out" }, 1.15);
+        tl.fromTo(q + ".f3", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, 1.48);
+
+        tl.fromTo(q + ".no-sheets", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 2.92);
+        tl.fromTo(q + ".ns-copy", { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: 0.5, ease: "power2.out" }, 3.06);
+        tl.to(q + ".sheet", { x: 300, y: -40, rotate: 22, opacity: 0, duration: 0.55, ease: "power2.in" }, 3.4);
+        tl.fromTo(q + ".ok-badge", { opacity: 0, scale: 0.5 }, { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(1.9)" }, 3.66);
+        tl.fromTo(q + ".sin-caos", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 4.06);
+        tl.to(q + ".chart-card", { opacity: 0.5, duration: 0.4 }, 4.06);
+
+        tl.to(q + ".head, " + q + ".kpis, " + q + ".chart-card, " + q + ".no-sheets, " + q + ".foot", {
+          opacity: 0,
+          y: -26,
+          duration: 0.4,
+          stagger: 0.02,
+          ease: "power2.in",
+        }, 5.08);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["scene-reports"] = tl;
+      })();
+    </script>
+  </div>
+</template>

@@ -1,0 +1,437 @@
+<template id="scene-hook-template">
+  <div data-composition-id="scene-hook" data-width="1080" data-height="1920" data-duration="4.72">
+    <div class="bg">
+      <div class="glow glow-a"></div>
+      <div class="glow glow-b"></div>
+      <div class="grid"></div>
+      <div class="noise"></div>
+      <div class="vignette"></div>
+    </div>
+
+    <div class="side-rail">
+      <span>KAMAY</span>
+      <span class="rail-line"></span>
+      <span>01 / 06</span>
+    </div>
+
+    <header class="brand">
+      <div class="brand-left">
+        <div class="logo-box"><img src="assets/img/kamay-logo.png" alt="KAMAY" /></div>
+        <div class="brand-name">KAMAY</div>
+      </div>
+      <div class="brand-right">BARBER APP</div>
+    </header>
+
+    <div class="kicker"><span class="dot"></span>EL PROBLEMA</div>
+
+    <div class="headline">
+      <div class="line hk1">¿CUÁNTAS HORAS</div>
+      <div class="line hk2">PIERDES</div>
+      <div class="line hk3">ORGANIZANDO CITAS</div>
+      <div class="line hk4">QUE PODRÍAS ESTAR</div>
+      <div class="line hk5">CORTANDO<span class="qmark">?</span></div>
+      <div class="underline"></div>
+    </div>
+
+    <div class="agenda-card">
+      <div class="ac-top">
+        <span class="ac-label">AGENDA DE HOY</span>
+        <span class="ac-badge">3 SIN CONFIRMAR</span>
+      </div>
+      <div class="ac-row">
+        <span class="ac-time">14:00</span>
+        <span class="ac-name">Carlos · Corte</span>
+        <span class="ac-state no">—</span>
+      </div>
+      <div class="ac-row">
+        <span class="ac-time">15:30</span>
+        <span class="ac-name">Andrés · Barba</span>
+        <span class="ac-state no">—</span>
+      </div>
+    </div>
+
+    <div class="barber-chip">
+      <div class="avatar">C</div>
+      <div class="chip-copy">
+        <div class="chip-name">Carlos</div>
+        <div class="chip-sub">Barbero · 3 citas hoy</div>
+      </div>
+      <div class="chip-status"><span class="pulse-dot"></span>EN SALA</div>
+    </div>
+
+    <div class="team-note">
+      <div class="mini-avatars">
+        <span class="ma a">C</span>
+        <span class="ma b">A</span>
+        <span class="ma c">D</span>
+      </div>
+      <span>Tu equipo también lo vive.</span>
+    </div>
+
+    <style>
+      [data-composition-id="scene-hook"] {
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        background: #0a0a0a;
+        color: #f5f0e8;
+        font-family: "Inter", sans-serif;
+      }
+      [data-composition-id="scene-hook"] .bg,
+      [data-composition-id="scene-hook"] .vignette,
+      [data-composition-id="scene-hook"] .noise,
+      [data-composition-id="scene-hook"] .grid {
+        position: absolute;
+        inset: 0;
+      }
+      [data-composition-id="scene-hook"] .glow {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(90px);
+      }
+      [data-composition-id="scene-hook"] .glow-a {
+        width: 900px;
+        height: 900px;
+        right: -340px;
+        top: -200px;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.3), rgba(201, 169, 97, 0) 68%);
+      }
+      [data-composition-id="scene-hook"] .glow-b {
+        width: 700px;
+        height: 700px;
+        left: -320px;
+        bottom: -180px;
+        background: radial-gradient(circle, rgba(201, 169, 97, 0.14), rgba(201, 169, 97, 0) 70%);
+      }
+      [data-composition-id="scene-hook"] .grid {
+        background-image: linear-gradient(rgba(245, 240, 232, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(245, 240, 232, 0.035) 1px, transparent 1px);
+        background-size: 108px 108px;
+        mask-image: radial-gradient(circle at 55% 38%, #000 20%, transparent 76%);
+      }
+      [data-composition-id="scene-hook"] .noise {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E");
+        opacity: 0.05;
+        mix-blend-mode: soft-light;
+      }
+      [data-composition-id="scene-hook"] .vignette {
+        background: radial-gradient(circle at 50% 42%, transparent 38%, rgba(0, 0, 0, 0.62) 100%);
+      }
+      [data-composition-id="scene-hook"] .side-rail {
+        position: absolute;
+        left: 38px;
+        top: 300px;
+        bottom: 300px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        writing-mode: vertical-rl;
+        font-size: 15px;
+        letter-spacing: 0.32em;
+        color: rgba(245, 240, 232, 0.32);
+        text-transform: uppercase;
+      }
+      [data-composition-id="scene-hook"] .rail-line {
+        width: 1px;
+        flex: 1;
+        margin: 18px 0;
+        background: linear-gradient(180deg, rgba(201, 169, 97, 0.45), transparent);
+      }
+      [data-composition-id="scene-hook"] .brand {
+        position: absolute;
+        left: 96px;
+        right: 96px;
+        top: 104px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      [data-composition-id="scene-hook"] .brand-left {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+      }
+      [data-composition-id="scene-hook"] .logo-box {
+        width: 62px;
+        height: 62px;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(201, 169, 97, 0.4);
+        box-shadow: 0 0 30px rgba(201, 169, 97, 0.18);
+      }
+      [data-composition-id="scene-hook"] .logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      [data-composition-id="scene-hook"] .brand-name {
+        font-family: "Syncopate", sans-serif;
+        font-weight: 700;
+        font-size: 25px;
+        letter-spacing: 0.2em;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-hook"] .brand-right {
+        font-size: 15px;
+        letter-spacing: 0.32em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-hook"] .kicker {
+        position: absolute;
+        top: 296px;
+        left: 104px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 19px;
+        font-weight: 600;
+        letter-spacing: 0.3em;
+        color: #c9a961;
+      }
+      [data-composition-id="scene-hook"] .kicker .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: #c9a961;
+        box-shadow: 0 0 18px rgba(201, 169, 97, 0.8);
+      }
+      [data-composition-id="scene-hook"] .headline {
+        position: absolute;
+        top: 360px;
+        left: 96px;
+        width: 920px;
+      }
+      [data-composition-id="scene-hook"] .line {
+        font-family: "Bebas Neue", sans-serif;
+        font-weight: 400;
+        line-height: 0.89;
+        letter-spacing: 0.008em;
+        white-space: nowrap;
+        opacity: 0;
+      }
+      [data-composition-id="scene-hook"] .hk1 {
+        font-size: 108px;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-hook"] .hk2 {
+        font-size: 198px;
+        color: #c9a961;
+        margin-top: 4px;
+      }
+      [data-composition-id="scene-hook"] .hk3 {
+        font-size: 99px;
+        color: #f5f0e8;
+        margin-top: 10px;
+      }
+      [data-composition-id="scene-hook"] .hk4 {
+        font-size: 99px;
+        color: #f5f0e8;
+      }
+      [data-composition-id="scene-hook"] .hk5 {
+        font-size: 174px;
+        color: #c9a961;
+        margin-top: 12px;
+      }
+      [data-composition-id="scene-hook"] .qmark {
+        color: #f5f0e8;
+        margin-left: 4px;
+      }
+      [data-composition-id="scene-hook"] .underline {
+        width: 560px;
+        height: 5px;
+        margin-top: 16px;
+        background: linear-gradient(90deg, #c9a961, rgba(201, 169, 97, 0));
+        transform-origin: left center;
+      }
+      [data-composition-id="scene-hook"] .agenda-card {
+        position: absolute;
+        left: 564px;
+        top: 1128px;
+        width: 416px;
+        padding: 20px;
+        border-radius: 22px;
+        background: rgba(20, 20, 20, 0.94);
+        border: 1px solid rgba(231, 76, 60, 0.28);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+      }
+      [data-composition-id="scene-hook"] .ac-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 12px;
+      }
+      [data-composition-id="scene-hook"] .ac-label {
+        font-size: 12px;
+        letter-spacing: 0.18em;
+        color: #8a8578;
+      }
+      [data-composition-id="scene-hook"] .ac-badge {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #e74c3c;
+        background: rgba(231, 76, 60, 0.12);
+        padding: 5px 8px;
+        border-radius: 99px;
+      }
+      [data-composition-id="scene-hook"] .ac-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 10px 0;
+        border-top: 1px dashed rgba(245, 240, 232, 0.1);
+        font-size: 14px;
+      }
+      [data-composition-id="scene-hook"] .ac-time {
+        color: #c9a961;
+        font-weight: 600;
+      }
+      [data-composition-id="scene-hook"] .ac-name {
+        flex: 1;
+        color: rgba(245, 240, 232, 0.78);
+      }
+      [data-composition-id="scene-hook"] .ac-state.no {
+        color: #e74c3c;
+        font-weight: 700;
+      }
+      [data-composition-id="scene-hook"] .barber-chip {
+        position: absolute;
+        left: 96px;
+        top: 1392px;
+        width: 640px;
+        height: 132px;
+        display: flex;
+        align-items: center;
+        gap: 22px;
+        padding: 0 26px;
+        border-radius: 30px;
+        background: rgba(20, 20, 20, 0.92);
+        border: 1px solid rgba(201, 169, 97, 0.3);
+        box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        opacity: 0;
+      }
+      [data-composition-id="scene-hook"] .avatar {
+        width: 84px;
+        height: 84px;
+        border-radius: 24px;
+        background: linear-gradient(145deg, #d8b978, #9a7635);
+        color: #0a0a0a;
+        display: grid;
+        place-items: center;
+        font-family: "Playfair Display", serif;
+        font-size: 44px;
+        font-weight: 700;
+        box-shadow: inset 0 -10px 20px rgba(0, 0, 0, 0.25);
+      }
+      [data-composition-id="scene-hook"] .chip-copy {
+        flex: 1;
+      }
+      [data-composition-id="scene-hook"] .chip-name {
+        font-family: "Playfair Display", serif;
+        font-size: 34px;
+        font-weight: 700;
+        line-height: 1.1;
+      }
+      [data-composition-id="scene-hook"] .chip-sub {
+        font-size: 18px;
+        color: #8a8578;
+        margin-top: 6px;
+      }
+      [data-composition-id="scene-hook"] .chip-status {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: #2ecc71;
+        background: rgba(46, 204, 113, 0.1);
+        padding: 9px 13px;
+        border-radius: 99px;
+      }
+      [data-composition-id="scene-hook"] .pulse-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #2ecc71;
+        box-shadow: 0 0 12px rgba(46, 204, 113, 0.8);
+      }
+      [data-composition-id="scene-hook"] .team-note {
+        position: absolute;
+        left: 104px;
+        top: 1600px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        font-size: 17px;
+        letter-spacing: 0.02em;
+        color: rgba(245, 240, 232, 0.55);
+        opacity: 0;
+      }
+      [data-composition-id="scene-hook"] .mini-avatars {
+        display: flex;
+      }
+      [data-composition-id="scene-hook"] .ma {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 16px;
+        font-weight: 700;
+        color: #0a0a0a;
+        border: 2px solid #0a0a0a;
+        margin-left: -12px;
+      }
+      [data-composition-id="scene-hook"] .ma:first-child {
+        margin-left: 0;
+      }
+      [data-composition-id="scene-hook"] .ma.a {
+        background: #c9a961;
+      }
+      [data-composition-id="scene-hook"] .ma.b {
+        background: #c96a4a;
+      }
+      [data-composition-id="scene-hook"] .ma.c {
+        background: #7f8f5a;
+      }
+    </style>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script>
+      (function () {
+        const tl = gsap.timeline({ paused: true });
+        const q = '[data-composition-id="scene-hook"] ';
+
+        tl.fromTo(q + ".brand", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.55, ease: "power3.out" }, 0.05);
+        tl.fromTo(q + ".kicker", { opacity: 0, x: -14 }, { opacity: 1, x: 0, duration: 0.45, ease: "power2.out" }, 0.22);
+
+        tl.fromTo(q + ".hk1", { opacity: 0, y: 46 }, { opacity: 1, y: 0, duration: 0.55, ease: "power4.out" }, 0.8);
+        tl.fromTo(q + ".hk2", { opacity: 0, x: -34, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.5, ease: "back.out(1.4)" }, 1.52);
+        tl.fromTo(q + ".hk3", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 2.0);
+        tl.fromTo(q + ".hk4", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.5, ease: "power4.out" }, 3.04);
+        tl.fromTo(q + ".hk5", { opacity: 0, y: 26, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.55, ease: "back.out(1.25)" }, 3.94);
+        tl.fromTo(q + ".underline", { scaleX: 0 }, { scaleX: 1, duration: 0.56, ease: "power3.inOut" }, 4.04);
+
+        tl.fromTo(q + ".barber-chip", { opacity: 0, x: 64 }, { opacity: 1, x: 0, duration: 0.65, ease: "power3.out" }, 1.15);
+        tl.fromTo(q + ".agenda-card", { opacity: 0, y: 36, rotate: 2 }, { opacity: 1, y: 0, rotate: 0, duration: 0.55, ease: "power3.out" }, 2.86);
+        tl.fromTo(q + ".team-note", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.55, ease: "power2.out" }, 3.4);
+
+        tl.to(q + ".glow-a", { scale: 1.12, x: -26, duration: 4.72, ease: "none" }, 0);
+        tl.to(q + ".glow-b", { scale: 1.16, y: -20, duration: 4.72, ease: "none" }, 0);
+
+        tl.to(q + ".line", { opacity: 0, y: -34, duration: 0.32, stagger: 0.035, ease: "power2.in" }, 4.3);
+        tl.to(q + ".agenda-card", { opacity: 0, x: 46, duration: 0.26, ease: "power2.in" }, 4.32);
+        tl.to(q + ".barber-chip", { opacity: 0, y: 30, duration: 0.28, ease: "power2.in" }, 4.34);
+        tl.to(q + ".team-note", { opacity: 0, duration: 0.2, ease: "power2.in" }, 4.34);
+        tl.to(q + ".brand, " + q + ".kicker, " + q + ".underline", { opacity: 0, duration: 0.24, ease: "power2.in" }, 4.34);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["scene-hook"] = tl;
+      })();
+    </script>
+  </div>
+</template>

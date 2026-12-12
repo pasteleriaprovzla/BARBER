@@ -1,0 +1,78 @@
+name: Render Kamay Video
+
+on:
+  push:
+    branches: [ main, master ]
+    paths:
+      - 'video-kamay/**'
+      - '.github/workflows/render-video.yml'
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: 'Calidad de renderizado'
+        required: false
+        default: 'high'
+        type: choice
+        options:
+          - high
+          - delivery
+          - looks
+          - draft
+      fps:
+        description: 'Cuadros por segundo (FPS)'
+        required: false
+        default: '60'
+        type: choice
+        options:
+          - '60'
+          - '30'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    name: Render Video MP4
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install FFmpeg and Chromium dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg unzip \
+            libnss3 libnspr4 libatk1.0-0 libatk-bridge2.0-0 libcups2 \
+            libdrm2 libxkbcommon0 libxcomposite1 libxdamage1 libxfixes3 \
+            libxrandr2 libgbm1 libpango-1.0-0 libcairo2 libgtk-3-0
+          sudo apt-get install -y libasound2t64 || sudo apt-get install -y libasound2
+
+      - name: Prepare Hyperframes browser
+        working-directory: video-kamay
+        run: npx --yes hyperframes@0.10.35 browser ensure
+
+      - name: Render MP4 Video
+        working-directory: video-kamay
+        run: |
+          mkdir -p renders
+          QUALITY="${{ inputs.quality || 'high' }}"
+          FPS="${{ inputs.fps || '60' }}"
+          npx --yes hyperframes@0.10.35 render \
+            --quality "$QUALITY" \
+            --fps "$FPS" \
+            --no-browser-gpu \
+            --output "renders/KAMAY-video-v${{ github.run_number }}.mp4"
+
+      - name: Upload Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KAMAY-VIDEO-${{ github.run_number }}
+          path: video-kamay/renders/*.mp4
+          retention-days: 30

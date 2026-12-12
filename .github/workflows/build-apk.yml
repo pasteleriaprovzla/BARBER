@@ -6,6 +6,11 @@ on:
     paths-ignore:
       - '**.md'
       - '.gitignore'
+      - 'video-kamay/**'
+      - 'audio/**'
+      - 'render-video.bat'
+      - 'descargar-video.ps1'
+      - '.github/workflows/render-video.yml'
   workflow_dispatch:
 
 permissions:
