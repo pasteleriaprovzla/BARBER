@@ -9,9 +9,9 @@ on:
   workflow_dispatch:
     inputs:
       quality:
-        description: 'Calidad de renderizado'
+        description: 'Calidad de renderizado (looks = CRF 16, la mas alta)'
         required: false
-        default: 'high'
+        default: 'looks'
         type: choice
         options:
           - high
@@ -21,11 +21,11 @@ on:
       fps:
         description: 'Cuadros por segundo (FPS)'
         required: false
-        default: '30'
+        default: '60'
         type: choice
         options:
-          - '30'
           - '60'
+          - '30'
 
 permissions:
   contents: read
@@ -34,7 +34,7 @@ jobs:
   render:
     name: Render Video 2 MP4 (1080x1920)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code
@@ -62,8 +62,8 @@ jobs:
         working-directory: video2
         run: |
           mkdir -p renders
-          QUALITY="${{ inputs.quality || 'high' }}"
-          FPS="${{ inputs.fps || '30' }}"
+          QUALITY="${{ inputs.quality || 'looks' }}"
+          FPS="${{ inputs.fps || '60' }}"
           npx --yes hyperframes@0.10.38 render \
             --quality "$QUALITY" \
             --fps "$FPS" \

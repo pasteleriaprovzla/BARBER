@@ -16,8 +16,8 @@ O con el servidor ya levantado: http://127.0.0.1:3002/#project/video2
 ## Renderizar (sin cargar tu PC)
 
 ```powershell
-video2\render-video2.bat                 # sube los cambios y renderiza (high, 30 fps)
-video2\render-video2.bat delivery 60     # elige calidad y fps
+video2\render-video2.bat                 # sube los cambios y renderiza (looks = CRF 16, 60 fps)
+video2\render-video2.bat high 30         # versión más liviana (archivo y tiempo de render menores)
 video2\render-video2.bat --dry-run       # muestra qué haría, sin tocar nada
 ```
 
@@ -29,8 +29,12 @@ Detalles del `.bat`:
 
 - Verifica antes de tocar nada: `git`, `gh` con sesión iniciada, repo, `descargar-video.ps1`,
   `video2\index.html`, la narración y el workflow.
-- Calidades válidas: `high` (defecto), `delivery`, `looks`, `draft`. FPS: `30` (defecto) o `60`.
-  Cualquier valor fuera de esa lista se rechaza con un mensaje claro.
+- Calidades válidas: `looks` (defecto, **CRF 16 = la más alta**), `delivery` (= `high`, más liviana),
+  `draft` (pruebas). FPS: `60` (defecto) o `30`. Cualquier valor fuera de esa lista se rechaza con
+  un mensaje claro.
+- El render por defecto es el de máxima calidad: **1080×1920, 60 fps, CRF 16**. Tarda alrededor del
+  doble que a 30 fps (~18-20 min en GitHub Actions) y el MP4 pesa más (~27 MB a 30 fps → ~80-100 MB
+  a 60 fps). El timeout del workflow está en 60 min para que entre con margen.
 - Con calidad/fps personalizados el commit lleva `[skip ci]` y el render se lanza a mano, para
   que el push no dispare un segundo render duplicado.
 - Si no hay cambios y nada que renderizar, avisa y sale con código 0 (no falla).
@@ -47,19 +51,55 @@ reproducible.
 | `compositions/scene-02-flujo.html` | El flujo de siempre vs. más rápido | 3,90 | 6,50 |
 | `compositions/scene-03-agenda.html` | No es tu culpa: la agenda pegada al celular | 10,40 | 6,00 |
 | `compositions/scene-04-costo.html` | El costo: horas, cupos y energía | 16,40 | 7,50 |
-| `compositions/scene-05-link.html` | Un solo link en el estado de WhatsApp | 23,90 | 5,40 |
+| `compositions/scene-05-link.html` | Un solo link → estado de WhatsApp + QR para la puerta | 23,90 | 5,40 |
 | `compositions/scene-06-reservas.html` | Los clientes reservan solos | 29,30 | 7,60 |
 | `compositions/scene-07-kamay.html` | Eso es KAMAY (revelado de marca) | 36,90 | 5,30 |
 | `compositions/scene-08-control.html` | Compartes / eligen / recuperas el control | 42,20 | 5,70 |
 | `compositions/scene-09-gratis.html` | Prueba gratis por tiempo limitado | 47,90 | 3,40 |
 | `compositions/scene-10-cta.html` | Descarga, activa tu link | 51,30 | 4,60 |
 | `compositions/scene-11-naciste.html` | «Naciste para hacer cortes que hablen por ti» | 55,90 | 5,20 |
-| `compositions/scene-12-outro.html` | Cierre de marca | 61,10 | 3,11 |
+| `compositions/scene-12-outro.html` | Cierre de marca + CTA «comenta acceso» | 61,10 | 3,11 |
 | `compositions/transitions.html` | Barridos dorados en cada corte | — | — |
 | `compositions/captions.html` | 41 subtítulos con los timings reales | — | — |
 
 Audio: `assets/audio/narracion.mp3` (normalizada a −16 LUFS), `music-bed-64.mp3` (colchón al
 13 %) y efectos puntuales en `assets/audio/sfx-*.wav`.
+
+## CTA de interacción (comentarios)
+
+El cierre (escena 12) termina con una tarjeta tipo caja de comentario: **"Comenta «acceso»"**
+con cursor parpadeante y botón de enviar, más la línea **"Acceso gratis por privado"**. Es el
+último frame del video, así que aparece en cada loop.
+
+Los subtítulos quemados se cortan a los 61,10 s a propósito, para que ese último frame quede
+limpio (la frase final ya está escrita en pantalla).
+
+## QR para la puerta
+
+La escena 5 muestra los dos sitios donde va el link: el **estado de WhatsApp** (dentro de la
+maqueta de móvil) y el **QR impreso para la puerta** (tarjeta tipo sticker con barrido de
+escaneo). El QR es real y codifica el link de reservas:
+
+```powershell
+node tools/qr.mjs                                  # https://kamay.app/carlos
+node tools/qr.mjs https://tudominio.com/tu-slug    # tu link real
+```
+
+Usa la misma API que la app (`api.qrserver.com`) y escribe `assets/img/qr-carlos.png`.
+Si cambias el slug, vuelve a correrlo: el QR del video queda apuntando al link correcto.
+
+## Imagen del estado de WhatsApp
+
+`estado.png` (en la raíz del proyecto) es la imagen vertical que va dentro del móvil de la
+escena 5. Para que el render sea rápido y el repo liviano se convierte a JPEG:
+
+```powershell
+node tools/estado.mjs
+```
+
+Genera `assets/img/estado.jpg` (760 px de ancho, ~230 KB). Si cambias `estado.png`, vuelve a
+correr ese comando. `estado.png` no se sube al repositorio (está en `.gitignore`); el que se
+usa en el render es el `.jpg`.
 
 ## Subtítulos
 

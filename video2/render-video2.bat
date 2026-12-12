@@ -64,13 +64,13 @@ if defined FPSV (
         popd & pause & exit /b 1
     )
 )
-if not defined QUALITY set "QUALITY=high"
-if not defined FPSV set "FPSV=30"
+if not defined QUALITY set "QUALITY=looks"
+if not defined FPSV set "FPSV=60"
 
 rem Con calidad/fps personalizados se usa workflow_dispatch, y el commit lleva
 rem [skip ci] para que el push no dispare un segundo render.
 set "SKIP_CI= [skip ci]"
-if /i "%QUALITY%"=="high" if /i "%FPSV%"=="30" set "SKIP_CI="
+if /i "%QUALITY%"=="looks" if /i "%FPSV%"=="60" set "SKIP_CI="
 
 echo ==================================================
 echo   KAMAY - Renderizar Video 2 en GitHub Actions
