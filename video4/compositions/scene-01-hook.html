@@ -1,0 +1,298 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --hi: #f2dfae;
+      --cream: #f7f2e7;
+      --mut: #9a9486;
+      --loss: #e2533f;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--cream);
+      font-family: "Inter", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow-gold {
+      position: absolute; width: 960px; height: 960px; top: -220px; left: 50%; margin-left: -480px;
+      border-radius: 50%; /* smooth radial glow */
+      background: radial-gradient(circle, rgba(201,169,97,0.28), rgba(201,169,97,0) 68%);
+    }
+    #root .glow-red {
+      position: absolute; width: 940px; height: 940px; top: 180px; left: 50%; margin-left: -470px;
+      border-radius: 50%; /* smooth radial glow */
+      background: radial-gradient(circle, rgba(226,83,63,0.34), rgba(226,83,63,0) 66%);
+      opacity: 0;
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 38%, #000 18%, transparent 72%);
+    }
+    #root .stage-svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
+    #root .vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 36%, rgba(0,0,0,0.78) 100%);
+    }
+
+    #root .top-tag {
+      position: absolute; top: 298px; left: 124px; width: 740px;
+      display: flex; align-items: center; gap: 14px;
+      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold);
+    }
+    #root .top-tag .dot {
+      width: 12px; height: 12px; border-radius: 50%; background: var(--gold);
+      box-shadow: 0 0 18px rgba(201,169,97,0.85);
+    }
+    #root .headline {
+      position: absolute; top: 342px; left: 124px; width: 750px;
+      font-family: "Bebas Neue", sans-serif; font-size: 104px; line-height: 0.9;
+      letter-spacing: 0.015em; text-transform: uppercase; color: var(--cream);
+    }
+    #root .headline .accent {
+      background: linear-gradient(174deg, #fdf6e2 8%, #c9a961 62%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+
+    #root .stage-art {
+      position: absolute; left: 110px; top: 530px; width: 860px; height: 530px;
+    }
+
+    #root .loss-card {
+      position: absolute; left: 124px; top: 890px; width: 640px; height: 124px;
+      border-radius: 24px; padding: 18px 24px;
+      background: linear-gradient(160deg, rgba(34,15,16,0.96), rgba(16,10,12,0.96));
+      border: 1.5px solid rgba(226,83,63,0.65);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65), 0 0 42px rgba(226,83,63,0.22);
+      display: flex; align-items: center; justify-content: space-between;
+      opacity: 0;
+    }
+    #root .loss-left { display: flex; flex-direction: column; gap: 4px; }
+    #root .loss-label {
+      font-size: 28px; font-weight: 700; letter-spacing: 0.08em;
+      text-transform: uppercase; color: #ff9c8f;
+    }
+    #root .loss-sub {
+      font-size: 30px; font-weight: 600; color: var(--cream);
+    }
+    #root .loss-badge {
+      padding: 10px 22px; border-radius: 16px;
+      background: var(--loss); color: #fff;
+      font-family: "Bebas Neue", sans-serif; font-size: 56px; line-height: 0.9;
+      letter-spacing: 0.03em; box-shadow: 0 0 28px rgba(226,83,63,0.55);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-01" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow-gold"></div>
+      <div class="glow-red" id="s01-redglow"></div>
+      <div class="grid"></div>
+      <svg class="stage-svg" viewBox="0 0 1080 1920" fill="none">
+        <!-- Vertical golden stage pillars inspired by viral reference -->
+        <line x1="110" y1="300" x2="110" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <line x1="970" y1="300" x2="970" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <!-- Curved stage floor arcs -->
+        <ellipse cx="540" cy="1440" rx="760" ry="380" fill="#100f14" stroke="#c9a961" stroke-opacity="0.22" stroke-width="3" />
+        <ellipse cx="540" cy="1510" rx="640" ry="300" fill="none" stroke="#c9a961" stroke-opacity="0.14" stroke-width="2" />
+        <ellipse cx="540" cy="1585" rx="510" ry="220" fill="none" stroke="#c9a961" stroke-opacity="0.09" stroke-width="2" />
+        <!-- Floating golden dust motes -->
+        <circle cx="210" cy="480" r="4" fill="#f2dfae" opacity="0.5" />
+        <circle cx="840" cy="430" r="5" fill="#c9a961" opacity="0.45" />
+        <circle cx="770" cy="610" r="3" fill="#f2dfae" opacity="0.35" />
+        <circle cx="170" cy="670" r="4" fill="#c9a961" opacity="0.4" />
+      </svg>
+      <div class="vig"></div>
+    </div>
+
+    <div class="top-tag" id="s01-tag"><span class="dot"></span>Atención barberos</div>
+    <div class="headline" id="s01-head">
+      ¿Tienes una <span class="accent">barbería</span>?
+    </div>
+
+    <!-- Illustrated Dark-Luxury Barbershop + Animated KAMAY Barber Mascot -->
+    <div class="stage-art" id="s01-stage" data-layout-ignore>
+      <svg viewBox="0 0 860 530" width="860" height="530" fill="none">
+        <!-- BARBERSHOP BUILDING (Dark luxury gold style) -->
+        <g id="s01-shop">
+          <!-- Ground shadow -->
+          <ellipse cx="470" cy="366" rx="270" ry="26" fill="#000" opacity="0.55" />
+          <!-- Roof -->
+          <path d="M210 142 L470 32 L730 142 Z" fill="#1b1922" stroke="#c9a961" stroke-width="4" stroke-linejoin="round" />
+          <path d="M240 132 L470 50 L700 132" stroke="#f2dfae" stroke-opacity="0.25" stroke-width="2" />
+          <!-- Walls -->
+          <rect x="242" y="142" width="456" height="222" rx="14" fill="#131319" stroke="#c9a961" stroke-width="4" />
+          <!-- Shop Signboard -->
+          <rect x="342" y="102" width="256" height="54" rx="14" fill="#0b0b0f" stroke="#f2dfae" stroke-width="3.5" />
+          <text x="470" y="139" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="36" letter-spacing="4">TU BARBERÍA</text>
+          <!-- Barber Pole left -->
+          <rect x="260" y="192" width="24" height="84" rx="12" fill="#1d1d26" stroke="#c9a961" stroke-width="2.5" />
+          <line x1="262" y1="210" x2="282" y2="224" stroke="#e2533f" stroke-width="5" />
+          <line x1="262" y1="232" x2="282" y2="246" stroke="#f7f2e7" stroke-width="5" />
+          <line x1="262" y1="254" x2="282" y2="268" stroke="#c9a961" stroke-width="5" />
+          <!-- Windows -->
+          <rect x="302" y="204" width="76" height="68" rx="10" fill="#1f252c" stroke="#c9a961" stroke-width="3" />
+          <line x1="316" y1="218" x2="338" y2="218" stroke="#f2dfae" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" />
+          <rect x="562" y="204" width="76" height="68" rx="10" fill="#1f252c" stroke="#c9a961" stroke-width="3" />
+          <line x1="576" y1="218" x2="598" y2="218" stroke="#f2dfae" stroke-opacity="0.4" stroke-width="3" stroke-linecap="round" />
+          <!-- Double Door -->
+          <rect x="404" y="196" width="132" height="168" rx="10" fill="#1c1b24" stroke="#c9a961" stroke-width="3.5" />
+          <line x1="470" y1="196" x2="470" y2="364" stroke="#c9a961" stroke-width="3" />
+          <circle cx="456" cy="284" r="5" fill="#f2dfae" />
+          <circle cx="484" cy="284" r="5" fill="#f2dfae" />
+        </g>
+
+        <!-- LEAVING CLIENTS SILHOUETTES (animate out when losing clients) -->
+        <g id="s01-client1" opacity="0">
+          <circle cx="590" cy="242" r="24" fill="#2a1618" stroke="#e2533f" stroke-width="3" />
+          <path d="M562 308 C562 280 618 280 618 308 Z" fill="#2a1618" stroke="#e2533f" stroke-width="3" />
+          <rect x="614" y="218" width="58" height="32" rx="10" fill="#e2533f" />
+          <text x="643" y="241" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-weight="800" font-size="20">-1</text>
+        </g>
+        <g id="s01-client2" opacity="0">
+          <circle cx="660" cy="200" r="22" fill="#2a1618" stroke="#e2533f" stroke-width="3" />
+          <path d="M634 260 C634 235 686 235 686 260 Z" fill="#2a1618" stroke="#e2533f" stroke-width="3" />
+          <rect x="682" y="176" width="58" height="32" rx="10" fill="#e2533f" />
+          <text x="711" y="199" text-anchor="middle" fill="#fff" font-family="Inter, sans-serif" font-weight="800" font-size="20">-1</text>
+        </g>
+
+        <!-- RED ALERT X BADGE (pops at 2.32s) -->
+        <g id="s01-alert" opacity="0">
+          <circle cx="712" cy="96" r="48" fill="#241013" stroke="#e2533f" stroke-width="4" />
+          <path d="M693 77 L731 115 M731 77 L693 115" stroke="#e2533f" stroke-width="9" stroke-linecap="round" />
+        </g>
+
+        <!-- ANIMATED KAMAY BARBER MASCOT -->
+        <g id="s01-barber">
+          <!-- Shadow -->
+          <ellipse cx="184" cy="368" rx="68" ry="14" fill="#000" opacity="0.55" />
+          <!-- Legs -->
+          <rect x="150" y="310" width="24" height="44" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
+          <rect x="194" y="310" width="24" height="44" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
+          <!-- Shoes -->
+          <rect x="142" y="346" width="38" height="18" rx="9" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
+          <rect x="188" y="346" width="38" height="18" rx="9" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
+          <!-- Left Arm -->
+          <g id="s01-arm-l">
+            <path d="M132 230 C102 246 96 276 112 296" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+            <path d="M132 230 C102 246 96 276 112 296" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <circle cx="112" cy="296" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
+          </g>
+          <!-- Right Arm -->
+          <g id="s01-arm-r">
+            <path d="M236 230 C266 226 286 206 292 184" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+            <path d="M236 230 C266 226 286 206 292 184" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <circle cx="292" cy="184" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
+          </g>
+          <!-- Torso + Luxury Dark/Gold Barber Apron -->
+          <rect x="130" y="214" width="108" height="108" rx="28" fill="#1a1a24" stroke="#c9a961" stroke-width="4" />
+          <path d="M150 222 L218 222 L222 316 L146 316 Z" fill="#101016" stroke="#c9a961" stroke-width="3" />
+          <!-- Gold Pocket & Mini K emblem on apron -->
+          <rect x="162" y="266" width="44" height="32" rx="8" fill="#1b1922" stroke="#f2dfae" stroke-width="2.5" />
+          <text x="184" y="290" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="24">K</text>
+          <!-- Head -->
+          <g id="s01-head-g">
+            <circle cx="184" cy="156" r="58" fill="#f1c7a5" stroke="#1a1512" stroke-width="4" />
+            <!-- Stylish Barber Fade Hair -->
+            <path d="M126 146 C126 98 164 84 202 88 C236 92 246 116 242 146 C228 124 208 118 182 120 C158 122 140 132 126 146 Z" fill="#231c18" stroke="#120e0c" stroke-width="3" />
+            <!-- Subtle beard trim -->
+            <path d="M142 182 C152 208 216 208 226 182 C214 194 198 198 184 198 C170 198 154 194 142 182 Z" fill="#2b221e" opacity="0.7" />
+            <!-- Eyes -->
+            <circle cx="164" cy="154" r="6.5" fill="#141110" />
+            <circle cx="204" cy="154" r="6.5" fill="#141110" />
+            <circle cx="166" cy="152" r="2" fill="#fff" />
+            <circle cx="206" cy="152" r="2" fill="#fff" />
+            <!-- Eyebrows -->
+            <path id="s01-brow-l" d="M150 138 Q164 132 176 138" stroke="#231c18" stroke-width="4" stroke-linecap="round" />
+            <path id="s01-brow-r" d="M192 138 Q204 132 218 138" stroke="#231c18" stroke-width="4" stroke-linecap="round" />
+            <!-- Smile mouth (initial) -->
+            <path id="s01-mouth-ok" d="M170 176 Q184 188 198 176" stroke="#1a1512" stroke-width="4" stroke-linecap="round" fill="none" />
+            <!-- Shocked mouth (at 2.32s) -->
+            <ellipse id="s01-mouth-shock" cx="184" cy="180" rx="10" ry="13" fill="#4a1d1d" stroke="#1a1512" stroke-width="3.5" opacity="0" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <div class="loss-card" id="s01-loss">
+      <div class="loss-left">
+        <span class="loss-label">Fuga silenciosa</span>
+        <span class="loss-sub">Clientes perdidos cada día</span>
+      </div>
+      <div class="loss-badge">-3 HOY</div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // Frame 0 is immediately bold and readable (no blank opening!)
+      tl.fromTo("#s01-head", { scale: 1.05 }, { scale: 1, duration: 0.45, ease: "expo.out" }, 0);
+      tl.fromTo("#s01-tag", { x: -16, opacity: 0.7 }, { x: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, 0);
+      tl.fromTo("#s01-shop", { scale: 0.96, transformOrigin: "470px 360px" }, { scale: 1, duration: 0.55, ease: "back.out(1.4)" }, 0);
+      tl.fromTo("#s01-barber", { y: 12, transformOrigin: "184px 360px" }, { y: 0, duration: 0.48, ease: "back.out(1.6)" }, 0);
+
+      // Gentle friendly wave on "Si tienes una barberia"
+      tl.fromTo("#s01-arm-r", { rotation: 0, transformOrigin: "236px 230px" }, { rotation: -14, duration: 0.42, ease: "power2.inOut" }, 0.25);
+      tl.to("#s01-arm-r", { rotation: 6, duration: 0.42, ease: "power2.inOut" }, 0.67);
+      tl.to("#s01-arm-r", { rotation: 0, duration: 0.35, ease: "power2.out" }, 1.09);
+
+      // 2.25s: "podrias estar perdiendo clientes todos los dias" -> dramatic red shift + mascot shock!
+      tl.fromTo("#s01-redglow", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.out" }, 2.25);
+      tl.fromTo("#s01-alert", { opacity: 0, scale: 0.3, rotation: -18, transformOrigin: "712px 96px" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.38, ease: "back.out(2.2)" }, 2.32);
+
+      // Mascot shock take: squash, jump, eyes/brows up, mouth O
+      tl.to("#s01-barber", { y: -14, scaleY: 1.05, scaleX: 0.96, duration: 0.16, ease: "power2.out" }, 2.32);
+      tl.to("#s01-barber", { y: 0, scaleY: 1, scaleX: 1, duration: 0.28, ease: "bounce.out" }, 2.48);
+      tl.to("#s01-mouth-ok", { opacity: 0, duration: 0.12, ease: "none" }, 2.32);
+      tl.fromTo("#s01-mouth-shock", { opacity: 0, scale: 0.5, transformOrigin: "184px 180px" }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.34);
+      tl.to("#s01-brow-l", { y: -6, duration: 0.2, ease: "power2.out" }, 2.32);
+      tl.to("#s01-brow-r", { y: -6, duration: 0.2, ease: "power2.out" }, 2.32);
+      tl.to("#s01-arm-l", { rotation: 24, transformOrigin: "132px 230px", duration: 0.26, ease: "back.out(1.6)" }, 2.34);
+      tl.to("#s01-arm-r", { rotation: -22, transformOrigin: "236px 230px", duration: 0.26, ease: "back.out(1.6)" }, 2.34);
+
+      // Clients drifting away from the barbershop (-1, -1)
+      tl.fromTo("#s01-client1", { opacity: 0, x: -70, y: 10 }, { opacity: 1, x: 18, y: -10, duration: 0.55, ease: "power3.out" }, 2.55);
+      tl.to("#s01-client1", { x: 86, opacity: 0.25, duration: 1.4, ease: "power1.in" }, 3.4);
+      tl.fromTo("#s01-client2", { opacity: 0, x: -60, y: 12 }, { opacity: 1, x: 26, y: -16, duration: 0.55, ease: "power3.out" }, 3.05);
+      tl.to("#s01-client2", { x: 96, opacity: 0.25, duration: 1.4, ease: "power1.in" }, 3.85);
+
+      // Loss summary card slams in at 3.55s ("todos los dias, sin siquiera darte cuenta")
+      tl.fromTo("#s01-loss", { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 3.55);
+      tl.to("#s01-alert", { scale: 1.09, duration: 0.35, ease: "power1.inOut" }, 4.8);
+      tl.to("#s01-alert", { scale: 1, duration: 0.35, ease: "power1.inOut" }, 5.15);
+
+      // Subtle camera drift
+      tl.fromTo(".atmo", { scale: 1 }, { scale: 1.03, duration: 6.56, ease: "none" }, 0);
+
+      // Clean exit
+      tl.to("#s01-tag, #s01-head, #s01-stage, #s01-loss", { opacity: 0, y: -22, duration: 0.24, ease: "power2.in" }, 6.30);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-01"] = tl;
+    })();
+  </script>
+</template>

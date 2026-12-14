@@ -1,0 +1,191 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --hi: #f2dfae;
+      --cream: #f7f2e7;
+      --mut: #9a9486;
+      --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 980px; height: 980px; top: -220px; left: 50%; margin-left: -490px;
+      border-radius: 50%; /* smooth radial glow */
+      background: radial-gradient(circle, rgba(201,169,97,0.3), rgba(201,169,97,0) 68%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+    }
+    #root .vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 42%, transparent 36%, rgba(0,0,0,0.76) 100%);
+    }
+
+    #root .kicker {
+      position: absolute; top: 298px; left: 124px; width: 640px;
+      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .head {
+      position: absolute; top: 342px; left: 124px; width: 720px;
+      font-family: "Bebas Neue", sans-serif; font-size: 96px; line-height: 0.9;
+      text-transform: uppercase; color: var(--cream); opacity: 0;
+    }
+    #root .head span { color: var(--hi); }
+
+    /* Dashboard Container: left=124, width=640 => right=764 <= 780 safe! */
+    #root .dash {
+      position: absolute; left: 124px; top: 462px; width: 640px;
+      display: flex; flex-direction: column; gap: 18px;
+    }
+    #root .kpi-row { display: flex; gap: 18px; }
+    #root .kpi {
+      flex: 1; height: 174px; border-radius: 26px; padding: 20px 22px;
+      background: linear-gradient(166deg, rgba(24,24,31,0.98), rgba(12,12,16,0.98));
+      border: 1.5px solid rgba(201,169,97,0.34);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.58);
+      display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0;
+    }
+    #root .kpi-lbl { font-size: 28px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    #root .kpi-val { font-family: "Bebas Neue", sans-serif; font-size: 74px; line-height: 0.88; color: var(--cream); }
+    #root .kpi-sub { font-size: 28px; font-weight: 600; color: var(--wa); }
+
+    #root .rev-card {
+      height: 244px; border-radius: 26px; padding: 22px 24px;
+      background: linear-gradient(166deg, rgba(26,24,20,0.98), rgba(12,12,16,0.98));
+      border: 1.5px solid rgba(201,169,97,0.5);
+      box-shadow: 0 28px 66px rgba(0,0,0,0.62), 0 0 42px rgba(201,169,97,0.14);
+      display: flex; flex-direction: column; justify-content: space-between;
+      opacity: 0;
+    }
+    #root .rev-top { display: flex; align-items: baseline; justify-content: space-between; }
+    #root .rev-lbl { font-size: 28px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    #root .rev-num {
+      font-family: "Bebas Neue", sans-serif; font-size: 76px; line-height: 0.88;
+      background: linear-gradient(174deg, #fdf6e2 8%, #c9a961 62%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    #root .bars {
+      height: 112px; display: flex; align-items: flex-end; gap: 14px; padding-top: 8px;
+    }
+    #root .bar {
+      flex: 1; border-radius: 10px 10px 4px 4px;
+      background: linear-gradient(180deg, #f2dfae, #c9a961 55%, #6e5a2f);
+      transform-origin: bottom center;
+    }
+
+    #root .one-place {
+      height: 86px; border-radius: 22px; padding: 0 24px;
+      background: linear-gradient(120deg, rgba(201,169,97,0.22), rgba(201,169,97,0.08));
+      border: 2px solid var(--gold);
+      display: flex; align-items: center; justify-content: space-between;
+      opacity: 0;
+    }
+    #root .op-txt {
+      font-family: "Bebas Neue", sans-serif; font-size: 48px; line-height: 1;
+      letter-spacing: 0.04em; color: var(--hi);
+    }
+    #root .op-logo {
+      width: 52px; height: 52px; border-radius: 14px;
+      border: 1.5px solid var(--gold); object-fit: cover;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-07" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s07-kicker">Panel de dueño</div>
+    <div class="head" id="s07-head">Tú tienes el <span>control</span></div>
+
+    <div class="dash" id="s07-dash">
+      <div class="kpi-row">
+        <div class="kpi" id="s07-citas">
+          <span class="kpi-lbl">Citas hoy</span>
+          <span class="kpi-val">14</span>
+          <span class="kpi-sub">Agenda llena</span>
+        </div>
+        <div class="kpi" id="s07-clientes">
+          <span class="kpi-lbl">Clientes</span>
+          <span class="kpi-val">+128</span>
+          <span class="kpi-sub">Historial activo</span>
+        </div>
+      </div>
+
+      <div class="rev-card" id="s07-rev">
+        <div class="rev-top">
+          <span class="rev-lbl">Ingresos de la semana</span>
+          <span class="rev-num">$1,420</span>
+        </div>
+        <div class="bars" data-layout-ignore>
+          <div class="bar" id="s07-b1" style="height: 36%"></div>
+          <div class="bar" id="s07-b2" style="height: 52%"></div>
+          <div class="bar" id="s07-b3" style="height: 48%"></div>
+          <div class="bar" id="s07-b4" style="height: 70%"></div>
+          <div class="bar" id="s07-b5" style="height: 84%"></div>
+          <div class="bar" id="s07-b6" style="height: 100%"></div>
+        </div>
+      </div>
+
+      <div class="one-place" id="s07-one">
+        <span class="op-txt">Todo desde un solo lugar</span>
+        <img class="op-logo" src="assets/img/kamay-logo.png" alt="KAMAY" data-layout-ignore />
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s07-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s07-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.1);
+
+      // Synced to exact words:
+      // "tus citas" -> 34.48 - 33.52 = 0.96s
+      tl.fromTo("#s07-citas", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 0.85);
+      // "tus clientes" -> 35.28 - 33.52 = 1.76s
+      tl.fromTo("#s07-clientes", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 1.65);
+      // "y los ingresos de tu negocio" -> 36.32 - 33.52 = 2.80s
+      tl.fromTo("#s07-rev", { opacity: 0, y: 30, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "back.out(1.4)" }, 2.65);
+      tl.fromTo("#s07-b1, #s07-b2, #s07-b3, #s07-b4, #s07-b5, #s07-b6", { scaleY: 0 }, { scaleY: 1, duration: 0.55, stagger: 0.07, ease: "expo.out" }, 2.85);
+
+      // "desde un solo lugar" -> 37.76 - 33.52 = 4.24s
+      tl.fromTo("#s07-one", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 4.10);
+
+      tl.fromTo(".atmo", { scale: 1 }, { scale: 1.03, duration: 5.84, ease: "none" }, 0);
+      tl.to("#s07-kicker, #s07-head, #s07-dash", { opacity: 0, y: -18, duration: 0.24, ease: "power2.in" }, 5.56);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-07"] = tl;
+    })();
+  </script>
+</template>

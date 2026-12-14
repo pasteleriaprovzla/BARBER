@@ -1,0 +1,232 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Bebas Neue";
+      src: url("assets/fonts/bebas-neue.woff2") format("woff2");
+      font-weight: 400;
+      font-style: normal;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      --ink: #07070a;
+      --gold: #c9a961;
+      --hi: #f2dfae;
+      --cream: #f7f2e7;
+      --mut: #9a9486;
+      --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden;
+      background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 920px; height: 920px; top: -180px; right: -220px;
+      border-radius: 50%; /* smooth radial glow */
+      background: radial-gradient(circle, rgba(201,169,97,0.26), rgba(201,169,97,0) 68%);
+    }
+    #root .glow2 {
+      position: absolute; width: 760px; height: 760px; bottom: 240px; left: -240px;
+      border-radius: 50%; /* smooth radial glow */
+      background: radial-gradient(circle, rgba(37,211,102,0.12), rgba(37,211,102,0) 68%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px;
+      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+    }
+    #root .vig {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 44%, transparent 38%, rgba(0,0,0,0.76) 100%);
+    }
+
+    #root .kicker {
+      position: absolute; top: 298px; left: 124px; width: 640px;
+      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+
+    /* Dark-Gold Interactive Phone Booking UI (inspired by reference flow!) */
+    /* left=124, width=640 => right=764 <= 780 safe all the way to y=1025! */
+    #root .phone {
+      position: absolute; left: 124px; top: 344px; width: 640px; height: 678px;
+      border-radius: 36px; padding: 24px;
+      background: linear-gradient(166deg, rgba(23,23,30,0.98), rgba(10,10,14,0.98));
+      border: 1.5px solid rgba(201,169,97,0.42);
+      box-shadow: 0 42px 96px rgba(0,0,0,0.68), inset 0 1px 0 rgba(255,255,255,0.06);
+      display: flex; flex-direction: column; gap: 16px;
+      opacity: 0;
+    }
+    #root .ph-top {
+      display: flex; align-items: center; gap: 16px;
+      padding-bottom: 14px; border-bottom: 1px solid rgba(247,242,231,0.09);
+    }
+    #root .ph-av {
+      width: 58px; height: 58px; border-radius: 16px;
+      border: 1.5px solid rgba(201,169,97,0.65); object-fit: cover;
+    }
+    #root .ph-brand { display: flex; flex-direction: column; }
+    #root .ph-name { font-family: "Bebas Neue", sans-serif; font-size: 46px; line-height: 0.92; color: var(--cream); letter-spacing: 0.03em; }
+    #root .ph-sub { font-size: 28px; font-weight: 500; color: var(--gold); }
+
+    #root .step-row {
+      position: relative; height: 102px; border-radius: 20px; padding: 0 22px;
+      background: #14141b; border: 1.5px solid rgba(247,242,231,0.08);
+      display: flex; align-items: center; justify-content: space-between;
+      overflow: hidden; opacity: 0;
+    }
+    #root .step-hi {
+      position: absolute; inset: 0; border-radius: 20px;
+      background: linear-gradient(110deg, rgba(201,169,97,0.2), rgba(201,169,97,0.05));
+      border: 1.5px solid rgba(201,169,97,0.75);
+      opacity: 0;
+    }
+    #root .st-l { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 2px; }
+    #root .st-num { font-size: 28px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.08em; }
+    #root .st-val { font-size: 32px; font-weight: 700; color: var(--cream); }
+    #root .st-ok {
+      position: relative; z-index: 2;
+      width: 48px; height: 48px; border-radius: 50%;
+      background: var(--wa); color: #051409;
+      display: grid; place-items: center;
+      font-size: 30px; font-weight: 900; opacity: 0;
+    }
+
+    #root .confirm-bar {
+      height: 76px; border-radius: 20px;
+      background: linear-gradient(155deg, #2fe273, #1eb859);
+      box-shadow: 0 14px 38px rgba(37,211,102,0.34);
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      color: #051409; font-family: "Bebas Neue", sans-serif;
+      font-size: 46px; letter-spacing: 0.04em;
+      opacity: 0;
+    }
+
+    /* Tap cursor ring */
+    #root .cursor {
+      position: absolute; left: 660px; top: 492px; width: 44px; height: 44px;
+      margin-left: -22px; margin-top: -22px; opacity: 0;
+    }
+    #root .cr-ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 3px solid var(--hi); box-shadow: 0 0 22px rgba(201,169,97,0.75);
+    }
+    #root .cr-dot {
+      position: absolute; left: 17px; top: 17px; width: 10px; height: 10px;
+      border-radius: 50%; background: var(--hi);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-06" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="glow2"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s06-kicker">Reserva fácil y rápida</div>
+
+    <div class="phone" id="s06-phone">
+      <div class="ph-top">
+        <img class="ph-av" src="assets/img/avatar-kamay.png" alt="KAMAY" data-layout-ignore />
+        <div class="ph-brand">
+          <span class="ph-name">KAMAY Reservas</span>
+          <span class="ph-sub">Elige tu cita en segundos</span>
+        </div>
+      </div>
+
+      <div class="step-row" id="s06-r1">
+        <div class="step-hi" id="s06-h1" data-layout-ignore></div>
+        <div class="st-l">
+          <span class="st-num">1 · Servicio</span>
+          <span class="st-val">Fade + Barba · 40 min</span>
+        </div>
+        <div class="st-ok" id="s06-ok1" data-layout-ignore>✓</div>
+      </div>
+
+      <div class="step-row" id="s06-r2">
+        <div class="step-hi" id="s06-h2" data-layout-ignore></div>
+        <div class="st-l">
+          <span class="st-num">2 · Barbero</span>
+          <span class="st-val">Carlos Méndez</span>
+        </div>
+        <div class="st-ok" id="s06-ok2" data-layout-ignore>✓</div>
+      </div>
+
+      <div class="step-row" id="s06-r3">
+        <div class="step-hi" id="s06-h3" data-layout-ignore></div>
+        <div class="st-l">
+          <span class="st-num">3 · Día</span>
+          <span class="st-val">Jueves 15</span>
+        </div>
+        <div class="st-ok" id="s06-ok3" data-layout-ignore>✓</div>
+      </div>
+
+      <div class="step-row" id="s06-r4">
+        <div class="step-hi" id="s06-h4" data-layout-ignore></div>
+        <div class="st-l">
+          <span class="st-num">4 · Hora</span>
+          <span class="st-val">5:00 PM</span>
+        </div>
+        <div class="st-ok" id="s06-ok4" data-layout-ignore>✓</div>
+      </div>
+
+      <div class="confirm-bar" id="s06-done">✓ CONFIRMADA</div>
+    </div>
+
+    <div class="cursor" id="s06-cur" data-layout-ignore>
+      <span class="cr-ring"></span>
+      <span class="cr-dot"></span>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s06-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s06-phone", { opacity: 0, y: 34, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "power3.out" }, 0.08);
+      tl.fromTo("#s06-r1, #s06-r2, #s06-r3, #s06-r4", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.26, stagger: 0.07, ease: "power2.out" }, 0.3);
+
+      // Cursor hops to each step on exact voice words:
+      // 1. "el servicio" -> 30.48 - 29.24 = 1.24s
+      tl.fromTo("#s06-cur", { opacity: 0, x: 40, y: -20 }, { opacity: 1, x: 0, y: 0, duration: 0.34, ease: "power3.out" }, 0.85);
+      tl.fromTo("#s06-h1", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 1.22);
+      tl.fromTo("#s06-ok1", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" }, 1.24);
+
+      // 2. "el barbero" -> 31.36 - 29.24 = 2.12s
+      tl.to("#s06-cur", { y: 118, duration: 0.34, ease: "power2.inOut" }, 1.72);
+      tl.fromTo("#s06-h2", { opacity: 0 }, { opacity: 1, duration: 0.22 }, 2.08);
+      tl.fromTo("#s06-ok2", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" }, 2.10);
+
+      // 3. "el dia" -> 32.32 - 29.24 = 3.08s
+      tl.to("#s06-cur", { y: 236, duration: 0.26, ease: "power2.inOut" }, 2.42);
+      tl.fromTo("#s06-h3", { opacity: 0 }, { opacity: 1, duration: 0.18 }, 2.70);
+      tl.fromTo("#s06-ok3", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2, ease: "back.out(2)" }, 2.72);
+
+      // 4. "y la hora" -> reveal promptly at 3.05s so green confirmation bar stays >0.95s
+      tl.to("#s06-cur", { y: 354, duration: 0.22, ease: "power2.inOut" }, 2.84);
+      tl.fromTo("#s06-h4", { opacity: 0 }, { opacity: 1, duration: 0.16 }, 3.06);
+      tl.fromTo("#s06-ok4", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, 3.08);
+      tl.fromTo("#s06-done", { opacity: 0, y: 14, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.6)" }, 3.14);
+      tl.to("#s06-cur", { opacity: 0, duration: 0.2 }, 3.24);
+
+      tl.fromTo(".atmo", { scale: 1 }, { scale: 1.025, duration: 4.28, ease: "none" }, 0);
+      tl.to("#s06-kicker, #s06-phone", { opacity: 0, y: -18, duration: 0.22, ease: "power2.in" }, 4.02);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-06"] = tl;
+    })();
+  </script>
+</template>
