@@ -89,6 +89,10 @@
       flex: none; width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(160deg, #3ee07f, #1faa55);
       display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 32px rgba(37,211,102,0.32); opacity: 0;
     }
+    #root .cutpill { left:110px; }
+    #root .cal { left:218px; width:644px; top:820px; }
+    #root .cal .lab { letter-spacing:0.07em; font-size:26px; }
+    #root .cal .pill { font-size:26px; }
   </style>
 
   <div id="root" data-composition-id="scene-10" data-width="1080" data-height="1920">
@@ -105,7 +109,7 @@
     <div class="l3" id="s10-l3">Tú sigues atendiendo.</div>
 
     <div class="cutpill" id="s10-cutpill" data-layout-allow-safe-zone>
-      <i></i>Corte en curso · sin pausas
+      <i></i>Corte en curso
     </div>
 
     <div class="cal" id="s10-cal" data-layout-allow-safe-zone>
@@ -147,6 +151,7 @@
 
       tl.fromTo("#s10-l3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.38, ease: "expo.out" }, 4.05);
 
+      tl.to("#s10-cutpill", { opacity:0, y:-12, duration:0.2 }, 5.36);
       tl.fromTo("#s10-cal", { opacity: 0, y: 40, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.5)" }, 5.5);
       tl.fromTo("#s10-cal .who", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.28, ease: "power2.out" }, 5.74);
       tl.fromTo("#s10-cal .when .h", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.34, ease: "back.out(1.8)" }, 5.9);

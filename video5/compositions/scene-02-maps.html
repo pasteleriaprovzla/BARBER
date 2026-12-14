@@ -83,7 +83,7 @@
       display: flex; align-items: flex-end; padding: 12px 14px;
     }
     #root .photo svg { position: absolute; right: -8px; top: -8px; width: 112px; height: 112px; opacity: 0.9; }
-    #root .photo .cap { position: relative; font-size: 28px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.55); }
+    #root .photo .photo-label { position: relative; font-size: 25px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.55); }
     #root .p1 { background: linear-gradient(140deg, #2c2a35, #6a5a3a); }
     #root .p2 { background: linear-gradient(140deg, #1e3a34, #2f6a58); }
     #root .p3 { background: linear-gradient(140deg, #34222a, #7b4a3a); }
@@ -114,6 +114,14 @@
     #root .tip::after {
       content: ""; position: absolute; left: 52px; bottom: -9px; width: 18px; height: 18px; background: #202124; transform: rotate(45deg);
     }
+    #root .badge { width:42px; height:42px; font-size:25px; }
+    #root .b1 { left:530px; top:512px; }
+    #root .b2 { left:420px; top:668px; }
+    #root .b3 { left:545px; top:231px; }
+    #root .tip { left:602px; top:220px; }
+    #root .tip::after { left:-8px; bottom:22px; }
+    #root .rev .txt { font-size:26px; }
+    #root .rev .who { font-size:24px; }
   </style>
 
   <div id="root" data-composition-id="scene-02" data-width="1080" data-height="1920">
@@ -225,15 +233,15 @@
         <div class="photos" id="s02-photos">
           <div class="photo p1">
             <svg viewBox="0 0 100 100"><rect x="36" y="8" width="28" height="84" rx="14" fill="#f7f2e7" opacity="0.9"/><path d="M36 22 h28 M36 38 h28 M36 54 h28 M36 70 h28" stroke="#c9a961" stroke-width="7"/></svg>
-            <span class="cap">Fade clásico</span>
+            <span class="photo-label">Fade clásico</span>
           </div>
           <div class="photo p2">
             <svg viewBox="0 0 100 100"><g fill="none" stroke="#f2dfae" stroke-width="6" stroke-linecap="round"><circle cx="34" cy="72" r="12"/><circle cx="66" cy="72" r="12"/><path d="M42 62 L72 22 M58 62 L28 22"/></g></svg>
-            <span class="cap">Corte + barba</span>
+            <span class="photo-label">Corte + barba</span>
           </div>
           <div class="photo p3">
             <svg viewBox="0 0 100 100"><path d="M30 18 h40 v10 h-8 v36 a16 16 0 01-16 16 h-8 a16 16 0 01-16 -16 v-26 h-4 v-20 z" fill="#f7f2e7" opacity="0.9"/><rect x="22" y="60" width="44" height="12" rx="6" fill="#c9a961"/></svg>
-            <span class="cap">Diseño de barba</span>
+            <span class="photo-label">Diseño de barba</span>
           </div>
         </div>
 

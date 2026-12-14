@@ -19,10 +19,7 @@
       position: absolute; left: -120px; top: 730px; width: 680px; height: 680px; border-radius: 50%;
       background: radial-gradient(circle, rgba(201,169,97,0.42) 0%, rgba(201,169,97,0.13) 46%, rgba(201,169,97,0) 72%);
     }
-    #root .halo-ring {
-      position: absolute; left: -4px; top: 822px; width: 420px; height: 420px; border-radius: 50%;
-      border: 2px dashed rgba(201,169,97,0.3);
-    }
+
     #root .grid {
       position: absolute; inset: 0;
       background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
@@ -111,6 +108,20 @@
     #root .sp1 { left: 992px; top: 720px; width: 12px; height: 12px; }
     #root .sp2 { left: 404px; top: 782px; width: 10px; height: 10px; }
     #root .sp3 { left: 958px; top: 838px; width: 8px; height: 8px; }
+    #root .halo { left:200px; }
+    #root .a-kicker { left:0; width:100%; justify-content:center; }
+    #root .oc-wrap { left:140px; width:800px; top:390px; text-align:center; }
+    #root .strike { left:112px; width:576px; }
+    #root .razon, #root .ult, #root .b1, #root .b2, #root .b3, #root .b4 { left:90px; width:900px; text-align:center; }
+    #root .razon { top:614px; }
+    #root .ult { top:738px; font-size:50px; }
+    #root .sep { left:280px; }
+    #root .brand { left:0; width:100%; top:910px; justify-content:center; }
+    #root .pill { left:210px; width:660px; top:1050px; justify-content:center; padding:24px; }
+    #root .pill .t { font-size:34px; }
+    #root .sp1 { left:870px; }
+    #root .sp2 { left:194px; }
+    #root .sp3 { left:805px; }
   </style>
 
   <div id="root" data-composition-id="scene-12" data-width="1080" data-height="1920">
@@ -120,7 +131,6 @@
       <div class="vig"></div>
     </div>
     <div class="halo" id="s12-halo" data-layout-ignore></div>
-    <div class="halo-ring" id="s12-ring" data-layout-ignore></div>
 
     <!-- Parte A: que estar ocupado no sea la razon -->
     <div class="a-kicker" id="s12-ak"><i></i>Que estar ocupado...</div>
@@ -146,7 +156,7 @@
       <span class="wa">
         <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z" fill="#ffffff"/></svg>
       </span>
-      <span class="t">Escríbenos<br />la palabra<br /><b>«agenda»</b></span>
+      <span class="t">Escríbenos la palabra <b>«agenda»</b></span>
     </div>
 
     <div class="spark sp1" id="s12-sp1" data-layout-ignore></div>
@@ -160,7 +170,6 @@
       const tl = gsap.timeline({ paused: true });
 
       // ambiente
-      tl.fromTo("#s12-ring", { rotation: 0, opacity: 0 }, { rotation: 50, opacity: 1, duration: 7.4, ease: "power1.out" }, 0.1);
       tl.fromTo("#s12-halo", { opacity: 0.5, scale: 0.92 }, { opacity: 1, scale: 1.06, duration: 3.6, ease: "sine.inOut" }, 0.2);
       tl.fromTo("#s12-atmo", { scale: 1 }, { scale: 1.03, duration: 7.63, ease: "none" }, 0);
 
