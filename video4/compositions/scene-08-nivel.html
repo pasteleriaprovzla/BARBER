@@ -28,31 +28,31 @@
     #root, #root * { box-sizing: border-box; }
     #root .atmo { position: absolute; inset: 0; }
     #root .glow {
-      position: absolute; width: 980px; height: 980px; top: -200px; left: 50%; margin-left: -490px;
-      border-radius: 50%; /* smooth radial glow */
-      background: radial-gradient(circle, rgba(201,169,97,0.32), rgba(201,169,97,0) 68%);
+      position: absolute; width: 1240px; height: 1240px; top: -180px; left: 50%; margin-left: -620px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.36) 0%, rgba(201,169,97,0.12) 40%, rgba(201,169,97,0) 70%);
     }
     #root .grid {
       position: absolute; inset: 0;
       background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
       background-size: 108px 108px;
-      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 44%, #000 22%, transparent 78%);
     }
     #root .stage-svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
     #root .vig {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 36%, rgba(0,0,0,0.76) 100%);
+      background: radial-gradient(circle at 50% 46%, transparent 38%, rgba(0,0,0,0.78) 100%);
     }
 
     #root .kicker {
-      position: absolute; top: 298px; left: 124px; width: 700px;
-      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      position: absolute; top: 204px; left: 90px; width: 900px; text-align: center;
+      font-size: 32px; font-weight: 700; letter-spacing: 0.24em;
       text-transform: uppercase; color: var(--gold); opacity: 0;
     }
     #root .head {
-      position: absolute; top: 342px; left: 124px; width: 740px;
-      font-family: "Bebas Neue", sans-serif; font-size: 84px; line-height: 0.92;
+      position: absolute; top: 262px; left: 60px; width: 960px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 114px; line-height: 0.9;
       text-transform: uppercase; color: var(--cream); opacity: 0;
     }
     #root .head span {
@@ -60,27 +60,28 @@
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
 
+    /* BIG Full-width Mascot + 5-Star Agenda Stage */
     #root .mascot-stage {
-      position: absolute; left: 120px; top: 492px; width: 760px; height: 340px;
+      position: absolute; left: 40px; top: 520px; width: 1000px; height: 490px;
     }
 
-    /* Bottom Pro Badge Card (left=124, width=640 => right=764 <= 780) */
+    /* Full-width centered Pro Badge Card */
     #root .pro-card {
-      position: absolute; left: 124px; top: 848px; width: 640px; padding: 22px 26px;
-      border-radius: 26px;
-      background: linear-gradient(166deg, rgba(26,24,22,0.98), rgba(12,12,16,0.98));
-      border: 1.5px solid rgba(201,169,97,0.52);
-      box-shadow: 0 28px 66px rgba(0,0,0,0.62), 0 0 42px rgba(201,169,97,0.16);
+      position: absolute; left: 90px; top: 1068px; width: 900px; padding: 32px 38px;
+      border-radius: 34px;
+      background: linear-gradient(166deg, rgba(28,25,22,0.98), rgba(12,12,16,0.98));
+      border: 2px solid rgba(201,169,97,0.58);
+      box-shadow: 0 32px 76px rgba(0,0,0,0.68), 0 0 54px rgba(201,169,97,0.2);
       display: flex; align-items: center; justify-content: space-between;
       opacity: 0;
     }
-    #root .pc-l { display: flex; flex-direction: column; gap: 6px; }
-    #root .pc-k { font-size: 28px; font-weight: 700; color: var(--gold); text-transform: uppercase; letter-spacing: 0.1em; }
-    #root .pc-t { font-family: "Bebas Neue", sans-serif; font-size: 62px; line-height: 0.9; color: var(--cream); }
+    #root .pc-l { display: flex; flex-direction: column; gap: 8px; }
+    #root .pc-k { font-size: 30px; font-weight: 800; color: var(--gold); text-transform: uppercase; letter-spacing: 0.12em; }
+    #root .pc-t { font-family: "Bebas Neue", sans-serif; font-size: 82px; line-height: 0.9; color: var(--cream); }
     #root .pc-stars {
-      padding: 12px 18px; border-radius: 16px;
-      background: rgba(201,169,97,0.16); border: 1.5px solid var(--gold);
-      font-family: "Bebas Neue", sans-serif; font-size: 46px; line-height: 1; color: var(--hi);
+      padding: 18px 28px; border-radius: 22px;
+      background: rgba(201,169,97,0.18); border: 2px solid var(--gold);
+      font-family: "Bebas Neue", sans-serif; font-size: 62px; line-height: 1; color: var(--hi);
     }
   </style>
 
@@ -89,72 +90,69 @@
       <div class="glow"></div>
       <div class="grid"></div>
       <svg class="stage-svg" viewBox="0 0 1080 1920" fill="none">
-        <line x1="110" y1="300" x2="110" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
-        <line x1="970" y1="300" x2="970" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
-        <ellipse cx="540" cy="1440" rx="760" ry="380" fill="#100f14" stroke="#c9a961" stroke-opacity="0.22" stroke-width="3" />
+        <line x1="72" y1="180" x2="72" y2="1480" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <line x1="1008" y1="180" x2="1008" y2="1480" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <ellipse cx="540" cy="1470" rx="860" ry="420" fill="#100f15" stroke="#c9a961" stroke-opacity="0.26" stroke-width="3" />
       </svg>
       <div class="vig"></div>
     </div>
 
-    <div class="kicker" id="s08-kicker">Sin importar el tamaño</div>
-    <div class="head" id="s08-head">Trabaja como una <span>gran barbería</span></div>
+    <div class="kicker" id="s08-kicker" data-layout-allow-safe-zone>Sin importar el tamaño</div>
+    <div class="head" id="s08-head" data-layout-allow-safe-zone>Trabaja como una<br /><span>gran barbería</span></div>
 
     <div class="mascot-stage" id="s08-stage" data-layout-ignore>
-      <svg viewBox="0 0 760 360" width="760" height="360" fill="none">
+      <svg viewBox="0 0 760 370" width="1000" height="487" fill="none">
         <!-- Proud Mascot on Left -->
         <g id="s08-barber">
-          <ellipse cx="184" cy="336" rx="64" ry="12" fill="#000" opacity="0.55" />
-          <rect x="150" y="280" width="24" height="44" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
-          <rect x="194" y="280" width="24" height="44" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
-          <rect x="142" y="316" width="38" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
-          <rect x="188" y="316" width="38" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
-          <path d="M132 204 C104 220 100 248 114 268" stroke="#1e1e28" stroke-width="22" stroke-linecap="round" />
-          <path d="M132 204 C104 220 100 248 114 268" stroke="#c9a961" stroke-width="3" stroke-linecap="round" fill="none" />
-          <circle cx="114" cy="268" r="13" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
-          <!-- Right arm pointing proudly to the 5-star clipboard -->
+          <ellipse cx="192" cy="342" rx="70" ry="14" fill="#000" opacity="0.6" />
+          <rect x="156" y="284" width="26" height="46" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3.5" />
+          <rect x="202" y="284" width="26" height="46" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3.5" />
+          <rect x="148" y="322" width="40" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="3" />
+          <rect x="196" y="322" width="40" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="3" />
+          <path d="M138 206 C108 222 104 252 118 272" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+          <path d="M138 206 C108 222 104 252 118 272" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          <circle cx="118" cy="272" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3.5" />
           <g id="s08-arm-r">
-            <path d="M236 204 C272 198 298 182 322 172" stroke="#1e1e28" stroke-width="22" stroke-linecap="round" />
-            <path d="M236 204 C272 198 298 182 322 172" stroke="#c9a961" stroke-width="3" stroke-linecap="round" fill="none" />
-            <circle cx="322" cy="172" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
+            <path d="M246 206 C284 200 310 184 334 174" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+            <path d="M246 206 C284 200 310 184 334 174" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <circle cx="334" cy="174" r="15" fill="#f1c7a5" stroke="#1b1512" stroke-width="3.5" />
           </g>
-          <rect x="130" y="186" width="108" height="104" rx="28" fill="#1a1a24" stroke="#c9a961" stroke-width="4" />
-          <path d="M150 194 L218 194 L222 284 L146 284 Z" fill="#101016" stroke="#c9a961" stroke-width="3" />
-          <rect x="162" y="234" width="44" height="32" rx="8" fill="#1b1922" stroke="#f2dfae" stroke-width="2.5" />
-          <text x="184" y="258" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="24">K</text>
-          <circle cx="184" cy="128" r="56" fill="#f1c7a5" stroke="#1a1512" stroke-width="4" />
-          <path d="M128 118 C128 70 164 56 202 60 C234 64 244 88 240 118 C226 96 206 90 182 92 C158 94 142 104 128 118 Z" fill="#231c18" stroke="#120e0c" stroke-width="3" />
-          <circle cx="164" cy="126" r="6" fill="#141110" />
-          <circle cx="204" cy="126" r="6" fill="#141110" />
-          <circle cx="166" cy="124" r="2" fill="#fff" />
-          <circle cx="206" cy="124" r="2" fill="#fff" />
-          <path d="M168 148 Q184 162 200 148" stroke="#1a1512" stroke-width="4" stroke-linecap="round" fill="none" />
+          <rect x="136" y="188" width="112" height="106" rx="28" fill="#1a1a24" stroke="#c9a961" stroke-width="4" />
+          <path d="M156 196 L228 196 L232 288 L152 288 Z" fill="#101016" stroke="#c9a961" stroke-width="3" />
+          <rect x="168" y="236" width="48" height="34" rx="8" fill="#1b1922" stroke="#f2dfae" stroke-width="2.8" />
+          <text x="192" y="262" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="26">K</text>
+          <circle cx="192" cy="128" r="58" fill="#f1c7a5" stroke="#1a1512" stroke-width="4" />
+          <path d="M134 118 C134 70 172 56 210 60 C244 64 254 88 250 118 C236 96 216 90 190 92 C164 94 148 104 134 118 Z" fill="#231c18" stroke="#120e0c" stroke-width="3.5" />
+          <circle cx="172" cy="126" r="6.5" fill="#141110" />
+          <circle cx="212" cy="126" r="6.5" fill="#141110" />
+          <circle cx="174" cy="124" r="2.2" fill="#fff" />
+          <circle cx="214" cy="124" r="2.2" fill="#fff" />
+          <path d="M176 150 Q192 164 208 150" stroke="#1a1512" stroke-width="4" stroke-linecap="round" fill="none" />
         </g>
 
-        <!-- Glowing 5-Star Agenda Clipboard (Reference nod in dark-gold KAMAY style!) -->
+        <!-- Glowing 5-Star Agenda Clipboard -->
         <g id="s08-board">
-          <rect x="358" y="90" width="260" height="236" rx="28" fill="#15151d" stroke="#c9a961" stroke-width="4" />
-          <rect x="358" y="90" width="260" height="44" rx="20" fill="#262118" stroke="#c9a961" stroke-width="3" />
-          <!-- Lines inside clipboard -->
-          <rect x="396" y="164" width="176" height="12" rx="6" fill="#f2dfae" opacity="0.7" />
-          <rect x="396" y="196" width="132" height="12" rx="6" fill="#c9a961" opacity="0.55" />
-          <rect x="396" y="228" width="154" height="12" rx="6" fill="#c9a961" opacity="0.45" />
-          <!-- Green checkmark + gold dot -->
-          <path d="M402 276 L422 296 L462 256" stroke="#25d366" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="564" cy="278" r="18" fill="#c9a961" />
+          <rect x="372" y="92" width="276" height="246" rx="30" fill="#15151d" stroke="#c9a961" stroke-width="4.5" />
+          <rect x="372" y="92" width="276" height="46" rx="22" fill="#262118" stroke="#c9a961" stroke-width="3.5" />
+          <rect x="412" y="168" width="190" height="14" rx="7" fill="#f2dfae" opacity="0.75" />
+          <rect x="412" y="202" width="144" height="14" rx="7" fill="#c9a961" opacity="0.6" />
+          <rect x="412" y="236" width="166" height="14" rx="7" fill="#c9a961" opacity="0.48" />
+          <path d="M418 286 L440 308 L482 266" stroke="#25d366" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="592" cy="288" r="20" fill="#c9a961" />
         </g>
 
-        <!-- 5 Stars crowning the clipboard -->
+        <!-- 5 Stars -->
         <g id="s08-stars">
-          <polygon id="s08-st1" points="384,32 390,46 406,48 394,58 398,74 384,65 370,74 374,58 362,48 378,46" fill="#f2dfae" />
-          <polygon id="s08-st2" points="436,24 442,38 458,40 446,50 450,66 436,57 422,66 426,50 414,40 430,38" fill="#f2dfae" />
-          <polygon id="s08-st3" points="488,20 494,34 510,36 498,46 502,62 488,53 474,62 478,46 466,36 482,34" fill="#f2dfae" />
-          <polygon id="s08-st4" points="540,24 546,38 562,40 550,50 554,66 540,57 526,66 530,50 518,40 534,38" fill="#f2dfae" />
-          <polygon id="s08-st5" points="592,32 598,46 614,48 602,58 606,74 592,65 578,74 582,58 570,48 586,46" fill="#f2dfae" />
+          <polygon id="s08-st1" points="400,32 407,47 424,49 411,60 415,77 400,68 385,77 389,60 376,49 393,47" fill="#f2dfae" />
+          <polygon id="s08-st2" points="455,24 462,39 479,41 466,52 470,69 455,60 440,69 444,52 431,41 448,39" fill="#f2dfae" />
+          <polygon id="s08-st3" points="510,20 517,35 534,37 521,48 525,65 510,56 495,65 499,48 486,37 503,35" fill="#f2dfae" />
+          <polygon id="s08-st4" points="565,24 572,39 589,41 576,52 580,69 565,60 550,69 554,52 541,41 558,39" fill="#f2dfae" />
+          <polygon id="s08-st5" points="620,32 627,47 644,49 631,60 635,77 620,68 605,77 609,60 596,49 613,47" fill="#f2dfae" />
         </g>
       </svg>
     </div>
 
-    <div class="pro-card" id="s08-pro">
+    <div class="pro-card" id="s08-pro" data-layout-allow-safe-zone>
       <div class="pc-l">
         <span class="pc-k">Desde 1 silla hasta cadena</span>
         <span class="pc-t">Nivel profesional hoy</span>
@@ -170,15 +168,13 @@
 
       tl.fromTo("#s08-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.04);
       tl.fromTo("#s08-head", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.42, ease: "expo.out" }, 0.1);
-      tl.fromTo("#s08-barber", { opacity: 0, x: -34 }, { opacity: 1, x: 0, duration: 0.44, ease: "back.out(1.5)" }, 0.18);
-      tl.fromTo("#s08-board", { opacity: 0, scale: 0.84, y: 24, transformOrigin: "488px 208px" }, { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: "back.out(1.6)" }, 0.65);
+      tl.fromTo("#s08-barber", { opacity: 0, x: -36 }, { opacity: 1, x: 0, duration: 0.44, ease: "back.out(1.5)" }, 0.18);
+      tl.fromTo("#s08-board", { opacity: 0, scale: 0.84, y: 24, transformOrigin: "510px 215px" }, { opacity: 1, scale: 1, y: 0, duration: 0.48, ease: "back.out(1.6)" }, 0.65);
 
-      // 5 stars pop in sequence right on "para empezar a trabajar como una" (~1.9s local = 41.26s global)
       tl.fromTo("#s08-st1, #s08-st2, #s08-st3, #s08-st4, #s08-st5", { opacity: 0, scale: 0.2, y: 18, transformOrigin: "center center" }, { opacity: 1, scale: 1, y: 0, duration: 0.34, stagger: 0.09, ease: "back.out(2.2)" }, 1.65);
-      tl.fromTo("#s08-pro", { opacity: 0, y: 30, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 2.15);
+      tl.fromTo("#s08-pro", { opacity: 0, y: 32, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 2.15);
 
-      // Mascot proud arm bounce
-      tl.fromTo("#s08-arm-r", { rotation: 0, transformOrigin: "236px 204px" }, { rotation: -8, duration: 0.3, ease: "power2.out" }, 1.7);
+      tl.fromTo("#s08-arm-r", { rotation: 0, transformOrigin: "246px 206px" }, { rotation: -8, duration: 0.3, ease: "power2.out" }, 1.7);
       tl.to("#s08-arm-r", { rotation: 0, duration: 0.3, ease: "power2.inOut" }, 2.0);
 
       tl.fromTo(".atmo", { scale: 1 }, { scale: 1.03, duration: 3.84, ease: "none" }, 0);

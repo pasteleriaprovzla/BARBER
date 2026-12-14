@@ -29,78 +29,79 @@
     #root, #root * { box-sizing: border-box; }
     #root .atmo { position: absolute; inset: 0; }
     #root .glow {
-      position: absolute; width: 920px; height: 920px; top: -180px; left: 50%; margin-left: -460px;
-      border-radius: 50%; /* smooth radial glow */
-      background: radial-gradient(circle, rgba(201,169,97,0.24), rgba(201,169,97,0) 68%);
+      position: absolute; width: 1200px; height: 1200px; top: -160px; left: 50%; margin-left: -600px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.30) 0%, rgba(201,169,97,0.10) 40%, rgba(201,169,97,0) 70%);
     }
     #root .grid {
       position: absolute; inset: 0;
       background-image: linear-gradient(rgba(247,242,231,0.028) 1px, transparent 1px),
         linear-gradient(90deg, rgba(247,242,231,0.028) 1px, transparent 1px);
       background-size: 108px 108px;
-      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 44%, #000 22%, transparent 78%);
     }
     #root .stage-svg { position: absolute; inset: 0; width: 1080px; height: 1920px; pointer-events: none; }
     #root .vig {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 36%, rgba(0,0,0,0.76) 100%);
+      background: radial-gradient(circle at 50% 46%, transparent 38%, rgba(0,0,0,0.78) 100%);
     }
 
     #root .kicker {
-      position: absolute; top: 298px; left: 124px; width: 740px;
-      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      position: absolute; top: 204px; left: 90px; width: 900px; text-align: center;
+      font-size: 32px; font-weight: 700; letter-spacing: 0.24em;
       text-transform: uppercase; color: var(--gold); opacity: 0;
     }
     #root .head {
-      position: absolute; top: 342px; left: 124px; width: 750px;
-      font-family: "Bebas Neue", sans-serif; font-size: 98px; line-height: 0.9;
+      position: absolute; top: 262px; left: 60px; width: 960px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 126px; line-height: 0.9;
       text-transform: uppercase; color: var(--cream); opacity: 0;
     }
     #root .head span { color: var(--hi); }
 
+    /* Spacious side-by-side full-width composition */
     #root .cut-stage {
-      position: absolute; left: 96px; top: 470px; width: 520px; height: 500px;
+      position: absolute; left: 32px; top: 470px; width: 570px; height: 590px;
     }
 
-    /* Incoming notifications stack (right side above y=840, clean safe zone x:490..875, y:456..835) */
     #root .notif-stack {
-      position: absolute; left: 486px; top: 462px; width: 392px;
-      display: flex; flex-direction: column; gap: 16px;
+      position: absolute; left: 560px; top: 476px; width: 448px;
+      display: flex; flex-direction: column; gap: 20px;
     }
     #root .notif-header {
       display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 18px; border-radius: 18px;
-      background: rgba(24,24,32,0.95); border: 1px solid rgba(201,169,97,0.34);
+      padding: 16px 24px; border-radius: 22px;
+      background: rgba(24,24,32,0.96); border: 1.5px solid rgba(201,169,97,0.42);
       opacity: 0;
     }
-    #root .nh-txt { font-size: 28px; font-weight: 700; color: var(--cream); }
+    #root .nh-txt { font-size: 32px; font-weight: 700; color: var(--cream); }
     #root .nh-badge {
-      min-width: 44px; height: 44px; border-radius: 999px;
+      min-width: 50px; height: 50px; border-radius: 999px;
       background: var(--loss); color: #fff;
       display: grid; place-items: center;
-      font-size: 28px; font-weight: 800;
-      box-shadow: 0 0 24px rgba(226,83,63,0.65);
+      font-size: 32px; font-weight: 800;
+      box-shadow: 0 0 26px rgba(226,83,63,0.7);
     }
     #root .msg {
-      padding: 16px 20px; border-radius: 20px;
-      background: linear-gradient(160deg, rgba(22,22,29,0.96), rgba(13,13,18,0.96));
-      border: 1px solid rgba(247,242,231,0.12);
-      border-left: 4px solid var(--wa);
-      box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+      padding: 20px 24px; border-radius: 24px;
+      background: linear-gradient(160deg, rgba(24,24,32,0.97), rgba(13,13,18,0.97));
+      border: 1.5px solid rgba(247,242,231,0.12);
+      border-left: 5px solid var(--wa);
+      box-shadow: 0 22px 50px rgba(0,0,0,0.6);
       opacity: 0;
     }
-    #root .msg .who { font-size: 28px; font-weight: 700; color: var(--hi); margin-bottom: 2px; }
-    #root .msg .txt { font-size: 28px; font-weight: 500; color: var(--cream); line-height: 1.22; }
+    #root .msg .who { font-size: 30px; font-weight: 700; color: var(--hi); margin-bottom: 4px; }
+    #root .msg .txt { font-size: 32px; font-weight: 500; color: var(--cream); line-height: 1.22; }
 
     #root .busy-pill {
-      position: absolute; left: 124px; top: 928px; width: 640px; height: 84px;
-      border-radius: 20px; padding: 0 24px;
-      background: rgba(20,20,26,0.94); border: 1px solid rgba(201,169,97,0.36);
+      position: absolute; left: 90px; top: 1136px; width: 900px; height: 112px;
+      border-radius: 26px; padding: 0 36px;
+      background: rgba(20,20,28,0.95); border: 1.5px solid rgba(201,169,97,0.45);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.6);
       display: flex; align-items: center; justify-content: space-between;
       opacity: 0;
     }
-    #root .bp-l { font-size: 28px; font-weight: 700; color: var(--hi); }
-    #root .bp-r { font-size: 28px; font-weight: 700; color: #ff8e7e; }
+    #root .bp-l { font-size: 36px; font-weight: 700; color: var(--hi); }
+    #root .bp-r { font-size: 36px; font-weight: 800; color: #ff8e7e; }
   </style>
 
   <div id="root" data-composition-id="scene-02" data-width="1080" data-height="1920">
@@ -108,92 +109,74 @@
       <div class="glow"></div>
       <div class="grid"></div>
       <svg class="stage-svg" viewBox="0 0 1080 1920" fill="none">
-        <line x1="110" y1="300" x2="110" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
-        <line x1="970" y1="300" x2="970" y2="1160" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
-        <ellipse cx="540" cy="1440" rx="760" ry="380" fill="#100f14" stroke="#c9a961" stroke-opacity="0.22" stroke-width="3" />
-        <ellipse cx="540" cy="1510" rx="640" ry="300" fill="none" stroke="#c9a961" stroke-opacity="0.14" stroke-width="2" />
+        <line x1="72" y1="180" x2="72" y2="1480" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <line x1="1008" y1="180" x2="1008" y2="1480" stroke="#c9a961" stroke-opacity="0.18" stroke-width="2" />
+        <ellipse cx="540" cy="1470" rx="860" ry="420" fill="#100f15" stroke="#c9a961" stroke-opacity="0.26" stroke-width="3" />
+        <ellipse cx="540" cy="1560" rx="720" ry="340" fill="none" stroke="#c9a961" stroke-opacity="0.16" stroke-width="2" />
       </svg>
       <div class="vig"></div>
     </div>
 
-    <div class="kicker" id="s02-kicker">Tu día a día</div>
-    <div class="head" id="s02-head">Mientras <span>cortas...</span></div>
+    <div class="kicker" id="s02-kicker" data-layout-allow-safe-zone>Tu día a día</div>
+    <div class="head" id="s02-head" data-layout-allow-safe-zone>Mientras <span>cortas...</span></div>
 
-    <!-- Animated Barber Cutting Client Hair (Inspired by Reference!) -->
     <div class="cut-stage" id="s02-stage" data-layout-ignore>
-      <svg viewBox="0 0 520 500" width="520" height="500" fill="none">
-        <!-- Floor shadow -->
-        <ellipse cx="250" cy="416" rx="200" ry="20" fill="#000" opacity="0.55" />
-
-        <!-- CLIENT IN BARBER CHAIR (Right side of illustration) -->
+      <svg viewBox="0 0 520 520" width="570" height="570" fill="none">
+        <ellipse cx="250" cy="442" rx="210" ry="22" fill="#000" opacity="0.6" />
         <g id="s02-client">
-          <!-- Chair pedestal -->
-          <rect x="332" y="346" width="24" height="62" rx="8" fill="#2c2a35" stroke="#c9a961" stroke-width="2.5" />
-          <rect x="292" y="400" width="104" height="14" rx="7" fill="#c9a961" />
-          <!-- Cape over client -->
-          <path d="M276 268 C276 234 412 234 412 268 L428 366 L260 366 Z" fill="#1b1a22" stroke="#c9a961" stroke-width="3.5" />
-          <!-- Neck collar -->
-          <rect x="318" y="232" width="52" height="16" rx="8" fill="#f7f2e7" />
-          <!-- Client Head -->
-          <circle cx="344" cy="186" r="52" fill="#e8b896" stroke="#181310" stroke-width="4" />
-          <!-- Client Hair -->
-          <path d="M294 176 C296 130 330 120 364 126 C392 132 400 152 394 176 C376 156 356 152 332 154 C312 156 302 164 294 176 Z" fill="#221c19" stroke="#120e0c" stroke-width="3" />
-          <!-- Relaxed closed happy eyes -->
-          <path d="M320 184 Q329 176 338 184" stroke="#181310" stroke-width="3.5" stroke-linecap="round" fill="none" />
-          <path d="M352 184 Q361 176 370 184" stroke="#181310" stroke-width="3.5" stroke-linecap="round" fill="none" />
-          <path d="M332 204 Q344 214 356 204" stroke="#181310" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          <rect x="332" y="366" width="24" height="66" rx="8" fill="#2c2a35" stroke="#c9a961" stroke-width="3" />
+          <rect x="290" y="424" width="108" height="16" rx="8" fill="#c9a961" />
+          <path d="M276 286 C276 250 412 250 412 286 L428 386 L260 386 Z" fill="#1b1a22" stroke="#c9a961" stroke-width="4" />
+          <rect x="318" y="248" width="52" height="18" rx="9" fill="#f7f2e7" />
+          <circle cx="344" cy="200" r="54" fill="#e8b896" stroke="#181310" stroke-width="4" />
+          <path d="M292 190 C294 142 330 132 366 138 C394 144 402 166 396 190 C378 170 358 166 332 168 C312 170 300 178 292 190 Z" fill="#221c19" stroke="#120e0c" stroke-width="3.5" />
+          <path d="M320 198 Q329 190 338 198" stroke="#181310" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path d="M352 198 Q361 190 370 198" stroke="#181310" stroke-width="4" stroke-linecap="round" fill="none" />
+          <path d="M332 220 Q344 230 356 220" stroke="#181310" stroke-width="4" stroke-linecap="round" fill="none" />
         </g>
 
-        <!-- Hair snip spark particles -->
         <g id="s02-snips" opacity="0">
-          <line x1="274" y1="138" x2="286" y2="128" stroke="#f2dfae" stroke-width="3.5" stroke-linecap="round" />
-          <line x1="296" y1="116" x2="304" y2="104" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" />
-          <circle cx="280" cy="112" r="4" fill="#f2dfae" />
+          <line x1="274" y1="150" x2="286" y2="140" stroke="#f2dfae" stroke-width="4" stroke-linecap="round" />
+          <line x1="296" y1="128" x2="304" y2="116" stroke="#c9a961" stroke-width="4" stroke-linecap="round" />
+          <circle cx="280" cy="124" r="4.5" fill="#f2dfae" />
         </g>
 
-        <!-- BARBER MASCOT (Left, actively trimming) -->
         <g id="s02-barber">
-          <!-- Legs -->
-          <rect x="108" y="346" width="24" height="52" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
-          <rect x="150" y="346" width="24" height="52" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3" />
-          <rect x="100" y="390" width="38" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
-          <rect x="144" y="390" width="38" height="16" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="2.5" />
-          <!-- Left arm resting -->
-          <path d="M90 264 C66 280 64 308 78 326" stroke="#1e1e28" stroke-width="22" stroke-linecap="round" />
-          <path d="M90 264 C66 280 64 308 78 326" stroke="#c9a961" stroke-width="3" stroke-linecap="round" fill="none" />
-          <circle cx="78" cy="326" r="13" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
-          <!-- Torso + Apron -->
-          <rect x="88" y="246" width="104" height="108" rx="28" fill="#1a1a24" stroke="#c9a961" stroke-width="4" />
-          <path d="M108 254 L172 254 L176 348 L104 348 Z" fill="#101016" stroke="#c9a961" stroke-width="3" />
-          <rect x="118" y="294" width="44" height="32" rx="8" fill="#1b1922" stroke="#f2dfae" stroke-width="2.5" />
-          <text x="140" y="318" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="24">K</text>
-          <!-- Right Arm holding GOLDEN CLIPPER -->
+          <rect x="108" y="366" width="24" height="56" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3.5" />
+          <rect x="150" y="366" width="24" height="56" rx="10" fill="#181820" stroke="#c9a961" stroke-width="3.5" />
+          <rect x="100" y="414" width="38" height="18" rx="9" fill="#0d0d12" stroke="#c9a961" stroke-width="3" />
+          <rect x="144" y="414" width="38" height="18" rx="9" fill="#0d0d12" stroke="#c9a961" stroke-width="3" />
+          <path d="M90 282 C66 298 64 328 78 348" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+          <path d="M90 282 C66 298 64 328 78 348" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+          <circle cx="78" cy="348" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3.5" />
+          <rect x="88" y="264" width="104" height="112" rx="28" fill="#1a1a24" stroke="#c9a961" stroke-width="4" />
+          <path d="M108 272 L172 272 L176 370 L104 370 Z" fill="#101016" stroke="#c9a961" stroke-width="3" />
+          <rect x="118" y="314" width="44" height="34" rx="8" fill="#1b1922" stroke="#f2dfae" stroke-width="2.8" />
+          <text x="140" y="340" text-anchor="middle" fill="#f2dfae" font-family="Bebas Neue, sans-serif" font-size="26">K</text>
           <g id="s02-arm-cut">
-            <path d="M192 260 C226 246 254 218 272 190" stroke="#1e1e28" stroke-width="22" stroke-linecap="round" />
-            <path d="M192 260 C226 246 254 218 272 190" stroke="#c9a961" stroke-width="3" stroke-linecap="round" fill="none" />
-            <circle cx="272" cy="190" r="13" fill="#f1c7a5" stroke="#1b1512" stroke-width="3" />
-            <!-- Gold Barber Clipper -->
-            <rect x="266" y="144" width="28" height="46" rx="8" fill="#23222d" stroke="#f2dfae" stroke-width="3" />
-            <rect x="269" y="136" width="22" height="10" rx="3" fill="#c9a961" />
-            <circle cx="280" cy="166" r="4" fill="#c9a961" />
+            <path d="M192 278 C226 264 254 234 272 204" stroke="#1e1e28" stroke-width="24" stroke-linecap="round" />
+            <path d="M192 278 C226 264 254 234 272 204" stroke="#c9a961" stroke-width="3.5" stroke-linecap="round" fill="none" />
+            <circle cx="272" cy="204" r="14" fill="#f1c7a5" stroke="#1b1512" stroke-width="3.5" />
+            <rect x="266" y="156" width="30" height="48" rx="8" fill="#23222d" stroke="#f2dfae" stroke-width="3" />
+            <rect x="270" y="148" width="22" height="10" rx="3" fill="#c9a961" />
+            <circle cx="281" cy="180" r="4.5" fill="#c9a961" />
           </g>
-          <!-- Head focused on client -->
           <g id="s02-head-g">
-            <circle cx="140" cy="188" r="56" fill="#f1c7a5" stroke="#1a1512" stroke-width="4" />
-            <path d="M84 178 C84 130 120 116 158 120 C190 124 200 148 196 178 C182 156 164 150 138 152 C114 154 98 164 84 178 Z" fill="#231c18" stroke="#120e0c" stroke-width="3" />
-            <circle cx="126" cy="186" r="6" fill="#141110" />
-            <circle cx="164" cy="186" r="6" fill="#141110" />
-            <circle cx="128" cy="184" r="2" fill="#fff" />
-            <circle cx="166" cy="184" r="2" fill="#fff" />
-            <path d="M114 172 Q126 167 136 172" stroke="#231c18" stroke-width="3.8" stroke-linecap="round" />
-            <path d="M152 172 Q164 167 176 172" stroke="#231c18" stroke-width="3.8" stroke-linecap="round" />
-            <path d="M130 208 Q144 218 158 208" stroke="#1a1512" stroke-width="3.8" stroke-linecap="round" fill="none" />
+            <circle cx="140" cy="202" r="58" fill="#f1c7a5" stroke="#1a1512" stroke-width="4" />
+            <path d="M82 192 C82 142 120 128 158 132 C192 136 202 162 198 192 C184 170 164 162 138 164 C114 166 96 176 82 192 Z" fill="#231c18" stroke="#120e0c" stroke-width="3.5" />
+            <circle cx="126" cy="200" r="6.5" fill="#141110" />
+            <circle cx="164" cy="200" r="6.5" fill="#141110" />
+            <circle cx="128" cy="198" r="2.2" fill="#fff" />
+            <circle cx="166" cy="198" r="2.2" fill="#fff" />
+            <path d="M114 184 Q126 179 136 184" stroke="#231c18" stroke-width="4" stroke-linecap="round" />
+            <path d="M152 184 Q164 179 176 184" stroke="#231c18" stroke-width="4" stroke-linecap="round" />
+            <path d="M130 222 Q144 234 158 222" stroke="#1a1512" stroke-width="4" stroke-linecap="round" fill="none" />
           </g>
         </g>
       </svg>
     </div>
 
-    <div class="notif-stack" id="s02-notifs">
+    <div class="notif-stack" id="s02-notifs" data-layout-allow-safe-zone>
       <div class="notif-header" id="s02-nh">
         <span class="nh-txt">WhatsApp</span>
         <span class="nh-badge" id="s02-badge">3</span>
@@ -212,7 +195,7 @@
       </div>
     </div>
 
-    <div class="busy-pill" id="s02-pill">
+    <div class="busy-pill" id="s02-pill" data-layout-allow-safe-zone>
       <span class="bp-l">Manos ocupadas</span>
       <span class="bp-r">3 mensajes sin leer</span>
     </div>
@@ -227,8 +210,7 @@
       tl.fromTo("#s02-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.1);
       tl.fromTo("#s02-stage", { opacity: 0, x: -26 }, { opacity: 1, x: 0, duration: 0.46, ease: "power3.out" }, 0.08);
 
-      // Barber cutting motion (4 smooth strokes)
-      tl.fromTo("#s02-arm-cut", { rotation: -6, transformOrigin: "192px 260px" }, { rotation: 10, duration: 0.45, ease: "sine.inOut" }, 0.4);
+      tl.fromTo("#s02-arm-cut", { rotation: -6, transformOrigin: "192px 278px" }, { rotation: 10, duration: 0.45, ease: "sine.inOut" }, 0.4);
       tl.to("#s02-arm-cut", { rotation: -8, duration: 0.45, ease: "sine.inOut" }, 0.85);
       tl.to("#s02-arm-cut", { rotation: 10, duration: 0.45, ease: "sine.inOut" }, 1.3);
       tl.to("#s02-arm-cut", { rotation: -6, duration: 0.45, ease: "sine.inOut" }, 1.75);
@@ -237,25 +219,21 @@
       tl.to("#s02-arm-cut", { rotation: 8, duration: 0.5, ease: "sine.inOut" }, 3.2);
       tl.to("#s02-arm-cut", { rotation: 0, duration: 0.45, ease: "sine.out" }, 3.7);
 
-      // Snip sparks pulse while cutting
-      tl.fromTo("#s02-snips", { opacity: 0, scale: 0.6, transformOrigin: "290px 124px" }, { opacity: 1, scale: 1.1, duration: 0.25, ease: "power2.out" }, 0.7);
+      tl.fromTo("#s02-snips", { opacity: 0, scale: 0.6, transformOrigin: "290px 136px" }, { opacity: 1, scale: 1.1, duration: 0.25, ease: "power2.out" }, 0.7);
       tl.to("#s02-snips", { opacity: 0, duration: 0.25 }, 0.95);
       tl.fromTo("#s02-snips", { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1.15, duration: 0.25, ease: "power2.out", immediateRender: false }, 1.55);
       tl.to("#s02-snips", { opacity: 0, duration: 0.25 }, 1.8);
 
-      // 1.90s ("hay personas intentando reservar una cita contigo"): messages stack up!
       tl.fromTo("#s02-nh", { opacity: 0, x: 36, scale: 0.92 }, { opacity: 1, x: 0, scale: 1, duration: 0.34, ease: "back.out(1.6)" }, 1.88);
       tl.fromTo("#s02-m1", { opacity: 0, x: 46, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 2.15);
       tl.fromTo("#s02-m2", { opacity: 0, x: 46, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 2.75);
-      tl.fromTo("#s02-m3", { opacity: 0, x: 46, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 3.35);
+      tl.fromTo("#s02-m3", { opacity: 0, x: 46, scale: 0.94 }, { opacity: 1, x: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 3.20);
 
-      // Badge pulse
       tl.fromTo("#s02-badge", { scale: 1 }, { scale: 1.22, duration: 0.16, ease: "power2.out" }, 2.75);
       tl.to("#s02-badge", { scale: 1, duration: 0.22, ease: "power2.in" }, 2.91);
-      tl.to("#s02-badge", { scale: 1.26, duration: 0.16, ease: "power2.out" }, 3.35);
-      tl.to("#s02-badge", { scale: 1, duration: 0.22, ease: "power2.in" }, 3.51);
+      tl.to("#s02-badge", { scale: 1.26, duration: 0.16, ease: "power2.out" }, 3.20);
+      tl.to("#s02-badge", { scale: 1, duration: 0.22, ease: "power2.in" }, 3.36);
 
-      // Bottom summary bar
       tl.fromTo("#s02-pill", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.38, ease: "power3.out" }, 2.78);
 
       tl.fromTo(".atmo", { scale: 1 }, { scale: 1.025, duration: 4.96, ease: "none" }, 0);

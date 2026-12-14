@@ -28,90 +28,91 @@
     #root, #root * { box-sizing: border-box; }
     #root .atmo { position: absolute; inset: 0; }
     #root .glow {
-      position: absolute; width: 980px; height: 980px; top: -220px; left: 50%; margin-left: -490px;
-      border-radius: 50%; /* smooth radial glow */
-      background: radial-gradient(circle, rgba(201,169,97,0.3), rgba(201,169,97,0) 68%);
+      position: absolute; width: 1240px; height: 1240px; top: -180px; left: 50%; margin-left: -620px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.34) 0%, rgba(201,169,97,0.12) 40%, rgba(201,169,97,0) 70%);
     }
     #root .grid {
       position: absolute; inset: 0;
       background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
       background-size: 108px 108px;
-      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 44%, #000 22%, transparent 78%);
     }
     #root .vig {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 36%, rgba(0,0,0,0.76) 100%);
+      background: radial-gradient(circle at 50% 46%, transparent 38%, rgba(0,0,0,0.78) 100%);
     }
 
     #root .kicker {
-      position: absolute; top: 298px; left: 124px; width: 640px;
-      font-size: 28px; font-weight: 700; letter-spacing: 0.22em;
+      position: absolute; top: 204px; left: 90px; width: 900px; text-align: center;
+      font-size: 32px; font-weight: 700; letter-spacing: 0.24em;
       text-transform: uppercase; color: var(--gold); opacity: 0;
     }
     #root .head {
-      position: absolute; top: 342px; left: 124px; width: 720px;
-      font-family: "Bebas Neue", sans-serif; font-size: 96px; line-height: 0.9;
+      position: absolute; top: 262px; left: 60px; width: 960px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 124px; line-height: 0.9;
       text-transform: uppercase; color: var(--cream); opacity: 0;
     }
     #root .head span { color: var(--hi); }
 
-    /* Dashboard Container: left=124, width=640 => right=764 <= 780 safe! */
+    /* Full-width centered Owner Dashboard */
     #root .dash {
-      position: absolute; left: 124px; top: 462px; width: 640px;
-      display: flex; flex-direction: column; gap: 18px;
+      position: absolute; left: 90px; top: 438px; width: 900px;
+      display: flex; flex-direction: column; gap: 28px;
     }
-    #root .kpi-row { display: flex; gap: 18px; }
+    #root .kpi-row { display: flex; gap: 26px; }
     #root .kpi {
-      flex: 1; height: 174px; border-radius: 26px; padding: 20px 22px;
-      background: linear-gradient(166deg, rgba(24,24,31,0.98), rgba(12,12,16,0.98));
-      border: 1.5px solid rgba(201,169,97,0.34);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.58);
+      flex: 1; height: 244px; border-radius: 34px; padding: 28px 32px;
+      background: linear-gradient(166deg, rgba(24,24,32,0.98), rgba(12,12,16,0.98));
+      border: 2px solid rgba(201,169,97,0.38);
+      box-shadow: 0 28px 70px rgba(0,0,0,0.62);
       display: flex; flex-direction: column; justify-content: space-between;
       opacity: 0;
     }
-    #root .kpi-lbl { font-size: 28px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
-    #root .kpi-val { font-family: "Bebas Neue", sans-serif; font-size: 74px; line-height: 0.88; color: var(--cream); }
-    #root .kpi-sub { font-size: 28px; font-weight: 600; color: var(--wa); }
+    #root .kpi-lbl { font-size: 32px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+    #root .kpi-val { font-family: "Bebas Neue", sans-serif; font-size: 108px; line-height: 0.86; color: var(--cream); }
+    #root .kpi-sub { font-size: 32px; font-weight: 600; color: var(--wa); }
 
     #root .rev-card {
-      height: 244px; border-radius: 26px; padding: 22px 24px;
-      background: linear-gradient(166deg, rgba(26,24,20,0.98), rgba(12,12,16,0.98));
-      border: 1.5px solid rgba(201,169,97,0.5);
-      box-shadow: 0 28px 66px rgba(0,0,0,0.62), 0 0 42px rgba(201,169,97,0.14);
+      height: 364px; border-radius: 34px; padding: 32px 36px;
+      background: linear-gradient(166deg, rgba(28,25,20,0.98), rgba(12,12,16,0.98));
+      border: 2px solid rgba(201,169,97,0.56);
+      box-shadow: 0 34px 80px rgba(0,0,0,0.68), 0 0 54px rgba(201,169,97,0.18);
       display: flex; flex-direction: column; justify-content: space-between;
       opacity: 0;
     }
     #root .rev-top { display: flex; align-items: baseline; justify-content: space-between; }
-    #root .rev-lbl { font-size: 28px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+    #root .rev-lbl { font-size: 32px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
     #root .rev-num {
-      font-family: "Bebas Neue", sans-serif; font-size: 76px; line-height: 0.88;
+      font-family: "Bebas Neue", sans-serif; font-size: 108px; line-height: 0.86;
       background: linear-gradient(174deg, #fdf6e2 8%, #c9a961 62%, #8a7340 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
     #root .bars {
-      height: 112px; display: flex; align-items: flex-end; gap: 14px; padding-top: 8px;
+      height: 176px; display: flex; align-items: flex-end; gap: 20px; padding-top: 12px;
     }
     #root .bar {
-      flex: 1; border-radius: 10px 10px 4px 4px;
+      flex: 1; border-radius: 14px 14px 6px 6px;
       background: linear-gradient(180deg, #f2dfae, #c9a961 55%, #6e5a2f);
       transform-origin: bottom center;
     }
 
     #root .one-place {
-      height: 86px; border-radius: 22px; padding: 0 24px;
-      background: linear-gradient(120deg, rgba(201,169,97,0.22), rgba(201,169,97,0.08));
+      height: 120px; border-radius: 28px; padding: 0 36px;
+      background: linear-gradient(120deg, rgba(201,169,97,0.24), rgba(201,169,97,0.08));
       border: 2px solid var(--gold);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.55);
       display: flex; align-items: center; justify-content: space-between;
       opacity: 0;
     }
     #root .op-txt {
-      font-family: "Bebas Neue", sans-serif; font-size: 48px; line-height: 1;
+      font-family: "Bebas Neue", sans-serif; font-size: 66px; line-height: 1;
       letter-spacing: 0.04em; color: var(--hi);
     }
     #root .op-logo {
-      width: 52px; height: 52px; border-radius: 14px;
-      border: 1.5px solid var(--gold); object-fit: cover;
+      width: 72px; height: 72px; border-radius: 18px;
+      border: 2px solid var(--gold); object-fit: cover;
     }
   </style>
 
@@ -122,10 +123,10 @@
       <div class="vig"></div>
     </div>
 
-    <div class="kicker" id="s07-kicker">Panel de dueño</div>
-    <div class="head" id="s07-head">Tú tienes el <span>control</span></div>
+    <div class="kicker" id="s07-kicker" data-layout-allow-safe-zone>Panel de dueño</div>
+    <div class="head" id="s07-head" data-layout-allow-safe-zone>Tú tienes el <span>control</span></div>
 
-    <div class="dash" id="s07-dash">
+    <div class="dash" id="s07-dash" data-layout-allow-safe-zone>
       <div class="kpi-row">
         <div class="kpi" id="s07-citas">
           <span class="kpi-lbl">Citas hoy</span>
@@ -169,17 +170,11 @@
       tl.fromTo("#s07-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.04);
       tl.fromTo("#s07-head", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.4, ease: "expo.out" }, 0.1);
 
-      // Synced to exact words:
-      // "tus citas" -> 34.48 - 33.52 = 0.96s
-      tl.fromTo("#s07-citas", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 0.85);
-      // "tus clientes" -> 35.28 - 33.52 = 1.76s
-      tl.fromTo("#s07-clientes", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 1.65);
-      // "y los ingresos de tu negocio" -> 36.32 - 33.52 = 2.80s
-      tl.fromTo("#s07-rev", { opacity: 0, y: 30, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "back.out(1.4)" }, 2.65);
+      tl.fromTo("#s07-citas", { opacity: 0, y: 28, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 0.85);
+      tl.fromTo("#s07-clientes", { opacity: 0, y: 28, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.42, ease: "back.out(1.6)" }, 1.65);
+      tl.fromTo("#s07-rev", { opacity: 0, y: 32, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "back.out(1.4)" }, 2.65);
       tl.fromTo("#s07-b1, #s07-b2, #s07-b3, #s07-b4, #s07-b5, #s07-b6", { scaleY: 0 }, { scaleY: 1, duration: 0.55, stagger: 0.07, ease: "expo.out" }, 2.85);
-
-      // "desde un solo lugar" -> 37.76 - 33.52 = 4.24s
-      tl.fromTo("#s07-one", { opacity: 0, y: 24, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 4.10);
+      tl.fromTo("#s07-one", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.6)" }, 4.10);
 
       tl.fromTo(".atmo", { scale: 1 }, { scale: 1.03, duration: 5.84, ease: "none" }, 0);
       tl.to("#s07-kicker, #s07-head, #s07-dash", { opacity: 0, y: -18, duration: 0.24, ease: "power2.in" }, 5.56);

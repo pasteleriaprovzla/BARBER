@@ -96,7 +96,7 @@ for (let i = 0; i < groups.length; i++) {
 
   const id = `cap-${String(i + 1).padStart(2, "0")}`;
   blocks.push(
-    `      <div id="${id}" class="cap clip" data-start="${start.toFixed(2)}" data-duration="${(end - start).toFixed(2)}">\n` +
+    `      <div id="${id}" class="cap clip" data-start="${start.toFixed(2)}" data-duration="${(end - start).toFixed(2)}" data-layout-allow-safe-zone>\n` +
       `        <span class="cap-txt">${html}</span>\n` +
       `      </div>`,
   );
@@ -117,20 +117,20 @@ const out = `<template>
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      padding: 0 300px 688px 120px;
+      padding: 0 90px 390px 90px;
       overflow: visible;
       opacity: 0;
       z-index: 70;
     }
     #root .cap-txt {
       display: inline-block;
-      max-width: 660px;
-      padding: 14px 28px 18px;
-      border-radius: 20px;
-      background: rgba(7, 7, 10, 0.66);
-      border: 1px solid rgba(201, 169, 97, 0.22);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5);
-      font-size: 48px;
+      max-width: 880px;
+      padding: 18px 36px 22px;
+      border-radius: 24px;
+      background: rgba(7, 7, 10, 0.74);
+      border: 1.5px solid rgba(201, 169, 97, 0.28);
+      box-shadow: 0 22px 58px rgba(0, 0, 0, 0.58);
+      font-size: 56px;
       line-height: 1.16;
       font-weight: 600;
       letter-spacing: -0.005em;

@@ -27,65 +27,65 @@
     #root, #root * { box-sizing: border-box; }
     #root .atmo { position: absolute; inset: 0; }
     #root .glow {
-      position: absolute; width: 1060px; height: 1060px; top: 80px; left: 50%; margin-left: -530px;
-      border-radius: 50%; /* smooth radial glow */
-      background: radial-gradient(circle, rgba(201,169,97,0.42), rgba(201,169,97,0) 64%);
+      position: absolute; width: 1320px; height: 1320px; top: 80px; left: 50%; margin-left: -660px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.44) 0%, rgba(201,169,97,0.14) 38%, rgba(201,169,97,0) 68%);
     }
     #root .grid {
       position: absolute; inset: 0;
       background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px),
         linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
       background-size: 108px 108px;
-      mask-image: radial-gradient(circle at 50% 42%, #000 18%, transparent 72%);
+      mask-image: radial-gradient(circle at 50% 44%, #000 22%, transparent 78%);
     }
     #root .vig {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 42%, transparent 34%, rgba(0,0,0,0.8) 100%);
+      background: radial-gradient(circle at 50% 46%, transparent 34%, rgba(0,0,0,0.82) 100%);
     }
     #root .burst {
       position: absolute; inset: 0;
-      background: radial-gradient(circle at 50% 40%, rgba(242,223,174,0.58), rgba(201,169,97,0) 56%);
+      background: radial-gradient(circle at 50% 44%, rgba(242,223,174,0.62), rgba(201,169,97,0) 58%);
       opacity: 0;
     }
 
     #root .kicker {
-      position: absolute; top: 320px; left: 124px; width: 640px;
-      font-size: 30px; font-weight: 700; letter-spacing: 0.24em;
+      position: absolute; top: 316px; left: 90px; width: 900px; text-align: center;
+      font-size: 36px; font-weight: 700; letter-spacing: 0.26em;
       text-transform: uppercase; color: var(--gold); opacity: 0;
     }
     #root .pre {
-      position: absolute; top: 382px; left: 124px; width: 650px;
-      font-family: "Bebas Neue", sans-serif; font-size: 108px; line-height: 0.88;
+      position: absolute; top: 392px; left: 60px; width: 960px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 142px; line-height: 0.88;
       text-transform: uppercase; color: var(--cream); opacity: 0;
     }
     #root .gratis {
-      position: absolute; top: 492px; left: 136px; width: 700px;
-      transform-origin: left center;
-      font-family: "Bebas Neue", sans-serif; font-size: 262px; line-height: 0.84;
-      letter-spacing: 0.01em; text-transform: uppercase;
+      position: absolute; top: 540px; left: 60px; width: 960px; text-align: center;
+      transform-origin: center center;
+      font-family: "Bebas Neue", sans-serif; font-size: 356px; line-height: 0.84;
+      letter-spacing: 0.015em; text-transform: uppercase;
       background: linear-gradient(174deg, #fff9ea 4%, #f2dfae 36%, #c9a961 72%, #8a7340 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       opacity: 0;
     }
     #root .rule {
-      position: absolute; top: 754px; left: 124px; width: 620px; height: 4px;
-      background: linear-gradient(90deg, var(--hi), var(--gold), rgba(201,169,97,0));
-      transform-origin: left center; opacity: 0;
+      position: absolute; top: 906px; left: 140px; width: 800px; height: 4px;
+      background: linear-gradient(90deg, rgba(201,169,97,0), var(--hi) 35%, var(--gold) 65%, rgba(201,169,97,0));
+      transform-origin: center center; opacity: 0;
     }
 
-    /* Trust pills (below y=840 -> left=124, width=640 => right=764 <= 780 safe!) */
     #root .pills {
-      position: absolute; top: 806px; left: 124px; width: 640px;
-      display: flex; gap: 16px;
+      position: absolute; top: 978px; left: 90px; width: 900px;
+      display: flex; gap: 24px;
     }
     #root .pill {
-      flex: 1; height: 84px; border-radius: 20px;
-      background: rgba(20,20,26,0.95); border: 1.5px solid rgba(201,169,97,0.45);
-      display: flex; align-items: center; justify-content: center; gap: 10px;
-      font-size: 30px; font-weight: 700; color: var(--cream);
+      flex: 1; height: 118px; border-radius: 28px;
+      background: rgba(20,20,28,0.96); border: 2px solid rgba(201,169,97,0.52);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.62);
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      font-size: 40px; font-weight: 700; color: var(--cream);
       opacity: 0;
     }
-    #root .pill b { color: var(--wa); font-size: 32px; }
+    #root .pill b { color: var(--wa); font-size: 44px; }
   </style>
 
   <div id="root" data-composition-id="scene-09" data-width="1080" data-height="1920">
@@ -96,12 +96,12 @@
     </div>
     <div class="burst" id="s09-burst" data-layout-ignore></div>
 
-    <div class="kicker" id="s09-kicker">Y lo mejor de todo</div>
-    <div class="pre" id="s09-pre">Puedes empezar</div>
-    <div class="gratis" id="s09-gratis">GRATIS</div>
+    <div class="kicker" id="s09-kicker" data-layout-allow-safe-zone>Y lo mejor de todo</div>
+    <div class="pre" id="s09-pre" data-layout-allow-safe-zone>Puedes empezar</div>
+    <div class="gratis" id="s09-gratis" data-layout-allow-safe-zone>GRATIS</div>
     <div class="rule" id="s09-rule" data-layout-ignore></div>
 
-    <div class="pills" id="s09-pills">
+    <div class="pills" id="s09-pills" data-layout-allow-safe-zone>
       <div class="pill" id="s09-p1"><b>✓</b> Sin tarjeta</div>
       <div class="pill" id="s09-p2"><b>✓</b> En minutos</div>
     </div>
@@ -115,14 +115,13 @@
       tl.fromTo("#s09-kicker", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.04);
       tl.fromTo("#s09-pre", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.44, ease: "expo.out" }, 0.55);
 
-      // Right on "empezar gratis" (45.04 - 43.20 = 1.84s; slam slightly ahead at 1.68s)
-      tl.fromTo("#s09-burst", { opacity: 0 }, { opacity: 0.85, duration: 0.14, ease: "power2.out" }, 1.66);
+      tl.fromTo("#s09-burst", { opacity: 0 }, { opacity: 0.88, duration: 0.14, ease: "power2.out" }, 1.66);
       tl.to("#s09-burst", { opacity: 0, duration: 0.65, ease: "power2.in" }, 1.80);
-      tl.fromTo("#s09-gratis", { opacity: 0, scale: 0.72, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(1.8)" }, 1.68);
+      tl.fromTo("#s09-gratis", { opacity: 0, scale: 0.72, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.42, ease: "back.out(1.7)" }, 1.68);
       tl.fromTo("#s09-rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.45, ease: "expo.out" }, 1.92);
 
-      tl.fromTo("#s09-p1", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.08);
-      tl.fromTo("#s09-p2", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.24);
+      tl.fromTo("#s09-p1", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.08);
+      tl.fromTo("#s09-p2", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.36, ease: "power3.out" }, 2.24);
 
       tl.fromTo(".atmo", { scale: 1 }, { scale: 1.03, duration: 3.36, ease: "none" }, 0);
       tl.to("#s09-kicker, #s09-pre, #s09-gratis, #s09-rule, #s09-pills", { opacity: 0, y: -18, duration: 0.22, ease: "power2.in" }, 3.10);
