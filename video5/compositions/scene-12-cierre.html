@@ -1,0 +1,199 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    @font-face { font-family: "Syncopate"; src: url("assets/fonts/syncopate-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --loss: #e2533f; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1320px; height: 1120px; top: -200px; left: 50%; margin-left: -660px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.34) 0%, rgba(201,169,97,0.10) 42%, rgba(201,169,97,0) 72%);
+    }
+    #root .halo {
+      position: absolute; left: -120px; top: 730px; width: 680px; height: 680px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.42) 0%, rgba(201,169,97,0.13) 46%, rgba(201,169,97,0) 72%);
+    }
+    #root .halo-ring {
+      position: absolute; left: -4px; top: 822px; width: 420px; height: 420px; border-radius: 50%;
+      border: 2px dashed rgba(201,169,97,0.3);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 55% 42%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 55% 42%, transparent 36%, rgba(0,0,0,0.86) 100%); }
+
+    /* ---- Parte A ---- */
+    #root .a-kicker {
+      position: absolute; left: 424px; top: 306px; display: flex; align-items: center; gap: 14px;
+      font-size: 28px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .a-kicker i { width: 28px; height: 2px; background: rgba(201,169,97,0.8); }
+    #root .oc-wrap { position: absolute; left: 416px; top: 348px; width: 620px; }
+    #root .ocupado {
+      font-family: "Bebas Neue", sans-serif; font-size: 158px; line-height: 0.84; letter-spacing: 0.03em; color: var(--cream);
+      text-shadow: 0 20px 50px rgba(0,0,0,0.55); opacity: 0; white-space: nowrap;
+    }
+    #root .strike {
+      position: absolute; left: 2px; top: 54%; width: 500px; height: 14px; border-radius: 7px; background: var(--loss);
+      box-shadow: 0 0 24px rgba(226,83,63,0.65); transform: rotate(-2deg); transform-origin: left center; opacity: 0;
+    }
+    #root .razon {
+      position: absolute; left: 424px; top: 532px; width: 600px;
+      font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 60px; line-height: 1.04;
+      color: var(--hi); opacity: 0; text-shadow: 0 12px 32px rgba(0,0,0,0.5); white-space: nowrap;
+    }
+    #root .ult {
+      position: absolute; left: 424px; top: 634px; width: 590px;
+      font-size: 38px; font-weight: 700; line-height: 1.22; color: rgba(247,242,231,0.9); letter-spacing: -0.01em; opacity: 0;
+    }
+    #root .ult span { color: #ff9c86; }
+
+    /* ---- Parte B ---- */
+    #root .b1 {
+      position: absolute; left: 416px; top: 332px; width: 620px;
+      font-family: "Bebas Neue", sans-serif; font-size: 140px; line-height: 0.86; letter-spacing: 0.03em;
+      color: var(--cream); text-shadow: 0 18px 46px rgba(0,0,0,0.55); opacity: 0; white-space: nowrap;
+    }
+    #root .b2 {
+      position: absolute; left: 416px; top: 458px; width: 620px;
+      font-family: "Bebas Neue", sans-serif; font-size: 140px; line-height: 0.86; letter-spacing: 0.01em;
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 34px rgba(201,169,97,0.26)); opacity: 0; white-space: nowrap;
+    }
+    #root .sep {
+      position: absolute; left: 424px; top: 608px; width: 520px; height: 3px;
+      background: linear-gradient(90deg, rgba(201,169,97,0.85), rgba(201,169,97,0.1)); transform-origin: left center; opacity: 0;
+    }
+    #root .b3 {
+      position: absolute; left: 424px; top: 626px; width: 600px;
+      font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 50px; line-height: 1.04;
+      color: var(--hi); opacity: 0; white-space: nowrap; text-shadow: 0 12px 32px rgba(0,0,0,0.5);
+    }
+    #root .b4 {
+      position: absolute; left: 416px; top: 700px; width: 620px;
+      font-family: "Bebas Neue", sans-serif; font-size: 112px; line-height: 0.86; letter-spacing: 0.01em;
+      color: var(--cream); text-shadow: 0 18px 46px rgba(0,0,0,0.55); opacity: 0; white-space: nowrap;
+    }
+    #root .b4 em {
+      font-style: normal;
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    #root .brand { position: absolute; left: 416px; top: 858px; display: flex; align-items: center; gap: 16px; opacity: 0; }
+    #root .brand img {
+      width: 82px; height: 82px; border-radius: 22px; object-fit: cover;
+      border: 2px solid rgba(201,169,97,0.75); box-shadow: 0 16px 36px rgba(0,0,0,0.55), 0 0 34px rgba(201,169,97,0.25);
+    }
+    #root .brand .wm {
+      font-family: "Syncopate", sans-serif; font-weight: 700; font-size: 46px; letter-spacing: 0.16em; color: var(--hi);
+    }
+    #root .pill {
+      position: absolute; left: 424px; top: 952px; width: 320px; padding: 14px 22px 14px 14px; border-radius: 22px;
+      background: rgba(201,169,97,0.13); border: 1.5px solid rgba(201,169,97,0.55);
+      display: flex; align-items: center; gap: 12px; opacity: 0;
+    }
+    #root .pill .wa {
+      flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--wa); display: flex; align-items: center; justify-content: center;
+    }
+    #root .pill .t { font-size: 30px; font-weight: 700; line-height: 1.14; color: var(--cream); white-space: normal; }
+    #root .pill .t b { color: var(--hi); font-weight: 800; }
+
+    #root .spark { position: absolute; border-radius: 50%; background: var(--hi); opacity: 0; }
+    #root .sp1 { left: 992px; top: 720px; width: 12px; height: 12px; }
+    #root .sp2 { left: 404px; top: 782px; width: 10px; height: 10px; }
+    #root .sp3 { left: 958px; top: 838px; width: 8px; height: 8px; }
+  </style>
+
+  <div id="root" data-composition-id="scene-12" data-width="1080" data-height="1920">
+    <div class="atmo" id="s12-atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+    <div class="halo" id="s12-halo" data-layout-ignore></div>
+    <div class="halo-ring" id="s12-ring" data-layout-ignore></div>
+
+    <!-- Parte A: que estar ocupado no sea la razon -->
+    <div class="a-kicker" id="s12-ak"><i></i>Que estar ocupado...</div>
+    <div class="oc-wrap">
+      <div class="ocupado" id="s12-ocupado" data-layout-allow-occlusion>OCUPADO</div>
+      <div class="strike" id="s12-strike"></div>
+    </div>
+    <div class="razon" id="s12-razon">no sea la razón</div>
+    <div class="ult" id="s12-ult">para que alguien elija<br /><span>otra barbería.</span></div>
+
+    <!-- Parte B: tu haces el corte, tu cliente hace la reserva -->
+    <div class="b1" id="s12-b1">TÚ HACES</div>
+    <div class="b2" id="s12-b2">EL CORTE.</div>
+    <div class="sep" id="s12-sep" data-layout-ignore></div>
+    <div class="b3" id="s12-b3">tu cliente hace</div>
+    <div class="b4" id="s12-b4">LA <em>RESERVA.</em></div>
+
+    <div class="brand" id="s12-brand">
+      <img src="assets/img/kamay-logo.png" alt="KAMAY" data-layout-ignore />
+      <span class="wm">KAMAY</span>
+    </div>
+    <div class="pill" id="s12-pill">
+      <span class="wa">
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z" fill="#ffffff"/></svg>
+      </span>
+      <span class="t">Escríbenos<br />la palabra<br /><b>«agenda»</b></span>
+    </div>
+
+    <div class="spark sp1" id="s12-sp1" data-layout-ignore></div>
+    <div class="spark sp2" id="s12-sp2" data-layout-ignore></div>
+    <div class="spark sp3" id="s12-sp3" data-layout-ignore></div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // ambiente
+      tl.fromTo("#s12-ring", { rotation: 0, opacity: 0 }, { rotation: 50, opacity: 1, duration: 7.4, ease: "power1.out" }, 0.1);
+      tl.fromTo("#s12-halo", { opacity: 0.5, scale: 0.92 }, { opacity: 1, scale: 1.06, duration: 3.6, ease: "sine.inOut" }, 0.2);
+      tl.fromTo("#s12-atmo", { scale: 1 }, { scale: 1.03, duration: 7.63, ease: "none" }, 0);
+
+      // Parte A
+      tl.fromTo("#s12-ak", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s12-ocupado", { opacity: 0, scale: 1.18, y: 24 }, { opacity: 1, scale: 1, y: 0, duration: 0.36, ease: "expo.out" }, 0.2);
+      tl.fromTo("#s12-strike", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.26, ease: "power3.out" }, 0.92);
+      tl.to("#s12-ocupado", { opacity: 0.5, duration: 0.24, ease: "power2.out" }, 1.12);
+      tl.fromTo("#s12-razon", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 1.52);
+      tl.fromTo("#s12-ult", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 2.04);
+
+      tl.to("#s12-ak, #s12-ocupado, #s12-strike, #s12-razon, #s12-ult", { opacity: 0, y: -28, duration: 0.24, ease: "power2.in" }, 3.86);
+
+      // Parte B
+      tl.fromTo("#s12-b1", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 4.3);
+      tl.fromTo("#s12-b2", { opacity: 0, y: 36 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 4.44);
+      tl.fromTo("#s12-sep", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.32, ease: "power3.inOut" }, 4.9);
+      tl.fromTo("#s12-b3", { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.32, ease: "power3.out" }, 5.18);
+      tl.fromTo("#s12-b4", { opacity: 0, y: 30, scale: 1.07 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "expo.out" }, 5.3);
+      tl.fromTo("#s12-brand", { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.6)" }, 5.36);
+      tl.fromTo("#s12-pill", { opacity: 0, y: 16, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.7)" }, 5.44);
+
+      tl.fromTo("#s12-sp1", { opacity: 0, scale: 0.2, y: 0 }, { opacity: 1, scale: 1, y: -26, duration: 0.3, ease: "power2.out" }, 5.35);
+      tl.to("#s12-sp1", { opacity: 0, duration: 0.2, ease: "power2.in" }, 5.65);
+      tl.fromTo("#s12-sp2", { opacity: 0, scale: 0.2, y: 0 }, { opacity: 1, scale: 1, y: -20, duration: 0.28, ease: "power2.out" }, 5.43);
+      tl.to("#s12-sp2", { opacity: 0, duration: 0.18, ease: "power2.in" }, 5.71);
+      tl.fromTo("#s12-sp3", { opacity: 0, scale: 0.2, y: 0 }, { opacity: 1, scale: 1, y: -16, duration: 0.26, ease: "power2.out" }, 5.51);
+      tl.to("#s12-sp3", { opacity: 0, duration: 0.18, ease: "power2.in" }, 5.77);
+
+      tl.fromTo("#s12-pill .wa", { scale: 1 }, { scale: 1.1, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, 6.5);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-12"] = tl;
+    })();
+  </script>
+</template>

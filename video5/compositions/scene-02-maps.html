@@ -1,0 +1,307 @@
+<template>
+  <style>
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1400px; height: 1000px; top: -220px; left: 50%; margin-left: -700px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.28) 0%, rgba(201,169,97,0.08) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 50% 46%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, transparent 42%, rgba(0,0,0,0.8) 100%); }
+
+    #root .screen {
+      position: absolute; left: 60px; top: 272px; width: 960px; height: 1064px; border-radius: 48px; overflow: hidden;
+      background: #e9e6df; box-shadow: 0 44px 96px rgba(0,0,0,0.66), 0 0 0 2px rgba(201,169,97,0.4), 0 0 70px rgba(201,169,97,0.16);
+    }
+    #root .map { position: absolute; left: 0; top: 0; width: 960px; height: 396px; overflow: hidden; }
+    #root .map svg { position: absolute; left: 0; top: 0; width: 960px; height: 396px; }
+
+    #root .search {
+      position: absolute; left: 26px; top: 26px; width: 908px; height: 88px; border-radius: 44px;
+      background: #ffffff; box-shadow: 0 8px 22px rgba(0,0,0,0.22); display: flex; align-items: center; gap: 18px; padding: 0 20px 0 28px; z-index: 6;
+    }
+    #root .search .q { flex: 1; font-size: 34px; font-weight: 500; color: #3c4043; white-space: nowrap; overflow: hidden; }
+    #root .search .avatar {
+      flex: none; width: 56px; height: 56px; border-radius: 50%; background: linear-gradient(160deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #1b1b22;
+    }
+    #root .chips { position: absolute; left: 26px; top: 130px; display: flex; gap: 12px; z-index: 6; }
+    #root .chip {
+      height: 52px; padding: 0 22px; border-radius: 999px; background: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.16);
+      display: flex; align-items: center; font-size: 28px; font-weight: 600; color: #3c4043; white-space: nowrap;
+    }
+    #root .chip.on { background: #e8f0fe; color: #1967d2; }
+
+    #root .pin { position: absolute; left: 428px; top: 196px; width: 100px; height: 136px; z-index: 5; opacity: 0; }
+    #root .pin svg { width: 100%; height: 100%; overflow: visible; }
+    #root .pin-ring {
+      position: absolute; left: 396px; top: 218px; width: 164px; height: 82px; border-radius: 50%;
+      background: rgba(201,169,97,0.26); border: 2px solid rgba(201,169,97,0.55); z-index: 4; opacity: 0;
+    }
+
+    #root .sheet {
+      position: absolute; left: 0; top: 352px; width: 960px; height: 712px; border-radius: 36px 36px 0 0;
+      background: #ffffff; box-shadow: 0 -14px 34px rgba(0,0,0,0.16); padding: 16px 36px 0; color: #202124;
+    }
+    #root .handle { width: 66px; height: 8px; border-radius: 4px; background: #dadce0; margin: 0 auto 14px; }
+    #root .title-row { display: flex; align-items: flex-end; justify-content: space-between; }
+    #root .title { font-size: 52px; font-weight: 800; line-height: 1.05; letter-spacing: -0.02em; color: #202124; }
+    #root .sub { margin-top: 8px; font-size: 30px; font-weight: 500; color: #5f6368; }
+    #root .sub b { color: #188038; font-weight: 700; }
+    #root .rating-row { display: flex; align-items: center; gap: 10px; margin-top: 14px; height: 46px; }
+    #root .rating-row .score { font-size: 36px; font-weight: 800; color: #202124; }
+    #root .rating-row .stars { display: flex; gap: 2px; }
+    #root .rating-row .count { font-size: 30px; font-weight: 500; color: #5f6368; margin-left: 6px; }
+    #root .rating-row .dot { color: #9aa0a6; margin: 0 5px; }
+    #root .rating-row .kind { font-size: 30px; color: #5f6368; }
+
+    #root .actions { display: flex; gap: 12px; margin-top: 18px; }
+    #root .act {
+      flex: 1; height: 68px; border-radius: 999px; background: #f1f3f4; display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-size: 28px; font-weight: 600; color: #3c4043; white-space: nowrap;
+    }
+    #root .act.blue { background: #e8f0fe; color: #1967d2; }
+    #root .act.ring { box-shadow: 0 0 0 3px #c9a961, 0 10px 26px rgba(201,169,97,0.35); background: #fbf3dc; color: #7a5f22; }
+
+    #root .photos-head { display: flex; align-items: center; justify-content: space-between; margin-top: 20px; }
+    #root .photos-head .label { font-size: 32px; font-weight: 800; color: #202124; }
+    #root .photos-head .all { font-size: 28px; font-weight: 600; color: #1967d2; }
+    #root .photos { display: flex; gap: 14px; margin-top: 10px; }
+    #root .photo {
+      position: relative; flex: 1; height: 130px; border-radius: 18px; overflow: hidden;
+      display: flex; align-items: flex-end; padding: 12px 14px;
+    }
+    #root .photo svg { position: absolute; right: -8px; top: -8px; width: 112px; height: 112px; opacity: 0.9; }
+    #root .photo .cap { position: relative; font-size: 28px; font-weight: 700; color: #ffffff; text-shadow: 0 2px 8px rgba(0,0,0,0.55); }
+    #root .p1 { background: linear-gradient(140deg, #2c2a35, #6a5a3a); }
+    #root .p2 { background: linear-gradient(140deg, #1e3a34, #2f6a58); }
+    #root .p3 { background: linear-gradient(140deg, #34222a, #7b4a3a); }
+
+    #root .reviews { display: flex; gap: 16px; margin-top: 16px; }
+    #root .rev {
+      flex: 1; padding: 14px 20px 16px; border-radius: 20px; background: #f8f9fa;
+      border: 1.5px solid #eceff1; display: flex; flex-direction: column; gap: 6px;
+    }
+    #root .rev .stars { font-size: 26px; color: #fbbc04; letter-spacing: 2px; }
+    #root .rev .txt { font-size: 28px; font-weight: 600; color: #202124; line-height: 1.15; }
+    #root .rev .who { font-size: 28px; font-weight: 500; color: #5f6368; }
+
+    #root .badge {
+      position: absolute; width: 52px; height: 52px; border-radius: 50%; background: linear-gradient(170deg, #f2dfae, #c9a961);
+      color: #15120a; font-size: 30px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.35), 0 0 0 3px rgba(7,7,10,0.85); z-index: 9; opacity: 0;
+    }
+    #root .b1 { left: 604px; top: 520px; }
+    #root .b2 { left: 620px; top: 856px; }
+    #root .b3 { left: 268px; top: 862px; }
+
+    #root .tip {
+      position: absolute; left: 196px; top: 700px; height: 62px; padding: 0 24px; border-radius: 16px; background: #202124; color: #fff;
+      display: flex; align-items: center; gap: 10px; font-size: 30px; font-weight: 700; z-index: 10; opacity: 0;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.38);
+    }
+    #root .tip::after {
+      content: ""; position: absolute; left: 52px; bottom: -9px; width: 18px; height: 18px; background: #202124; transform: rotate(45deg);
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-02" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="screen" id="s02-screen" data-layout-allow-safe-zone>
+      <div class="map" data-layout-ignore>
+        <svg viewBox="0 0 960 396" xmlns="http://www.w3.org/2000/svg">
+          <rect width="960" height="396" fill="#e9e6df" />
+          <rect x="628" y="26" width="280" height="170" rx="22" fill="#cfe6c7" />
+          <path d="M640 170 C 700 120 760 150 820 100 C 850 78 880 86 900 70" fill="none" stroke="#f7f4ec" stroke-width="8" stroke-linecap="round" />
+          <rect x="70" y="40" width="120" height="86" rx="10" fill="#f4f1ea" />
+          <rect x="356" y="44" width="140" height="72" rx="10" fill="#f1eee7" />
+          <rect x="356" y="202" width="110" height="56" rx="10" fill="#f4f1ea" />
+          <rect x="672" y="232" width="120" height="70" rx="10" fill="#f4f1ea" />
+          <rect x="842" y="232" width="90" height="70" rx="10" fill="#f1eee7" />
+          <rect x="80" y="296" width="130" height="80" rx="10" fill="#f4f1ea" />
+          <g fill="none" stroke-linecap="round">
+            <path d="M-20 148 C 240 132 560 156 980 128" stroke="#ffffff" stroke-width="24" />
+            <path d="M-20 300 C 260 286 520 314 980 280" stroke="#ffffff" stroke-width="30" />
+            <path d="M-20 204 C 240 196 520 208 980 196" stroke="#e8d694" stroke-width="42" />
+            <path d="M-20 204 C 240 196 520 208 980 196" stroke="#f8e9ad" stroke-width="32" />
+            <path d="M222 -20 L252 420" stroke="#ffffff" stroke-width="24" />
+            <path d="M592 -20 L622 420" stroke="#ffffff" stroke-width="26" />
+            <path d="M820 -20 L852 420" stroke="#ffffff" stroke-width="20" />
+          </g>
+          <g fill="#8f8b80" font-family="Inter, sans-serif" font-size="20" font-weight="600">
+            <text x="316" y="192" transform="rotate(-2 316 192)">Av. Central</text>
+            <text x="700" y="120">Parque</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="search" id="s02-search">
+        <svg width="34" height="34" viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z" fill="#5f6368"/></svg>
+        <span class="q">Barbería Luis</span>
+        <svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-4 4.9V19h3v2H8v-2h3v-2.1A5 5 0 016 12h2a4 4 0 008 0h1z" fill="#5f6368"/></svg>
+        <span class="avatar">L</span>
+      </div>
+      <div class="chips" id="s02-chips">
+        <span class="chip on">Barbería</span>
+        <span class="chip">Abierto ahora</span>
+        <span class="chip">Mejor valorados</span>
+      </div>
+
+      <div class="pin-ring" id="s02-ring"></div>
+      <div class="pin" id="s02-pin">
+        <svg viewBox="0 0 100 136" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="s02pin" x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0" stop-color="#f2dfae" /><stop offset="0.55" stop-color="#c9a961" /><stop offset="1" stop-color="#8a7340" />
+            </linearGradient>
+          </defs>
+          <path d="M50 4 C24 4 6 23 6 48 C6 78 50 132 50 132 C50 132 94 78 94 48 C94 23 76 4 50 4 Z" fill="url(#s02pin)" stroke="#15120a" stroke-width="4" />
+          <circle cx="50" cy="48" r="29" fill="#fffaf0" />
+          <g fill="none" stroke="#8a7340" stroke-width="5" stroke-linecap="round">
+            <circle cx="41" cy="55" r="7" /><circle cx="59" cy="55" r="7" />
+            <path d="M45 50 L61 32 M55 50 L39 32" />
+          </g>
+        </svg>
+      </div>
+
+      <div class="sheet" id="s02-sheet" data-layout-allow-overflow>
+        <div class="handle"></div>
+        <div class="title-row">
+          <div class="title" id="s02-title">Barbería Luis</div>
+        </div>
+        <div class="sub" id="s02-sub">Barbería · <b>Abierto</b> · Cierra a las 8 p. m.</div>
+
+        <div class="rating-row" id="s02-rating">
+          <span class="score">4.9</span>
+          <span class="stars">
+            <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fbbc04"/></svg>
+            <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fbbc04"/></svg>
+            <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fbbc04"/></svg>
+            <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fbbc04"/></svg>
+            <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="#fbbc04"/></svg>
+          </span>
+          <span class="count">(128 reseñas)</span>
+        </div>
+
+        <div class="actions" id="s02-actions">
+          <span class="act blue" id="s02-act-route">
+            <svg width="28" height="28" viewBox="0 0 24 24"><path d="M21.4 11l-7.5-7.5a1.2 1.2 0 00-1.8 0L4.6 11a1.2 1.2 0 00.9 2h4v8h3v-8h4.9a1.2 1.2 0 00.9-2z" fill="#1967d2" transform="rotate(45 12 12)"/></svg>
+            Cómo llegar
+          </span>
+          <span class="act" id="s02-act-call">
+            <svg width="28" height="28" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.2c1.2.4 2.5.6 3.8.6a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.3.2 2.6.6 3.8a1 1 0 01-.2 1z" fill="#3c4043"/></svg>
+            Llamar
+          </span>
+          <span class="act" id="s02-act-share">
+            <svg width="28" height="28" viewBox="0 0 24 24"><path d="M18 16a3 3 0 00-2.4 1.2l-7-4.1a3.3 3.3 0 000-2.2l7-4.1A3 3 0 1015 4l-7.2 4.2a3 3 0 100 7.6L15 20a3 3 0 103-4z" fill="#3c4043"/></svg>
+            Compartir
+          </span>
+          <span class="act" id="s02-act-save">
+            <svg width="28" height="28" viewBox="0 0 24 24"><path d="M6 3h12a1 1 0 011 1v17l-7-4.2L5 21V4a1 1 0 011-1z" fill="#3c4043"/></svg>
+            Guardar
+          </span>
+        </div>
+
+        <div class="photos-head" id="s02-photos-head">
+          <span class="label">Fotos de sus cortes</span>
+          <span class="all">Ver todo</span>
+        </div>
+        <div class="photos" id="s02-photos">
+          <div class="photo p1">
+            <svg viewBox="0 0 100 100"><rect x="36" y="8" width="28" height="84" rx="14" fill="#f7f2e7" opacity="0.9"/><path d="M36 22 h28 M36 38 h28 M36 54 h28 M36 70 h28" stroke="#c9a961" stroke-width="7"/></svg>
+            <span class="cap">Fade clásico</span>
+          </div>
+          <div class="photo p2">
+            <svg viewBox="0 0 100 100"><g fill="none" stroke="#f2dfae" stroke-width="6" stroke-linecap="round"><circle cx="34" cy="72" r="12"/><circle cx="66" cy="72" r="12"/><path d="M42 62 L72 22 M58 62 L28 22"/></g></svg>
+            <span class="cap">Corte + barba</span>
+          </div>
+          <div class="photo p3">
+            <svg viewBox="0 0 100 100"><path d="M30 18 h40 v10 h-8 v36 a16 16 0 01-16 16 h-8 a16 16 0 01-16 -16 v-26 h-4 v-20 z" fill="#f7f2e7" opacity="0.9"/><rect x="22" y="60" width="44" height="12" rx="6" fill="#c9a961"/></svg>
+            <span class="cap">Diseño de barba</span>
+          </div>
+        </div>
+
+        <div class="reviews" id="s02-reviews">
+          <div class="rev">
+            <span class="stars">★★★★★</span>
+            <span class="txt">“Excelente corte, rápido y limpio.”</span>
+            <span class="who">Camila R. · hace 2 días</span>
+          </div>
+          <div class="rev">
+            <span class="stars">★★★★★</span>
+            <span class="txt">“El mejor fade de la zona.”</span>
+            <span class="who">Diego M. · hace 1 semana</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="badge b1" id="s02-b1">1</div>
+      <div class="badge b2" id="s02-b2">2</div>
+      <div class="badge b3" id="s02-b3">3</div>
+      <div class="tip" id="s02-tip">
+        <svg width="26" height="26" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.2c1.2.4 2.5.6 3.8.6a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.3.2 2.6.6 3.8a1 1 0 01-.2 1z" fill="#f2dfae"/></svg>
+        +51 987 654 321
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s02-screen", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0.02);
+      tl.fromTo("#s02-screen .map svg", { scale: 1 }, { scale: 1.07, duration: 4.0, ease: "none" }, 0);
+      tl.fromTo("#s02-search", { opacity: 0, y: -24 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.2);
+      tl.fromTo("#s02-chips", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.32);
+
+      tl.fromTo("#s02-pin", { opacity: 0, y: -120, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "bounce.out" }, 0.16);
+      tl.fromTo("#s02-ring", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.4, ease: "power2.out" }, 0.32);
+      tl.to("#s02-ring", { scale: 1.18, duration: 0.9, ease: "sine.inOut", yoyo: true, repeat: 3 }, 0.8);
+
+      tl.fromTo("#s02-sheet", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.46, ease: "expo.out" }, 0.3);
+      tl.fromTo("#s02-title", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.44);
+      tl.fromTo("#s02-sub", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power3.out" }, 0.52);
+
+      // 1) reseñas
+      tl.fromTo("#s02-rating", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.56);
+      tl.fromTo("#s02-rating .stars svg", { scale: 0, rotate: -40 }, { scale: 1, rotate: 0, duration: 0.28, ease: "back.out(2.2)", stagger: 0.06 }, 0.62);
+      tl.fromTo("#s02-reviews", { opacity: 0, y: 22 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.72);
+      tl.fromTo("#s02-b1", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 0.62);
+
+      // 2) fotos
+      tl.fromTo("#s02-photos-head", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 1.12);
+      tl.fromTo("#s02-photos .photo", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.7)", stagger: 0.08 }, 1.16);
+      tl.fromTo("#s02-b2", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 1.28);
+
+      // 3) número de contacto
+      tl.fromTo("#s02-actions", { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 2.16);
+      tl.fromTo("#s02-act-call", { scale: 1 }, { scale: 1.08, duration: 0.2, ease: "back.out(2)", immediateRender: false }, 2.4);
+      tl.fromTo("#s02-act-call", { backgroundColor: "#f1f3f4", color: "#3c4043" }, { backgroundColor: "#fbf3dc", color: "#7a5f22", duration: 0.22, ease: "power2.out" }, 2.4);
+      tl.to("#s02-act-call", { scale: 1, duration: 0.24, ease: "power2.out" }, 2.64);
+      tl.fromTo("#s02-b3", { opacity: 0, scale: 0.2 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.4)" }, 2.26);
+      tl.fromTo("#s02-tip", { opacity: 0, y: 16, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.8)" }, 2.28);
+
+      tl.to("#s02-screen", { opacity: 0, y: -26, duration: 0.24, ease: "power2.in" }, 3.74);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-02"] = tl;
+    })();
+  </script>
+</template>

@@ -1,0 +1,162 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1320px; height: 1060px; top: -240px; left: 50%; margin-left: -660px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.32) 0%, rgba(201,169,97,0.10) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 55% 40%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 55% 40%, transparent 38%, rgba(0,0,0,0.84) 100%); }
+
+    #root .kicker {
+      position: absolute; left: 0; top: 300px; width: 1080px; text-align: center;
+      display: flex; align-items: center; justify-content: center; gap: 14px;
+      font-size: 31px; font-weight: 800; letter-spacing: 0.24em; text-indent: 0.24em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 30px; height: 2px; background: rgba(201,169,97,0.8); }
+
+    #root .l1 {
+      position: absolute; left: 0; top: 348px; width: 1080px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 154px; line-height: 0.88; letter-spacing: 0.03em;
+      color: var(--cream); text-shadow: 0 20px 50px rgba(0,0,0,0.55); opacity: 0; white-space: nowrap;
+    }
+    #root .l2 {
+      position: absolute; left: 0; top: 494px; width: 1080px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 118px; line-height: 0.9; letter-spacing: 0.03em;
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 30px rgba(201,169,97,0.22)); opacity: 0; white-space: nowrap;
+    }
+    #root .rule {
+      position: absolute; left: 190px; top: 632px; width: 700px; height: 3px;
+      background: linear-gradient(90deg, rgba(201,169,97,0), rgba(201,169,97,0.85), rgba(201,169,97,0)); opacity: 0;
+    }
+    #root .l3 {
+      position: absolute; left: 0; top: 654px; width: 1080px; text-align: center;
+      font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 64px; line-height: 1.05;
+      color: var(--hi); text-shadow: 0 14px 34px rgba(0,0,0,0.5); opacity: 0;
+    }
+
+    #root .cutpill {
+      position: absolute; left: 60px; top: 752px; height: 54px; padding: 0 20px 0 16px; border-radius: 999px;
+      background: rgba(20,20,28,0.94); border: 1.5px solid rgba(37,211,102,0.45);
+      display: flex; align-items: center; gap: 10px; font-size: 28px; font-weight: 700; color: #c8f5d6;
+      box-shadow: 0 14px 30px rgba(0,0,0,0.45); opacity: 0;
+    }
+    #root .cutpill i { width: 12px; height: 12px; border-radius: 50%; background: var(--wa); box-shadow: 0 0 12px rgba(37,211,102,0.8); }
+
+    #root .cal {
+      position: absolute; left: 430px; top: 762px; width: 586px; padding: 22px 26px 24px;
+      border-radius: 32px; background: linear-gradient(164deg, rgba(24,24,32,0.98), rgba(11,11,15,0.98));
+      border: 2px solid rgba(201,169,97,0.52); box-shadow: 0 32px 74px rgba(0,0,0,0.62), 0 0 46px rgba(201,169,97,0.14);
+      opacity: 0;
+    }
+    #root .cal .top { display: flex; align-items: center; justify-content: space-between; }
+    #root .cal .lab { font-size: 28px; font-weight: 800; letter-spacing: 0.2em; text-indent: 0.2em; color: var(--gold); text-transform: uppercase; }
+    #root .cal .pill {
+      height: 46px; padding: 0 16px; border-radius: 999px; background: rgba(37,211,102,0.14); border: 1.5px solid rgba(37,211,102,0.55);
+      display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 800; color: #8ff0ad;
+    }
+    #root .cal .who { display: flex; align-items: center; gap: 14px; margin-top: 14px; }
+    #root .cal .ava {
+      flex: none; width: 66px; height: 66px; border-radius: 50%; background: linear-gradient(160deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900; color: #1a1610;
+    }
+    #root .cal .name { font-size: 40px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+    #root .cal .svc { margin-top: 3px; font-size: 28px; font-weight: 500; color: rgba(247,242,231,0.62); }
+    #root .cal .whenrow { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 10px; padding-top: 14px; border-top: 1.5px solid rgba(247,242,231,0.1); }
+    #root .cal .when { display: flex; align-items: baseline; gap: 12px; }
+    #root .cal .when .d { font-size: 30px; font-weight: 800; letter-spacing: 0.16em; color: rgba(247,242,231,0.7); }
+    #root .cal .when .h {
+      font-family: "Bebas Neue", sans-serif; font-size: 112px; line-height: 0.82; letter-spacing: 0.02em;
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    #root .cal .chk {
+      flex: none; width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(160deg, #3ee07f, #1faa55);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 14px 32px rgba(37,211,102,0.32); opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-10" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s10-kicker"><i></i>Tú no cambias nada<i></i></div>
+    <div class="l1" id="s10-l1">SIN ESPERAR.</div>
+    <div class="l2" id="s10-l2">SIN INTERRUMPIR.</div>
+    <div class="rule" id="s10-rule" data-layout-ignore></div>
+    <div class="l3" id="s10-l3">Tú sigues atendiendo.</div>
+
+    <div class="cutpill" id="s10-cutpill" data-layout-allow-safe-zone>
+      <i></i>Corte en curso · sin pausas
+    </div>
+
+    <div class="cal" id="s10-cal" data-layout-allow-safe-zone>
+      <div class="top">
+        <span class="lab">Próximo cliente</span>
+        <span class="pill">
+          <svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#8ff0ad" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Confirmada
+        </span>
+      </div>
+      <div class="who">
+        <span class="ava">C</span>
+        <span>
+          <div class="name">Carlos M.</div>
+          <div class="svc">Corte clásico · 30 min</div>
+        </span>
+      </div>
+      <div class="whenrow">
+        <span class="when"><span class="d">HOY</span><span class="h">4:00 P.M.</span></span>
+        <span class="chk" id="s10-chk">
+          <svg width="38" height="38" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 6.6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s10-kicker", { opacity: 0, y: -18 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s10-l1", { opacity: 0, y: 44, scale: 1.06 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "expo.out" }, 0.18);
+      tl.fromTo("#s10-l2", { opacity: 0, y: 44, scale: 1.06 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "expo.out" }, 1.72);
+      tl.fromTo("#s10-rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.36, ease: "power3.inOut" }, 2.5);
+
+      tl.fromTo("#s10-cutpill", { opacity: 0, y: 16, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.8)" }, 2.42);
+      tl.to("#s10-cutpill i", { opacity: 0.35, duration: 0.32, ease: "sine.inOut", yoyo: true, repeat: 5 }, 2.72);
+
+      tl.fromTo("#s10-l3", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.38, ease: "expo.out" }, 4.05);
+
+      tl.fromTo("#s10-cal", { opacity: 0, y: 40, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "back.out(1.5)" }, 5.5);
+      tl.fromTo("#s10-cal .who", { opacity: 0, x: 18 }, { opacity: 1, x: 0, duration: 0.28, ease: "power2.out" }, 5.74);
+      tl.fromTo("#s10-cal .when .h", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.34, ease: "back.out(1.8)" }, 5.9);
+      tl.fromTo("#s10-chk", { opacity: 0, scale: 0.3, rotation: -30 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.32, ease: "back.out(2.4)" }, 6.92);
+      tl.fromTo("#s10-cal", { boxShadow: "0 32px 74px rgba(0,0,0,0.62), 0 0 0 0 rgba(201,169,97,0)" }, { boxShadow: "0 32px 74px rgba(0,0,0,0.62), 0 0 0 5px rgba(201,169,97,0.32)", duration: 0.28, ease: "power2.out" }, 6.92);
+
+      tl.to("#s10-kicker, #s10-l1, #s10-l2, #s10-rule, #s10-l3, #s10-cutpill, #s10-cal", { opacity: 0, y: -24, duration: 0.26, ease: "power2.in" }, 8.04);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-10"] = tl;
+    })();
+  </script>
+</template>

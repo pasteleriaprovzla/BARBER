@@ -1,0 +1,159 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --loss: #e2533f; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1200px; height: 1000px; top: -180px; left: 50%; margin-left: -600px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.3) 0%, rgba(201,169,97,0.09) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 56% 42%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 56% 42%, transparent 38%, rgba(0,0,0,0.82) 100%); }
+
+    #root .kicker {
+      position: absolute; left: 424px; top: 312px; display: flex; align-items: center; gap: 14px;
+      font-size: 31px; font-weight: 800; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 28px; height: 2px; background: rgba(201,169,97,0.8); }
+
+    #root .hl { position: absolute; left: 420px; top: 352px; width: 610px; font-family: "Bebas Neue", sans-serif; letter-spacing: 0.02em; }
+    #root .hl .l1 {
+      font-size: 158px; line-height: 0.84; color: var(--cream); opacity: 0;
+      text-shadow: 0 18px 44px rgba(0,0,0,0.55);
+    }
+    #root .hl .l2 {
+      font-size: 158px; line-height: 0.84; opacity: 0;
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 30px rgba(201,169,97,0.2));
+    }
+    #root .hl .note {
+      margin-top: 14px; font-family: "Inter", sans-serif; font-size: 32px; font-weight: 600;
+      color: rgba(247,242,231,0.7); letter-spacing: 0; opacity: 0;
+    }
+
+    #root .client {
+      position: absolute; left: 424px; top: 700px; width: 586px; padding: 22px 24px 20px;
+      border-radius: 30px; background: linear-gradient(164deg, rgba(24,24,32,0.98), rgba(11,11,15,0.98));
+      border: 2px solid rgba(201,169,97,0.45); box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 38px rgba(201,169,97,0.1);
+      opacity: 0;
+    }
+    #root .client .top { display: flex; align-items: center; gap: 14px; }
+    #root .client .ava {
+      flex: none; width: 62px; height: 62px; border-radius: 50%; background: linear-gradient(160deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: #1a1610;
+    }
+    #root .client .who { flex: 1; }
+    #root .client .lab { font-size: 28px; font-weight: 800; letter-spacing: 0.2em; text-indent: 0.2em; color: var(--gold); text-transform: uppercase; }
+    #root .client .name { margin-top: 2px; font-size: 40px; font-weight: 800; color: var(--cream); letter-spacing: -0.01em; }
+    #root .client .time { flex: none; text-align: right; }
+    #root .client .time .h { font-family: "Bebas Neue", sans-serif; font-size: 52px; line-height: 1; color: var(--hi); }
+    #root .client .time .d { font-size: 28px; font-weight: 600; color: rgba(247,242,231,0.55); }
+    #root .client .bubble {
+      display: inline-flex; align-items: center; gap: 10px; margin-top: 14px; padding: 10px 18px; border-radius: 999px;
+      background: rgba(37,211,102,0.12); border: 1.5px solid rgba(37,211,102,0.5); font-size: 30px; font-weight: 600; color: #bff3cf;
+      opacity: 0;
+    }
+    #root .client .bubble .dots { display: flex; gap: 4px; }
+    #root .client .bubble .dots i { width: 6px; height: 6px; border-radius: 50%; background: #8fe3ab; }
+    #root .client .waitbar { position: relative; margin-top: 16px; width: 100%; height: 10px; border-radius: 5px; background: rgba(247,242,231,0.1); overflow: hidden; }
+    #root .client .waitbar i { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, #c9a961, #e2533f); transform-origin: left center; }
+    #root .client .stamp {
+      position: absolute; right: 18px; top: -24px; padding: 7px 18px 8px; border-radius: 10px;
+      background: var(--loss); color: #fff7f3; font-size: 32px; font-weight: 900; letter-spacing: 0.16em; text-indent: 0.16em;
+      transform: rotate(-7deg); box-shadow: 0 12px 28px rgba(0,0,0,0.42); opacity: 0;
+    }
+    #root .client .lost {
+      position: absolute; inset: 0; border-radius: 28px; background: rgba(7,7,10,0.62);
+      border: 2px solid rgba(226,83,63,0.55); display: flex; align-items: center; justify-content: center; gap: 12px;
+      color: #ffb09e; font-size: 34px; font-weight: 800; opacity: 0;
+    }
+
+    #root .quote {
+      position: absolute; left: 424px; top: 928px; width: 590px;
+      font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 68px; line-height: 1.04;
+      color: var(--hi); opacity: 0; text-shadow: 0 14px 34px rgba(0,0,0,0.5);
+    }
+    #root .quote .qmark { color: var(--gold); font-size: 96px; line-height: 0.6; vertical-align: -24px; }
+  </style>
+
+  <div id="root" data-composition-id="scene-07" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s07-kicker"><i></i>Y mientras Luis...</div>
+
+    <div class="hl">
+      <div class="l1" id="s07-l1">TERMINA</div>
+      <div class="l2" id="s07-l2">UN CORTE</div>
+      <div class="note" id="s07-note">puede estar perdiendo al siguiente</div>
+    </div>
+
+    <div class="client" id="s07-client" data-layout-allow-safe-zone>
+      <div class="stamp" id="s07-stamp">SE VA</div>
+      <div class="top">
+        <span class="ava">C</span>
+        <span class="who">
+          <span class="lab">Siguiente cliente</span>
+          <span class="name">Carlos M.</span>
+        </span>
+        <span class="time"><span class="h">4:00</span><span class="d">p. m.</span></span>
+      </div>
+      <div class="bubble" id="s07-bubble">
+        ¿Sigo esperando?
+        <span class="dots"><i></i><i></i><i></i></span>
+      </div>
+      <div class="waitbar"><i id="s07-bar"></i></div>
+      <div class="lost" id="s07-lost">
+        <svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 5l7.5 12.5h-15L12 7zm-1 4v4h2v-4h-2zm0 5v2h2v-2h-2z" fill="#ff9c86"/></svg>
+        Se fue con otra barbería
+      </div>
+    </div>
+
+    <div class="quote" id="s07-quote" data-layout-allow-safe-zone>
+      <span class="qmark">“</span>¿Te suena<br />familiar?<span class="qmark">”</span>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s07-kicker", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s07-l1", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 0.16);
+      tl.fromTo("#s07-l2", { opacity: 0, y: 34 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 0.26);
+      tl.fromTo("#s07-note", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out" }, 1.1);
+
+      tl.fromTo("#s07-client", { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.38, ease: "back.out(1.5)" }, 0.95);
+      tl.fromTo("#s07-bubble", { opacity: 0, y: 12, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.8)" }, 2.16);
+      tl.to("#s07-bubble .dots i", { y: -5, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: 5, stagger: 0.08 }, 2.26);
+      tl.fromTo("#s07-bar", { scaleX: 0 }, { scaleX: 1, duration: 1.7, ease: "none" }, 2.2);
+
+      tl.fromTo("#s07-stamp", { opacity: 0, scale: 1.8, rotation: -24 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.24, ease: "back.out(2.2)" }, 3.15);
+      tl.fromTo("#s07-lost", { opacity: 0 }, { opacity: 1, duration: 0.26, ease: "power2.out" }, 3.32);
+      tl.to("#s07-client .top, #s07-client .bubble, #s07-client .waitbar", { opacity: 0.28, duration: 0.26, ease: "power2.out" }, 3.32);
+
+      tl.fromTo("#s07-quote", { opacity: 0, y: 26, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, 4.0);
+
+      tl.to("#s07-kicker, #s07-l1, #s07-l2, #s07-note, #s07-client, #s07-quote", { opacity: 0, y: -22, duration: 0.24, ease: "power2.in" }, 5.16);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-07"] = tl;
+    })();
+  </script>
+</template>

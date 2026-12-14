@@ -1,0 +1,98 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --loss: #e2533f;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .red {
+      position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, rgba(226,83,63,0.5) 0%, rgba(226,83,63,0.12) 42%, rgba(7,7,10,0) 70%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(226,83,63,0.07) 1px, transparent 1px), linear-gradient(90deg, rgba(226,83,63,0.07) 1px, transparent 1px);
+      background-size: 96px 96px; mask-image: radial-gradient(circle at 50% 48%, #000 30%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 50% 48%, transparent 34%, rgba(0,0,0,0.86) 100%); }
+    #root .ghost {
+      position: absolute; left: 50%; top: 520px; margin-left: -260px; width: 520px; height: 700px;
+      font-family: "Bebas Neue", sans-serif; font-size: 760px; line-height: 0.8; text-align: center; color: rgba(226,83,63,0.10);
+    }
+    #root .kicker {
+      position: absolute; left: 0; right: 0; top: 664px; text-align: center;
+      font-size: 38px; font-weight: 800; letter-spacing: 0.34em; text-indent: 0.34em; text-transform: uppercase; color: rgba(247,242,231,0.72);
+      opacity: 0;
+    }
+    #root .word {
+      position: absolute; left: 50%; top: 706px; width: 1100px; margin-left: -550px; text-align: center;
+      font-family: "Bebas Neue", sans-serif; font-size: 226px; line-height: 0.84; letter-spacing: 0.03em;
+      color: var(--cream); opacity: 0;
+      text-shadow: 0 0 60px rgba(226,83,63,0.4), 0 24px 60px rgba(0,0,0,0.6);
+    }
+    #root .word .redlayer {
+      position: absolute; inset: 0; color: var(--loss); opacity: 0.55; clip-path: inset(38% 0 42% 0);
+    }
+    #root .rule { position: absolute; left: 190px; width: 700px; height: 4px; background: linear-gradient(90deg, rgba(226,83,63,0), #e2533f, rgba(226,83,63,0)); opacity: 0; }
+    #root .rule.top { top: 640px; }
+    #root .rule.bot { top: 918px; }
+    #root .stamp {
+      position: absolute; left: 50%; top: 960px; margin-left: -170px; width: 340px; height: 68px;
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      border: 2px solid rgba(226,83,63,0.7); border-radius: 12px; background: rgba(226,83,63,0.12);
+      font-size: 30px; font-weight: 800; letter-spacing: 0.26em; text-indent: 0.26em; color: #ff9c86; text-transform: uppercase; opacity: 0;
+    }
+    #root .flash { position: absolute; inset: 0; background: #e2533f; opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="scene-03" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="red"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+    <div class="ghost" id="s03-ghost" data-layout-ignore>!</div>
+    <div class="flash" id="s03-flash" data-layout-ignore></div>
+
+    <div class="kicker" id="s03-kicker">Pero hay un</div>
+    <div class="rule top" id="s03-rule1" data-layout-ignore></div>
+    <div class="word" id="s03-word">PROBLEMA<span class="redlayer" id="s03-red">PROBLEMA</span></div>
+    <div class="rule bot" id="s03-rule2" data-layout-ignore></div>
+    <div class="stamp" id="s03-stamp">
+      <svg width="28" height="28" viewBox="0 0 24 24"><path d="M12 2L1 21h22L12 2zm0 5l7.5 12.5h-15L12 7zm-1 4v4h2v-4h-2zm0 5v2h2v-2h-2z" fill="#ff9c86"/></svg>
+      Sin respuesta
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s03-flash", { opacity: 0.6 }, { opacity: 0, duration: 0.34, ease: "power2.out" }, 0);
+      tl.fromTo("#s03-kicker", { opacity: 0, y: -16 }, { opacity: 1, y: 0, duration: 0.2, ease: "power2.out" }, 0.03);
+
+      tl.fromTo("#s03-word", { opacity: 0, scale: 1.55 }, { opacity: 1, scale: 1, duration: 0.26, ease: "expo.out" }, 0.08);
+      tl.fromTo("#s03-red", { opacity: 0, x: -14 }, { opacity: 0.55, x: 0, duration: 0.16, ease: "power2.out" }, 0.1);
+      tl.to("#s03-red", { opacity: 0, duration: 0.14, ease: "power2.out" }, 0.3);
+
+      tl.fromTo("#s03-rule1", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.22, ease: "power3.inOut" }, 0.14);
+      tl.fromTo("#s03-rule2", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.22, ease: "power3.inOut" }, 0.2);
+      tl.fromTo("#s03-stamp", { opacity: 0, y: 18, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.8)" }, 0.42);
+
+      tl.fromTo("#s03-ghost", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 1.4, ease: "none" }, 0);
+
+      // temblor corto y determinista
+      tl.fromTo("#s03-word", { x: 0 }, { x: 10, duration: 0.05, ease: "none", yoyo: true, repeat: 5 }, 0.3);
+      tl.fromTo("#root .red", { opacity: 0.9 }, { opacity: 0.55, duration: 1.6, ease: "none" }, 0);
+
+      tl.to("#root .kicker, #root .word, #root .rule, #root .stamp, #root .ghost", { opacity: 0, y: -14, duration: 0.2, ease: "power2.in" }, 1.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-03"] = tl;
+    })();
+  </script>
+</template>

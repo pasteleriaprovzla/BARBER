@@ -1,0 +1,303 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Syncopate"; src: url("assets/fonts/syncopate-700.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1280px; height: 1040px; top: -200px; left: 50%; margin-left: -640px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.30) 0%, rgba(201,169,97,0.09) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .halo {
+      position: absolute; left: 300px; top: 600px; width: 900px; height: 900px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(201,169,97,0.16) 0%, rgba(201,169,97,0.04) 46%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 60% 44%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 60% 44%, transparent 38%, rgba(0,0,0,0.84) 100%); }
+
+    #root .kicker {
+      position: absolute; left: 120px; top: 300px; display: flex; align-items: center; gap: 14px;
+      font-family: "Syncopate", sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.22em; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 30px; height: 2px; background: rgba(201,169,97,0.8); }
+    #root .headline {
+      position: absolute; left: 120px; top: 340px; width: 900px;
+      font-family: "Bebas Neue", sans-serif; font-size: 96px; line-height: 0.9; letter-spacing: 0.02em; color: var(--cream);
+      text-shadow: 0 18px 44px rgba(0,0,0,0.55); opacity: 0; white-space: nowrap;
+    }
+    #root .headline b { color: var(--hi); font-weight: 400; }
+
+    /* ---- pasos ---- */
+    #root .steps { position: absolute; left: 120px; top: 478px; width: 340px; }
+    #root .step {
+      display: flex; align-items: center; gap: 16px; height: 70px; padding: 0 16px; margin-bottom: 8px;
+      border-radius: 20px; border: 1.5px solid rgba(201,169,97,0.14); background: rgba(201,169,97,0.03);
+      opacity: 0.4;
+    }
+    #root .step .num {
+      position: relative; flex: none; width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(247,242,231,0.08); color: var(--cream);
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 800;
+    }
+    #root .step .num .chk { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; opacity: 0; }
+    #root .step .lab { font-size: 28px; font-weight: 700; color: var(--cream); letter-spacing: -0.02em; white-space: nowrap; }
+    #root .step .sm {
+      margin-left: auto; font-family: "Bebas Neue", sans-serif; font-size: 28px; color: var(--gold); visibility: hidden;
+    }
+
+    /* ---- telefono / pagina de reservas ---- */
+    #root .phone {
+      position: absolute; left: 478px; top: 440px; width: 544px; height: 856px; border-radius: 50px; overflow: hidden;
+      background: #f7f5ef; color: #202124;
+      box-shadow: 0 46px 96px rgba(0,0,0,0.68), 0 0 0 6px #15151c, 0 0 0 8px rgba(201,169,97,0.55), 0 0 70px rgba(201,169,97,0.2);
+      opacity: 0;
+    }
+    #root .p-head {
+      height: 86px; background: #14141b; display: flex; align-items: center; justify-content: space-between; padding: 0 26px;
+    }
+    #root .p-head .wm { font-family: "Syncopate", sans-serif; font-weight: 700; font-size: 28px; letter-spacing: 0.2em; color: var(--hi); }
+    #root .p-head .on { display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 600; color: rgba(247,242,231,0.82); }
+    #root .p-head .on i { width: 12px; height: 12px; border-radius: 50%; background: var(--wa); box-shadow: 0 0 12px rgba(37,211,102,0.8); }
+
+    #root .p-biz { display: flex; align-items: center; gap: 14px; padding: 18px 26px 14px; border-bottom: 1.5px solid #e6e2d8; }
+    #root .p-biz .ava {
+      flex: none; width: 58px; height: 58px; border-radius: 18px; background: linear-gradient(160deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: #1a1610;
+    }
+    #root .p-biz .n { font-size: 36px; font-weight: 800; line-height: 1.1; letter-spacing: -0.01em; }
+    #root .p-biz .s { margin-top: 3px; font-size: 28px; font-weight: 500; color: #5f6368; }
+    #root .p-biz .s b { color: #188038; font-weight: 700; }
+
+    #root .p-body { padding: 16px 24px 0; }
+    #root .p-lab { font-size: 30px; font-weight: 800; color: #202124; letter-spacing: -0.01em; margin-bottom: 10px; }
+    #root .p-lab span { color: #c9a961; margin-right: 8px; }
+    #root .svc {
+      display: flex; align-items: center; gap: 14px; height: 84px; padding: 0 16px; margin-bottom: 10px;
+      border-radius: 22px; background: #ffffff; border: 2px solid #e6e2d8;
+    }
+    #root .svc .t { flex: 1; }
+    #root .svc .n { font-size: 32px; font-weight: 800; line-height: 1.1; }
+    #root .svc .s { margin-top: 2px; font-size: 28px; font-weight: 500; color: #5f6368; }
+    #root .svc .radio {
+      position: relative; flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2.5px solid #c9c4b8; background: #fff;
+    }
+    #root .svc .radio .tick {
+      position: absolute; inset: -2.5px; border-radius: 50%; background: #c9a961; display: flex; align-items: center; justify-content: center;
+      opacity: 0;
+    }
+    #root .days { display: flex; gap: 10px; margin-bottom: 12px; }
+    #root .day {
+      flex: 1; height: 54px; border-radius: 16px; background: #ffffff; border: 2px solid #e6e2d8;
+      display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 700; color: #3c4043; white-space: nowrap;
+    }
+    #root .day.on { background: #202124; border-color: #202124; color: #f7f2e7; }
+    #root .times { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    #root .tm {
+      height: 66px; border-radius: 16px; background: #ffffff; border: 2px solid #e6e2d8;
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; color: #202124;
+      opacity: 0;
+    }
+    #root .tm.off { color: #b9b4a8; background: #f0ede5; }
+    #root .cta {
+      margin-top: 16px; height: 78px; border-radius: 24px; background: #17171f; color: var(--hi);
+      display: flex; align-items: center; justify-content: center; gap: 12px;
+      font-size: 32px; font-weight: 800; letter-spacing: 0.01em; box-shadow: 0 16px 34px rgba(0,0,0,0.28);
+      opacity: 0;
+    }
+
+    #root .confirm {
+      position: absolute; inset: 0; background: #f7f5ef; display: flex; flex-direction: column; align-items: center;
+      padding: 96px 40px 0; opacity: 0; z-index: 5;
+    }
+    #root .confirm .ok {
+      width: 112px; height: 112px; border-radius: 50%; background: linear-gradient(160deg, #3ee07f, #1faa55);
+      display: flex; align-items: center; justify-content: center; box-shadow: 0 18px 40px rgba(37,211,102,0.35);
+    }
+    #root .confirm .title { margin-top: 18px; font-family: "Bebas Neue", sans-serif; font-size: 72px; line-height: 1; color: #17171f; letter-spacing: 0.02em; text-align: center; }
+    #root .confirm .sub { margin-top: 8px; font-size: 30px; font-weight: 600; color: #5f6368; text-align: center; }
+    #root .confirm .ticket {
+      margin-top: 26px; width: 100%; border-radius: 26px; background: #ffffff; border: 2px solid #c9a961;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.10); padding: 20px 24px 22px;
+    }
+    #root .confirm .ticket .lab { font-size: 28px; font-weight: 800; letter-spacing: 0.2em; color: #a07f3e; text-transform: uppercase; }
+    #root .confirm .ticket .when { display: flex; align-items: baseline; gap: 14px; margin-top: 4px; }
+    #root .confirm .ticket .when b { font-family: "Bebas Neue", sans-serif; font-weight: 400; font-size: 84px; line-height: 1; color: #17171f; letter-spacing: 0.02em; }
+    #root .confirm .ticket .when span { font-size: 30px; font-weight: 700; color: #5f6368; }
+    #root .confirm .ticket .line { height: 1.5px; background: #ece7da; margin: 14px 0; }
+    #root .confirm .ticket .row { display: flex; align-items: center; justify-content: space-between; font-size: 32px; font-weight: 800; color: #202124; }
+    #root .confirm .ticket .row span:last-child { color: #a07f3e; }
+  </style>
+
+  <div id="root" data-composition-id="scene-09" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="halo"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s09-kicker"><i></i>Con KAMAY</div>
+    <div class="headline" id="s09-headline">TU PÁGINA DE <b>RESERVAS</b></div>
+
+    <div class="steps" id="s09-steps">
+      <div class="step" id="s09-step1">
+        <span class="num"><span class="n">1</span><svg class="chk" data-layout-ignore width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#f2dfae" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lab">Entra a tu página</span>
+      </div>
+      <div class="step" id="s09-step2">
+        <span class="num"><span class="n">2</span><svg class="chk" data-layout-ignore width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#f2dfae" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lab">Elige el servicio</span>
+      </div>
+      <div class="step" id="s09-step3">
+        <span class="num"><span class="n">3</span><svg class="chk" data-layout-ignore width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#f2dfae" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lab">Ve los horarios</span>
+      </div>
+      <div class="step" id="s09-step4">
+        <span class="num"><span class="n">4</span><svg class="chk" data-layout-ignore width="26" height="26" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#f2dfae" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        <span class="lab">Agenda su cita</span>
+      </div>
+    </div>
+
+    <div class="phone" id="s09-phone" data-layout-allow-safe-zone>
+      <div class="p-head">
+        <span class="wm">KAMAY</span>
+        <span class="on"><i></i>Reserva online</span>
+      </div>
+      <div class="p-biz">
+        <span class="ava">L</span>
+        <span>
+          <div class="n">Barbería Luis</div>
+          <div class="s"><b>Abierto</b> · 350 m · 4.9 ★</div>
+        </span>
+      </div>
+
+      <div class="p-body">
+        <div class="p-lab" id="s09-lab1"><span>1</span>Elige tu servicio</div>
+        <div class="svc" id="s09-svc1">
+          <span class="t">
+            <span class="n">Corte clásico</span>
+            <span class="s">30 min · S/ 30</span>
+          </span>
+          <span class="radio"><span class="tick" id="s09-tick1"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#17130a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></span>
+        </div>
+        <div class="svc" id="s09-svc2">
+          <span class="t">
+            <span class="n">Corte + barba</span>
+            <span class="s">45 min · S/ 45</span>
+          </span>
+          <span class="radio"></span>
+        </div>
+
+        <div class="p-lab" id="s09-lab2" style="margin-top: 18px"><span>2</span>Horarios disponibles</div>
+        <div class="days" id="s09-days">
+          <span class="day on">Hoy · Vie 12</span>
+          <span class="day">Mañana</span>
+          <span class="day">Sáb 13</span>
+        </div>
+        <div class="times" id="s09-times">
+          <span class="tm off">3:00</span>
+          <span class="tm off">3:30</span>
+          <span class="tm" id="s09-t400">4:00</span>
+          <span class="tm">4:30</span>
+          <span class="tm">5:00</span>
+          <span class="tm">5:30</span>
+          <span class="tm">6:00</span>
+          <span class="tm">6:30</span>
+        </div>
+        <div class="cta" id="s09-cta">
+          Confirmar reserva
+          <svg width="30" height="30" viewBox="0 0 24 24"><path d="M5 12h12m-5-6l6 6-6 6" fill="none" stroke="#f2dfae" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+      </div>
+
+      <div class="confirm" id="s09-confirm" data-layout-allow-overlap data-layout-allow-occlusion>
+        <div class="ok">
+          <svg width="62" height="62" viewBox="0 0 24 24"><path d="M5 12.5l4.6 4.6L19 6.6" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="title">¡Reserva confirmada!</div>
+        <div class="sub">Te esperamos</div>
+        <div class="ticket">
+          <div class="lab">Hoy, 12</div>
+          <div class="when"><b>4:00</b><span>p. m.</span></div>
+          <div class="line"></div>
+          <div class="row"><span>Corte clásico</span><span>S/ 30</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      const highlight = function (id, t, dur) {
+        tl.to(id, { opacity: 1, x: 0, backgroundColor: "rgba(201,169,97,0.16)", borderColor: "rgba(201,169,97,0.65)", duration: dur || 0.26, ease: "power2.out" }, t);
+      };
+      const finish = function (id, t) {
+        tl.to(id, { opacity: 0.82, backgroundColor: "rgba(201,169,97,0.04)", borderColor: "rgba(201,169,97,0.16)", duration: 0.22, ease: "power2.out" }, t);
+        tl.fromTo(id + " .chk", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.22, ease: "back.out(2.2)" }, t);
+        tl.to(id + " .n", { opacity: 0.25, duration: 0.2, ease: "none" }, t);
+        tl.to(id + " .num", { backgroundColor: "rgba(201,169,97,0.28)", duration: 0.2, ease: "none" }, t);
+      };
+
+      tl.fromTo("#s09-kicker", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s09-headline", { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.36, ease: "expo.out" }, 0.12);
+
+      tl.fromTo("#s09-phone", { opacity: 0, y: 70, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0.18);
+      tl.fromTo("#s09-lab1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.66);
+      tl.fromTo("#s09-svc1, #s09-svc2", { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.28, ease: "power2.out", stagger: 0.08 }, 0.78);
+      tl.fromTo("#s09-lab2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.26, ease: "power2.out" }, 0.98);
+      tl.fromTo("#s09-days .day", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.24, ease: "power2.out", stagger: 0.05 }, 1.06);
+
+      // paso 1 activo
+      highlight("#s09-step1", 0.36);
+
+      // 42.40 -> elige el servicio
+      tl.fromTo("#s09-step2", { opacity: 0.4, x: -14 }, { opacity: 1, x: 0, duration: 0.24, ease: "power2.out" }, 3.42);
+      highlight("#s09-step2", 3.44);
+      finish("#s09-step1", 3.42);
+      tl.to("#s09-svc1", { borderColor: "#c9a961", backgroundColor: "#fbf3dc", duration: 0.24, ease: "power2.out" }, 3.5);
+      tl.fromTo("#s09-tick1", { opacity: 0, scale: 0.3 }, { opacity: 1, scale: 1, duration: 0.28, ease: "back.out(2.4)" }, 3.52);
+      tl.to("#s09-svc1", { scale: 1.02, duration: 0.18, ease: "power2.out", yoyo: true, repeat: 1 }, 3.5);
+
+      // 43.68 -> ve los horarios
+      tl.fromTo("#s09-step3", { opacity: 0.4, x: -14 }, { opacity: 1, x: 0, duration: 0.24, ease: "power2.out" }, 4.7);
+      highlight("#s09-step3", 4.72);
+      finish("#s09-step2", 4.7);
+      tl.fromTo("#s09-times .tm", { opacity: 0, y: 14, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.6)", stagger: 0.04 }, 4.72);
+      tl.fromTo("#s09-cta", { opacity: 0, y: 18, scale: 0.95 }, { opacity: 1, y: 0, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 5.16);
+
+      // seleccion de las 4:00
+      tl.to("#s09-t400", { backgroundColor: "#f2dfae", borderColor: "#c9a961", color: "#1a1408", scale: 1.08, duration: 0.22, ease: "back.out(2)" }, 5.32);
+      tl.to("#s09-t400", { scale: 1, duration: 0.2, ease: "power2.out" }, 5.56);
+      tl.fromTo("#s09-t400", { boxShadow: "0 0 0 0 rgba(201,169,97,0)" }, { boxShadow: "0 0 0 6px rgba(201,169,97,0.35)", duration: 0.24, ease: "power2.out" }, 5.32);
+
+      // 45.36 -> agenda su cita / confirma
+      tl.fromTo("#s09-step4", { opacity: 0.4, x: -14 }, { opacity: 1, x: 0, duration: 0.24, ease: "power2.out" }, 6.36);
+      highlight("#s09-step4", 6.4);
+      finish("#s09-step3", 6.36);
+      tl.to("#s09-cta", { scale: 0.95, duration: 0.1, ease: "power2.in" }, 6.3);
+      tl.to("#s09-cta", { scale: 1, backgroundColor: "#c9a961", color: "#17130a", duration: 0.16, ease: "power2.out" }, 6.4);
+      tl.to("#s09-phone .p-body", { opacity: 0, duration: 0.18, ease: "power2.in" }, 6.4);
+      tl.fromTo("#s09-confirm", { opacity: 0, y: 90 }, { opacity: 1, y: 0, duration: 0.34, ease: "expo.out" }, 6.44);
+      tl.fromTo("#s09-confirm .ok", { scale: 0.4, rotation: -18 }, { scale: 1, rotation: 0, duration: 0.36, ease: "back.out(2.2)" }, 6.56);
+      tl.fromTo("#s09-confirm .ticket", { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 6.7);
+
+      tl.to("#s09-kicker, #s09-headline, #s09-steps, #s09-phone", { opacity: 0, y: -26, duration: 0.26, ease: "power2.in" }, 7.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-09"] = tl;
+    })();
+  </script>
+</template>

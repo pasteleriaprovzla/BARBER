@@ -1,0 +1,159 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --loss: #e2533f; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1200px; height: 1000px; top: -180px; left: 50%; margin-left: -600px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.26) 0%, rgba(201,169,97,0.08) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .redglow {
+      position: absolute; width: 760px; height: 760px; left: 330px; top: 420px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(226,83,63,0.20) 0%, rgba(226,83,63,0.05) 46%, rgba(226,83,63,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 60% 44%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 60% 44%, transparent 38%, rgba(0,0,0,0.82) 100%); }
+    #root .ghost {
+      position: absolute; right: -24px; top: 152px; font-family: "Bebas Neue", sans-serif; font-size: 320px; line-height: 0.8;
+      letter-spacing: 0.02em; color: rgba(226,83,63,0.05); transform: rotate(90deg); transform-origin: right top;
+    }
+
+    #root .kicker {
+      position: absolute; left: 424px; top: 312px; display: flex; align-items: center; gap: 14px;
+      font-size: 31px; font-weight: 800; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 28px; height: 2px; background: rgba(201,169,97,0.8); }
+
+    #root .typing {
+      position: absolute; left: 424px; top: 380px; width: 236px; height: 72px; border-radius: 8px 26px 26px 26px;
+      background: #ffffff; display: flex; align-items: center; justify-content: center; gap: 10px;
+      box-shadow: 0 16px 38px rgba(0,0,0,0.4); opacity: 0;
+    }
+    #root .typing i { width: 13px; height: 13px; border-radius: 50%; background: #9aa0a6; }
+
+    #root .msg {
+      position: absolute; left: 424px; top: 372px; width: 586px; padding: 24px 28px 16px;
+      border-radius: 10px 32px 32px 32px; background: #ffffff; color: #111b21;
+      box-shadow: 0 26px 64px rgba(0,0,0,0.5), 0 0 0 1.5px rgba(201,169,97,0.18); opacity: 0;
+    }
+    #root .msg .from { font-size: 28px; font-weight: 800; color: #005c4b; margin-bottom: 6px; }
+    #root .msg .tx { display: block; font-size: 40px; font-weight: 500; line-height: 1.2; }
+    #root .msg .tm { display: block; margin-top: 8px; text-align: right; font-size: 28px; font-weight: 500; color: #3b4a54; }
+    #root .msg .stamp {
+      position: absolute; right: -18px; top: -24px; padding: 8px 20px 9px; border-radius: 10px;
+      background: var(--loss); color: #fff6f2; font-size: 32px; font-weight: 900; letter-spacing: 0.18em; text-indent: 0.18em;
+      transform: rotate(-7deg); box-shadow: 0 12px 28px rgba(0,0,0,0.42); opacity: 0;
+    }
+
+    #root .dash {
+      position: absolute; left: 676px; top: 600px; width: 3px; height: 68px;
+      background-image: linear-gradient(rgba(226,83,63,0.7) 50%, transparent 50%); background-size: 3px 14px; opacity: 0;
+    }
+
+    #root .other {
+      position: absolute; left: 424px; top: 676px; width: 586px; padding: 22px 26px 24px;
+      border-radius: 32px; background: linear-gradient(164deg, rgba(30,22,24,0.98), rgba(12,10,13,0.98));
+      border: 2px solid rgba(226,83,63,0.55); box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 44px rgba(226,83,63,0.12);
+      opacity: 0;
+    }
+    #root .other .label { font-size: 28px; font-weight: 800; letter-spacing: 0.24em; text-indent: 0.24em; color: #ff9c86; text-transform: uppercase; }
+    #root .other .biz { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+    #root .other .biz svg { flex: none; }
+    #root .other .biz .n { font-size: 44px; font-weight: 800; color: var(--cream); letter-spacing: -0.01em; }
+    #root .other .biz .tag { margin-left: auto; flex: none; padding: 5px 14px 6px; border-radius: 999px; background: rgba(247,242,231,0.08); font-size: 28px; font-weight: 600; color: rgba(247,242,231,0.72); }
+    #root .other .row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 14px; border-top: 1.5px solid rgba(247,242,231,0.10); }
+    #root .other .hour { font-family: "Bebas Neue", sans-serif; font-size: 58px; line-height: 1; color: var(--hi); letter-spacing: 0.03em; }
+    #root .other .ok { display: flex; align-items: center; gap: 10px; color: var(--wa); font-size: 30px; font-weight: 800; }
+    #root .other .note { margin-top: 6px; font-size: 30px; font-weight: 500; color: rgba(247,242,231,0.72); }
+    #root .other .badge {
+      position: absolute; right: -18px; bottom: -24px; height: 56px; padding: 0 18px; border-radius: 12px;
+      background: var(--loss); color: #fff; display: flex; align-items: center; gap: 8px;
+      font-size: 30px; font-weight: 900; letter-spacing: 0.1em; box-shadow: 0 14px 30px rgba(0,0,0,0.42); opacity: 0;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-05" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="redglow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+      <div class="ghost">TARDE</div>
+    </div>
+
+    <div class="kicker" id="s05-kicker"><i></i>Cuando por fin contesta</div>
+
+    <div class="typing" id="s05-typing" data-layout-ignore>
+      <i></i><i></i><i></i>
+    </div>
+
+    <div class="msg" id="s05-msg" data-layout-allow-safe-zone>
+      <div class="stamp" id="s05-stamp">TARDE</div>
+      <span class="from">Luis · Barbería</span>
+      <span class="tx">Perdón, recién veo tu mensaje.<br />¿Te atiendo a las 4?</span>
+      <span class="tm">4:02 p. m. ✓✓</span>
+    </div>
+
+    <div class="dash" id="s05-dash" data-layout-ignore></div>
+
+    <div class="other" id="s05-other" data-layout-allow-safe-zone>
+      <div class="label">Mientras tanto · 3:40 p. m.</div>
+      <div class="biz">
+        <svg width="46" height="46" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z" fill="#e2533f"/></svg>
+        <span class="n">Barber King</span>
+        <span class="tag">otra barbería</span>
+      </div>
+      <div class="row">
+        <span class="hour">3:40 P.M.</span>
+        <span class="ok">
+          <svg width="34" height="34" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#25d366"/><path d="M6.8 12.4l3.3 3.3 7-7.2" fill="none" stroke="#073b22" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Confirmada
+        </span>
+      </div>
+      <div class="note">Tu cliente ya reservó aquí.</div>
+      <div class="badge" id="s05-badge">
+        <svg width="30" height="30" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+        −1 cliente
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s05-kicker", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 0.04);
+
+      tl.fromTo("#s05-typing", { opacity: 0, y: 14, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.2, ease: "back.out(1.8)" }, 0.22);
+      tl.to("#s05-typing i", { y: -6, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: 5, stagger: 0.08 }, 0.3);
+      tl.to("#s05-typing", { opacity: 0, y: -8, duration: 0.14, ease: "power2.in" }, 0.88);
+
+      tl.fromTo("#s05-msg", { opacity: 0, y: 28, scale: 0.93 }, { opacity: 1, y: 0, scale: 1, duration: 0.32, ease: "back.out(1.6)" }, 1.0);
+      tl.fromTo("#s05-stamp", { opacity: 0, scale: 1.8, rotation: -22 }, { opacity: 1, scale: 1, rotation: -7, duration: 0.24, ease: "back.out(2.2)" }, 1.42);
+
+      tl.fromTo("#s05-dash", { opacity: 0, scaleY: 0 }, { opacity: 1, scaleY: 1, duration: 0.22, ease: "power2.out" }, 1.72);
+      tl.fromTo("#s05-other", { opacity: 0, y: 34, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.5)" }, 1.92);
+      tl.fromTo("#s05-other .ok", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.24, ease: "back.out(2)" }, 2.24);
+      tl.fromTo("#s05-badge", { opacity: 0, y: -12, scale: 0.8 }, { opacity: 1, y: 0, scale: 1, duration: 0.24, ease: "back.out(1.8)" }, 2.5);
+
+      tl.fromTo("#root .redglow", { opacity: 0.4 }, { opacity: 0.9, duration: 1.6, ease: "sine.inOut" }, 1.4);
+
+      tl.to("#s05-kicker, #s05-msg, #s05-other, #s05-dash", { opacity: 0, y: -24, duration: 0.24, ease: "power2.in" }, 3.64);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-05"] = tl;
+    })();
+  </script>
+</template>

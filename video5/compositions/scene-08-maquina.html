@@ -1,0 +1,144 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --loss: #e2533f; --wa: #25d366;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1200px; height: 1000px; top: -180px; left: 50%; margin-left: -600px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.28) 0%, rgba(201,169,97,0.08) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 56% 42%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 56% 42%, transparent 38%, rgba(0,0,0,0.82) 100%); }
+
+    #root .kicker {
+      position: absolute; left: 420px; top: 312px; display: flex; align-items: center; gap: 14px;
+      font-size: 28px; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 28px; height: 2px; background: rgba(201,169,97,0.8); }
+
+    #root .hl { position: absolute; left: 420px; top: 354px; width: 610px; font-family: "Bebas Neue", sans-serif; letter-spacing: 0.02em; }
+    #root .hl div { font-size: 140px; line-height: 0.86; opacity: 0; }
+    #root .l1 { color: var(--cream); text-shadow: 0 18px 44px rgba(0,0,0,0.55); }
+    #root .l2 { color: var(--cream); text-shadow: 0 18px 44px rgba(0,0,0,0.55); }
+    #root .l3 {
+      background: linear-gradient(176deg, #fdf6e2 4%, #ecd8a8 38%, #c9a961 72%, #8a7340 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 30px rgba(201,169,97,0.22));
+    }
+
+    #root .notif {
+      position: absolute; height: 54px; padding: 0 20px 0 14px; border-radius: 999px;
+      background: #ffffff; color: #111b21; display: flex; align-items: center; gap: 12px;
+      font-size: 30px; font-weight: 600; white-space: nowrap; opacity: 0;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.45), 0 0 0 1.5px rgba(37,211,102,0.35);
+    }
+    #root .notif .wa {
+      flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--wa);
+      display: flex; align-items: center; justify-content: center;
+    }
+    #root .n1 { left: 424px; top: 744px; }
+    #root .n2 { left: 588px; top: 808px; }
+    #root .n3 { left: 470px; top: 872px; }
+
+    #root .waitcard {
+      position: absolute; left: 424px; top: 748px; width: 586px; padding: 24px 26px 26px;
+      border-radius: 30px; background: linear-gradient(164deg, rgba(26,24,30,0.98), rgba(11,11,15,0.98));
+      border: 2px solid rgba(226,83,63,0.5); box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 40px rgba(226,83,63,0.1);
+      opacity: 0;
+    }
+    #root .waitcard .top { display: flex; align-items: center; gap: 12px; }
+    #root .waitcard .ico {
+      flex: none; width: 54px; height: 54px; border-radius: 50%; background: rgba(226,83,63,0.14);
+      border: 1.5px solid rgba(226,83,63,0.5); display: flex; align-items: center; justify-content: center;
+    }
+    #root .waitcard .lab { flex: 1; font-size: 28px; font-weight: 800; letter-spacing: 0.2em; text-indent: 0.2em; color: #ff9c86; text-transform: uppercase; }
+    #root .waitcard .clock { font-family: "Bebas Neue", sans-serif; font-size: 52px; line-height: 1; color: var(--hi); letter-spacing: 0.04em; }
+    #root .waitcard .big { margin-top: 12px; font-size: 38px; font-weight: 800; line-height: 1.12; color: var(--cream); letter-spacing: -0.01em; }
+    #root .waitcard .big em { font-family: "Playfair Display", serif; font-style: italic; color: var(--hi); font-weight: 700; }
+    #root .waitcard .bar { position: relative; margin-top: 18px; height: 10px; border-radius: 5px; background: rgba(247,242,231,0.1); overflow: hidden; }
+    #root .waitcard .bar i { position: absolute; inset: 0; border-radius: 5px; background: linear-gradient(90deg, #c9a961, #e2533f); transform-origin: left center; }
+    #root .waitcard .sub { margin-top: 10px; font-size: 28px; font-weight: 500; color: rgba(247,242,231,0.6); }
+  </style>
+
+  <div id="root" data-composition-id="scene-08" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s08-kicker"><i></i>El problema no eres tú</div>
+
+    <div class="hl">
+      <div class="l1" id="s08-l1">NO PUEDES</div>
+      <div class="l2" id="s08-l2">SOLTAR LA</div>
+      <div class="l3" id="s08-l3">MÁQUINA</div>
+    </div>
+
+    <div class="notif n1" id="s08-n1" data-layout-allow-safe-zone>
+      <span class="wa"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20zm4.4-5.9c-.2-.1-1.4-.7-1.6-.8-.2-.1-.3-.1-.5.1-.1.2-.6.8-.7 1-.1.2-.3.2-.5.1a6.5 6.5 0 01-3.2-2.8c-.2-.4.2-.4.5-1.2.1-.2 0-.4 0-.5l-.7-1.6c-.2-.4-.4-.4-.5-.4h-.4c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.2.8 3 .6.5-.1 1.4-.6 1.6-1.1.2-.6.2-1 .1-1.1z" fill="#ffffff"/></svg></span>
+      ¿Tienes cupo hoy?
+    </div>
+    <div class="notif n2" id="s08-n2" data-layout-allow-safe-zone>
+      <span class="wa"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z" fill="#ffffff"/></svg></span>
+      ¿A qué hora abren?
+    </div>
+    <div class="notif n3" id="s08-n3" data-layout-allow-safe-zone>
+      <span class="wa"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18a8 8 0 01-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1112 20z" fill="#ffffff"/></svg></span>
+      ¿Cuánto cuesta?
+    </div>
+
+    <div class="waitcard" id="s08-wait" data-layout-allow-safe-zone>
+      <div class="top">
+        <span class="ico">
+          <svg width="32" height="32" viewBox="0 0 24 24"><path d="M6 2h12v2h-1v3.2c0 1.7-.9 3.2-2.3 4.1l-.6.4.6.4A4.8 4.8 0 0117 16.2V20h1v2H6v-2h1v-3.8c0-1.7.9-3.2 2.3-4.1l.6-.4-.6-.4A4.8 4.8 0 017 7.2V4H6V2zm3 2v3.2c0 1 .5 1.8 1.3 2.3l1.2.8v1.4l-1.2.8A2.7 2.7 0 009 14.8V20h6v-5.2c0-1-.5-1.8-1.3-2.3l-1.2-.8v-1.4l1.2-.8A2.7 2.7 0 0015 7.2V4H9z" fill="#ff9c86"/></svg>
+        </span>
+        <span class="lab">Tu cliente</span>
+        <span class="clock">30:00</span>
+      </div>
+      <div class="big">Tampoco quiere <em>quedarse esperando.</em></div>
+      <div class="bar"><i id="s08-bar"></i></div>
+      <div class="sub">esperando respuesta...</div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s08-kicker", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s08-l1", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 0.16);
+      tl.fromTo("#s08-l2", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.3, ease: "expo.out" }, 0.27);
+      tl.fromTo("#s08-l3", { opacity: 0, x: 40 }, { opacity: 1, x: 0, duration: 0.32, ease: "expo.out" }, 0.38);
+
+      tl.fromTo("#s08-n1", { opacity: 0, x: 90, scale: 0.86 }, { opacity: 1, x: 0, scale: 1, duration: 0.28, ease: "back.out(1.8)" }, 1.28);
+      tl.fromTo("#s08-n2", { opacity: 0, x: 90, scale: 0.86 }, { opacity: 1, x: 0, scale: 1, duration: 0.28, ease: "back.out(1.8)" }, 1.88);
+      tl.fromTo("#s08-n3", { opacity: 0, x: 90, scale: 0.86 }, { opacity: 1, x: 0, scale: 1, duration: 0.28, ease: "back.out(1.8)" }, 2.48);
+      tl.to("#s08-n1", { x: 10, duration: 0.14, ease: "power1.inOut", yoyo: true, repeat: 1 }, 1.76);
+      tl.to("#s08-n2", { x: 10, duration: 0.14, ease: "power1.inOut", yoyo: true, repeat: 1 }, 2.36);
+
+      tl.to("#s08-n1, #s08-n2, #s08-n3", { opacity: 0, x: 70, duration: 0.2, ease: "power2.in", stagger: 0.04 }, 3.08);
+
+      tl.fromTo("#s08-wait", { opacity: 0, y: 34, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 3.26);
+      tl.fromTo("#s08-bar", { scaleX: 0 }, { scaleX: 1, duration: 2.1, ease: "none" }, 3.46);
+      tl.fromTo("#s08-wait .clock", { opacity: 0.35 }, { opacity: 1, duration: 0.3, ease: "none", yoyo: true, repeat: 5 }, 3.5);
+
+      tl.to("#s08-kicker, #s08-l1, #s08-l2, #s08-l3, #s08-wait, #s08-n1, #s08-n2, #s08-n3", { opacity: 0, y: -22, duration: 0.24, ease: "power2.in" }, 5.64);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-08"] = tl;
+    })();
+  </script>
+</template>

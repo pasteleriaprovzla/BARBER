@@ -1,0 +1,175 @@
+<template>
+  <style>
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --loss: #e2533f;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1200px; height: 1000px; top: -200px; left: 50%; margin-left: -600px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(37,211,102,0.14) 0%, rgba(201,169,97,0.12) 40%, rgba(7,7,10,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 50% 44%, #000 20%, transparent 76%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 50% 44%, transparent 38%, rgba(0,0,0,0.82) 100%); }
+
+    #root .phone {
+      position: absolute; left: 70px; top: 248px; width: 940px; height: 1044px; border-radius: 48px; overflow: hidden;
+      background: #efeae2; box-shadow: 0 44px 96px rgba(0,0,0,0.66), 0 0 0 2px rgba(201,169,97,0.4), 0 0 64px rgba(201,169,97,0.14);
+    }
+    #root .wa-head {
+      position: absolute; left: 0; top: 0; width: 100%; height: 122px; background: #008069; display: flex; align-items: center; gap: 18px; padding: 0 24px 0 20px;
+    }
+    #root .wa-head .back { flex: none; }
+    #root .wa-ava {
+      flex: none; width: 68px; height: 68px; border-radius: 50%; background: linear-gradient(165deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 800; color: #14201a; border: 2px solid rgba(255,255,255,0.55);
+    }
+    #root .wa-who { display: flex; flex-direction: column; gap: 2px; }
+    #root .wa-who .n { font-size: 36px; font-weight: 700; color: #ffffff; }
+    #root .wa-who .s { font-size: 28px; font-weight: 500; color: rgba(255,255,255,0.86); }
+    #root .wa-icons { margin-left: auto; display: flex; align-items: center; gap: 24px; }
+
+    #root .wa-wall {
+      position: absolute; left: 0; top: 122px; width: 100%; height: 826px; background: #efeae2;
+      background-image: radial-gradient(rgba(120,110,95,0.10) 1.5px, transparent 1.5px); background-size: 34px 34px;
+    }
+    #root .date {
+      position: absolute; left: 50%; top: 22px; margin-left: -80px; width: 160px; height: 48px; border-radius: 10px;
+      background: rgba(255,255,255,0.9); display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 600; color: #667781; box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+    }
+    #root .msg {
+      position: absolute; width: 590px; padding: 16px 18px 12px 18px; border-radius: 6px 20px 20px 20px; background: #ffffff;
+      box-shadow: 0 2px 3px rgba(0,0,0,0.12); color: #111b21; opacity: 0;
+    }
+    #root .msg .tx { display: block; font-size: 34px; font-weight: 500; line-height: 1.22; }
+    #root .msg .tm { display: block; margin-top: 4px; text-align: right; font-size: 28px; font-weight: 500; color: #667781; }
+    #root .msg::after {
+      content: ""; position: absolute; left: -12px; top: 0; width: 0; height: 0;
+      border-top: 0 solid transparent; border-bottom: 22px solid transparent; border-right: 16px solid #ffffff;
+    }
+    #root .m1 { left: 28px; top: 88px; }
+    #root .m2 { left: 28px; top: 254px; }
+
+    #root .wait { position: absolute; left: 0; top: 122px; width: 100%; height: 826px; background: rgba(7,7,10,0.66); opacity: 0; }
+    #root .wait-card {
+      position: absolute; left: 120px; top: 150px; width: 700px; padding: 30px 40px 26px; border-radius: 36px;
+      background: linear-gradient(168deg, rgba(20,20,28,0.98), rgba(9,9,12,0.98)); border: 2px solid rgba(201,169,97,0.55);
+      box-shadow: 0 34px 80px rgba(0,0,0,0.6), 0 0 56px rgba(201,169,97,0.14); text-align: center; opacity: 0;
+    }
+    #root .wait-card .ico {
+      width: 104px; height: 104px; margin: 0 auto 12px; border-radius: 50%; background: rgba(201,169,97,0.16);
+      border: 2px solid rgba(201,169,97,0.6); display: flex; align-items: center; justify-content: center;
+    }
+    #root .wait-card .kick { font-size: 28px; font-weight: 800; letter-spacing: 0.26em; text-indent: 0.26em; color: var(--gold); text-transform: uppercase; }
+    #root .wait-card .big {
+      font-family: "Bebas Neue", sans-serif; font-size: 224px; line-height: 0.84; letter-spacing: 0.02em;
+      background: linear-gradient(176deg, #fff3d6 4%, #f2dfae 32%, #e2533f 78%, #9e2f20 100%);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 0 34px rgba(226,83,63,0.3));
+    }
+    #root .wait-card .big small { font-family: "Inter", sans-serif; font-size: 64px; font-weight: 800; letter-spacing: 0.05em; }
+    #root .wait-card .lab { margin-top: 2px; font-size: 34px; font-weight: 700; color: rgba(247,242,231,0.9); }
+    #root .wait-card .sub { margin-top: 8px; font-size: 28px; font-weight: 500; color: rgba(247,242,231,0.6); }
+    #root .bar { margin: 22px auto 0; width: 560px; height: 10px; border-radius: 5px; background: rgba(247,242,231,0.14); overflow: hidden; }
+    #root .bar i { display: block; width: 100%; height: 100%; transform-origin: left center; border-radius: 5px; background: linear-gradient(90deg, #c9a961, #e2533f); }
+
+    #root .wa-input {
+      position: absolute; left: 0; bottom: 0; width: 100%; height: 96px; background: #f0f2f5; display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    }
+    #root .wa-input .field {
+      flex: 1; height: 64px; border-radius: 32px; background: #ffffff; display: flex; align-items: center; padding: 0 24px;
+      font-size: 30px; color: #8696a0; gap: 14px;
+    }
+    #root .wa-input .mick {
+      flex: none; width: 64px; height: 64px; border-radius: 50%; background: #008069; display: flex; align-items: center; justify-content: center;
+    }
+  </style>
+
+  <div id="root" data-composition-id="scene-04" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="phone" id="s04-phone" data-layout-allow-safe-zone>
+      <div class="wa-head" id="s04-head">
+        <svg class="back" width="32" height="32" viewBox="0 0 24 24"><path d="M15.4 7.4L14 6l-6 6 6 6 1.4-1.4L10.8 12z" fill="#ffffff"/></svg>
+        <span class="wa-ava">L</span>
+        <div class="wa-who">
+          <span class="n">Luis · Barbería</span>
+          <span class="s">en línea</span>
+        </div>
+        <div class="wa-icons" data-layout-ignore>
+          <svg width="34" height="34" viewBox="0 0 24 24"><path d="M4 4h12a2 2 0 012 2v12a2 2 0 01-2 2H4a2 2 0 01-2-2V6a2 2 0 012-2zm6 4a4 4 0 100 8 4 4 0 000-8z" fill="#ffffff"/></svg>
+          <svg width="34" height="34" viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 006.6 6.6l2.2-2.2a1 1 0 011-.2c1.2.4 2.5.6 3.8.6a1 1 0 011 1V20a1 1 0 01-1 1C10.6 21 3 13.4 3 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.3.2 2.6.6 3.8a1 1 0 01-.2 1z" fill="#ffffff"/></svg>
+          <svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 8a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4zm0 6a2 2 0 110-4 2 2 0 010 4z" fill="#ffffff"/></svg>
+        </div>
+      </div>
+
+      <div class="wa-wall" id="s04-wa-wall">
+        <div class="date">HOY</div>
+        <div class="msg m1" id="s04-m1"><span class="tx">Hola Luis, ¿tienes cupo hoy?</span><span class="tm">10:12 a. m.</span></div>
+        <div class="msg m2" id="s04-m2"><span class="tx">¿Me puedes atender a las 4?</span><span class="tm">10:13 a. m.</span></div>
+      </div>
+
+      <div class="wait" id="s04-wait" data-layout-ignore></div>
+      <div class="wait-card" id="s04-card" data-layout-allow-safe-zone>
+        <div class="ico">
+          <svg width="52" height="52" viewBox="0 0 24 24"><path d="M7 3h10v3h-2v5.2l3.4 5.8H15l-1-2H10l-1 2H5.6L9 11.2V6H7V3zm3 3v5.8L8.4 14h7.2L14 11.8V6h-4z" fill="#f2dfae"/></svg>
+        </div>
+        <div class="kick">Luis está atendiendo</div>
+        <div class="big">30<small> MIN</small></div>
+        <div class="lab">puede tardar en responder</div>
+        <div class="sub">el cliente no sabe si hay espacio</div>
+        <div class="bar"><i id="s04-bar"></i></div>
+      </div>
+
+      <div class="wa-input" id="s04-input">
+        <div class="field">
+          <svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2a8 8 0 016.9 12l2 2-1.4 1.4-2-2A8 8 0 0112 4zm-4 4h8v2H8V8zm0 4h8v2H8v-2z" fill="#8696a0"/></svg>
+          Mensaje
+        </div>
+        <span class="mick" id="s04-mick">
+          <svg width="30" height="30" viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-4 4.9V19h3v2H8v-2h3v-2.1A5 5 0 016 12h2a4 4 0 008 0h1z" fill="#ffffff"/></svg>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s04-phone", { opacity: 0, y: 70, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "expo.out" }, 0.02);
+      tl.fromTo("#s04-head", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.34, ease: "power3.out" }, 0.18);
+      tl.fromTo("#s04-wa-wall .date", { opacity: 0, scale: 0.85 }, { opacity: 1, scale: 1, duration: 0.24, ease: "power2.out" }, 0.48);
+
+      tl.fromTo("#s04-m1", { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.6)" }, 1.0);
+      tl.fromTo("#s04-m2", { opacity: 0, y: 22, scale: 0.94 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.6)" }, 1.92);
+
+      tl.fromTo("#s04-wait", { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power2.out" }, 2.6);
+      tl.fromTo("#s04-card", { opacity: 0, y: 34, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "back.out(1.5)" }, 2.68);
+      tl.fromTo("#s04-bar", { scaleX: 0 }, { scaleX: 1, duration: 3.3, ease: "none" }, 2.86);
+      tl.fromTo("#s04-card .ico", { rotation: -8 }, { rotation: 8, duration: 0.5, ease: "sine.inOut", yoyo: true, repeat: 5 }, 2.8);
+
+      tl.fromTo("#s04-input", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 0.8);
+      tl.fromTo("#s04-mick", { scale: 1 }, { scale: 1.1, duration: 0.2, ease: "power2.out", yoyo: true, repeat: 1 }, 5.0);
+
+      tl.to("#s04-phone", { opacity: 0, y: -30, duration: 0.24, ease: "power2.in" }, 6.4);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-04"] = tl;
+    })();
+  </script>
+</template>

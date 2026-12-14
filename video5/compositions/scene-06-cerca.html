@@ -1,0 +1,276 @@
+<template>
+  <style>
+    @font-face { font-family: "Bebas Neue"; src: url("assets/fonts/bebas-neue.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: block; }
+    @font-face { font-family: "Inter"; src: url("assets/fonts/inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: block; }
+    @font-face { font-family: "Playfair Display"; src: url("assets/fonts/playfair-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: block; }
+    #root {
+      --ink: #07070a; --gold: #c9a961; --hi: #f2dfae; --cream: #f7f2e7; --mut: #9a9486; --loss: #e2533f;
+      position: absolute; inset: 0; overflow: hidden; background: var(--ink); color: var(--cream);
+      font-family: "Inter", sans-serif; -webkit-font-smoothing: antialiased;
+    }
+    #root, #root * { box-sizing: border-box; }
+    #root .atmo { position: absolute; inset: 0; }
+    #root .glow {
+      position: absolute; width: 1400px; height: 1040px; top: -240px; left: 50%; margin-left: -700px; border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(201,169,97,0.30) 0%, rgba(201,169,97,0.09) 44%, rgba(201,169,97,0) 72%);
+    }
+    #root .grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(247,242,231,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(247,242,231,0.03) 1px, transparent 1px);
+      background-size: 108px 108px; mask-image: radial-gradient(circle at 50% 42%, #000 20%, transparent 78%);
+    }
+    #root .vig { position: absolute; inset: 0; background: radial-gradient(circle at 50% 42%, transparent 40%, rgba(0,0,0,0.82) 100%); }
+
+    #root .kicker {
+      position: absolute; left: 80px; top: 296px; display: flex; align-items: center; gap: 14px;
+      font-size: 31px; font-weight: 800; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); opacity: 0;
+    }
+    #root .kicker i { width: 30px; height: 2px; background: rgba(201,169,97,0.8); }
+
+    #root .search {
+      position: absolute; left: 80px; top: 352px; width: 920px; height: 92px; border-radius: 46px;
+      background: #ffffff; box-shadow: 0 22px 54px rgba(0,0,0,0.5), 0 0 0 2px rgba(201,169,97,0.35);
+      display: flex; align-items: center; gap: 16px; padding: 0 16px 0 28px; z-index: 6; opacity: 0;
+    }
+    #root .search .q { flex: 1; font-size: 36px; font-weight: 600; color: #202124; white-space: nowrap; }
+    #root .search .q span { display: inline-block; opacity: 0; }
+    #root .search .q .caret { display: inline-block; width: 3px; height: 38px; margin-left: 4px; background: #1967d2; vertical-align: -6px; opacity: 0; }
+    #root .search .ava {
+      flex: none; width: 58px; height: 58px; border-radius: 50%; background: linear-gradient(160deg, #f2dfae, #c9a961);
+      display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 800; color: #1b1b22;
+    }
+    #root .chips { position: absolute; left: 100px; top: 464px; display: flex; gap: 12px; z-index: 6; }
+    #root .chip {
+      height: 52px; padding: 0 22px; border-radius: 999px; background: #ffffff; box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+      display: flex; align-items: center; font-size: 28px; font-weight: 600; color: #3c4043; white-space: nowrap; opacity: 0;
+    }
+    #root .chip.on { background: #e8f0fe; color: #1967d2; }
+
+    #root .map {
+      position: absolute; left: 80px; top: 548px; width: 920px; height: 420px; border-radius: 34px; overflow: hidden; z-index: 2;
+      background: #e9e6df; box-shadow: 0 34px 80px rgba(0,0,0,0.58), 0 0 0 2px rgba(201,169,97,0.42); opacity: 0;
+    }
+    #root .map .bg { position: absolute; inset: 0; width: 920px; height: 420px; }
+    #root .pin { position: absolute; width: 84px; height: 108px; opacity: 0; filter: drop-shadow(0 8px 12px rgba(0,0,0,0.35)); }
+    #root .pin svg { width: 100%; height: 100%; overflow: visible; }
+    #root .pin.small { width: 62px; height: 80px; }
+    #root .p-luis { left: 286px; top: 62px; }
+    #root .p-king { left: 652px; top: 112px; }
+    #root .p-pepe { left: 104px; top: 196px; }
+    #root .ring { position: absolute; left: 292px; top: 166px; width: 72px; height: 22px; border-radius: 50%; background: rgba(201,169,97,0.34); border: 2px solid rgba(201,169,97,0.7); opacity: 0; }
+    #root .dist {
+      position: absolute; left: 248px; top: 184px; height: 52px; padding: 0 18px; border-radius: 999px;
+      background: #202124; color: #fff; display: flex; align-items: center; gap: 8px; font-size: 28px; font-weight: 700;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.35); opacity: 0; z-index: 4;
+    }
+    #root .dist b { color: var(--hi); font-weight: 800; }
+
+    #root .sheet {
+      position: absolute; left: 80px; top: 892px; width: 920px; padding: 18px 22px 20px; z-index: 3;
+      border-radius: 34px; background: #ffffff; color: #202124; box-shadow: 0 34px 80px rgba(0,0,0,0.6), 0 0 0 2px rgba(201,169,97,0.28); opacity: 0;
+    }
+    #root .res {
+      display: flex; align-items: center; gap: 18px; padding: 16px 18px; border-radius: 24px; border: 2px solid transparent;
+    }
+    #root .res + .res { margin-top: 6px; border-top: 1.5px solid #eceff1; border-radius: 0 0 20px 20px; }
+    #root .res.hl { background: #fbf3dc; border: 2.5px solid #c9a961; box-shadow: 0 14px 30px rgba(201,169,97,0.28); }
+    #root .res .ico {
+      flex: none; width: 76px; height: 76px; border-radius: 20px; background: #f1f3f4; display: flex; align-items: center; justify-content: center;
+    }
+    #root .res.hl .ico { background: #ffffff; }
+    #root .res .txt { flex: 1; min-width: 0; }
+    #root .res .n { font-size: 38px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+    #root .res .s { margin-top: 4px; font-size: 28px; font-weight: 500; color: #5f6368; white-space: nowrap; }
+    #root .res .s b { color: #f9a825; font-weight: 800; }
+    #root .res .s .open { color: #188038; font-weight: 700; }
+    #root .res .go {
+      flex: none; width: 62px; height: 62px; border-radius: 50%; background: #e8f0fe; display: flex; align-items: center; justify-content: center;
+    }
+
+    #root .overlay {
+      position: absolute; left: 196px; top: 676px; width: 688px; height: 196px; border-radius: 34px; z-index: 9;
+      background: linear-gradient(164deg, rgba(20,20,28,0.98), rgba(9,9,12,0.98));
+      border: 2px solid rgba(201,169,97,0.55); box-shadow: 0 34px 80px rgba(0,0,0,0.66), 0 0 54px rgba(201,169,97,0.16);
+      display: flex; align-items: center; gap: 24px; padding: 0 30px; opacity: 0;
+    }
+    #root .overlay .bigwrap { position: relative; flex: none; }
+    #root .overlay .big { font-family: "Bebas Neue", sans-serif; font-size: 138px; line-height: 0.86; letter-spacing: 0.02em; color: var(--cream); white-space: nowrap; }
+    #root .overlay .big small { font-family: "Inter", sans-serif; font-size: 46px; font-weight: 800; letter-spacing: 0.02em; }
+    #root .overlay .strike { position: absolute; left: -10px; right: -10px; top: 52%; height: 10px; border-radius: 5px; background: var(--loss); transform-origin: left center; box-shadow: 0 0 18px rgba(226,83,63,0.6); opacity: 0; }
+    #root .overlay .side { flex: 1; }
+    #root .overlay .l1 { font-size: 33px; font-weight: 800; color: #ffb09e; line-height: 1.14; }
+    #root .overlay .l2 { margin-top: 8px; font-size: 28px; font-weight: 500; color: rgba(247,242,231,0.7); line-height: 1.2; }
+    #root .overlay .no {
+      position: absolute; left: 26px; bottom: -26px; height: 54px; padding: 0 22px; border-radius: 999px;
+      background: linear-gradient(160deg, #f2dfae, #c9a961); color: #17130a; display: flex; align-items: center; gap: 8px;
+      font-size: 30px; font-weight: 900; letter-spacing: 0.08em; box-shadow: 0 12px 26px rgba(0,0,0,0.45); opacity: 0;
+    }
+
+    #root .cuanto {
+      position: absolute; left: 80px; top: 692px; width: 920px; text-align: center; z-index: 8;
+      font-family: "Playfair Display", serif; font-style: italic; font-weight: 700; font-size: 104px; line-height: 1;
+      color: #fff7e2; text-shadow: 0 10px 34px rgba(0,0,0,0.72), 0 0 40px rgba(201,169,97,0.55); opacity: 0;
+    }
+    #root .cuanto span { display: inline-block; padding: 12px 34px 16px; border-radius: 26px; background: rgba(7,7,10,0.82); border: 2px solid rgba(201,169,97,0.6); }
+  </style>
+
+  <div id="root" data-composition-id="scene-06" data-width="1080" data-height="1920">
+    <div class="atmo" data-layout-ignore>
+      <div class="glow"></div>
+      <div class="grid"></div>
+      <div class="vig"></div>
+    </div>
+
+    <div class="kicker" id="s06-kicker"><i></i>Alguien busca una barbería</div>
+
+    <div class="search" id="s06-search" data-layout-allow-safe-zone>
+      <svg width="36" height="36" viewBox="0 0 24 24"><path d="M10 4a6 6 0 104.47 10.03l4.25 4.25 1.41-1.41-4.25-4.25A6 6 0 0010 4zm0 2a4 4 0 110 8 4 4 0 010-8z" fill="#5f6368"/></svg>
+      <span class="q"><span id="s06-q1">barbería</span> <span id="s06-q2">cerca de mí</span><i class="caret" id="s06-caret"></i></span>
+      <svg width="32" height="32" viewBox="0 0 24 24"><path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-4 4.9V19h3v2H8v-2h3v-2.1A5 5 0 016 12h2a4 4 0 008 0h1z" fill="#5f6368"/></svg>
+      <span class="ava">L</span>
+    </div>
+
+    <div class="chips" id="s06-chips">
+      <span class="chip on">Abierto ahora</span>
+      <span class="chip">Mejor valorados</span>
+      <span class="chip">A 5 km</span>
+    </div>
+
+    <div class="map" id="s06-map" data-layout-ignore>
+      <svg class="bg" viewBox="0 0 920 420" xmlns="http://www.w3.org/2000/svg">
+        <rect width="920" height="420" fill="#e9e6df" />
+        <rect x="612" y="24" width="280" height="150" rx="22" fill="#cfe6c7" />
+        <path d="M624 140 C 690 104 750 128 806 84 C 838 60 868 70 892 54" fill="none" stroke="#f7f4ec" stroke-width="8" stroke-linecap="round" />
+        <rect x="56" y="34" width="118" height="76" rx="10" fill="#f4f1ea" />
+        <rect x="336" y="30" width="136" height="70" rx="10" fill="#f1eee7" />
+        <rect x="628" y="206" width="116" height="62" rx="10" fill="#f4f1ea" />
+        <rect x="800" y="330" width="96" height="68" rx="10" fill="#f1eee7" />
+        <rect x="70" y="318" width="128" height="80" rx="10" fill="#f4f1ea" />
+        <rect x="560" y="306" width="118" height="82" rx="10" fill="#f1efe8" />
+        <g fill="none" stroke-linecap="round">
+          <path d="M-20 152 C 230 138 540 160 940 132" stroke="#ffffff" stroke-width="24" />
+          <path d="M-20 308 C 250 292 520 320 940 286" stroke="#ffffff" stroke-width="30" />
+          <path d="M-20 214 C 240 204 520 218 940 206" stroke="#e8d694" stroke-width="42" />
+          <path d="M-20 214 C 240 204 520 218 940 206" stroke="#f8e9ad" stroke-width="32" />
+          <path d="M206 -20 L236 440" stroke="#ffffff" stroke-width="24" />
+          <path d="M566 -20 L596 440" stroke="#ffffff" stroke-width="26" />
+          <path d="M790 -20 L820 440" stroke="#ffffff" stroke-width="18" />
+        </g>
+      </svg>
+      <div class="ring" id="s06-ring"></div>
+      <div class="pin small p-pepe" id="s06-pin3">
+        <svg viewBox="0 0 62 80"><path d="M31 4 C14 4 4 16 4 31 C4 51 31 76 31 76 C31 76 58 51 58 31 C58 16 48 4 31 4 Z" fill="#5f6368" stroke="#ffffff" stroke-width="3" /><circle cx="31" cy="31" r="10" fill="#ffffff" /></svg>
+      </div>
+      <div class="pin small p-king" id="s06-pin2">
+        <svg viewBox="0 0 62 80"><path d="M31 4 C14 4 4 16 4 31 C4 51 31 76 31 76 C31 76 58 51 58 31 C58 16 48 4 31 4 Z" fill="#3c4043" stroke="#ffffff" stroke-width="3" /><circle cx="31" cy="31" r="10" fill="#e8eaed" /></svg>
+      </div>
+      <div class="pin p-luis" id="s06-pin1">
+        <svg viewBox="0 0 84 108" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="s06pin" x1="0" y1="0" x2="0.6" y2="1">
+              <stop offset="0" stop-color="#f2dfae" /><stop offset="0.55" stop-color="#c9a961" /><stop offset="1" stop-color="#8a7340" />
+            </linearGradient>
+          </defs>
+          <path d="M42 4 C20 4 5 19 5 40 C5 66 42 104 42 104 C42 104 79 66 79 40 C79 19 64 4 42 4 Z" fill="url(#s06pin)" stroke="#15120a" stroke-width="4" />
+          <circle cx="42" cy="40" r="25" fill="#fffaf0" />
+          <g fill="none" stroke="#8a7340" stroke-width="4.5" stroke-linecap="round">
+            <circle cx="34" cy="46" r="6" /><circle cx="50" cy="46" r="6" />
+            <path d="M38 42 L52 27 M46 42 L32 27" />
+          </g>
+        </svg>
+      </div>
+      <div class="dist" id="s06-dist" data-layout-ignore>
+        <svg width="24" height="24" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z" fill="#f2dfae"/></svg>
+        <b>350 m</b> · Abierto
+      </div>
+    </div>
+
+    <div class="sheet" id="s06-sheet" data-layout-allow-safe-zone>
+      <div class="res hl" id="s06-res1">
+        <span class="ico">
+          <svg width="42" height="42" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z" fill="#c9a961"/></svg>
+        </span>
+        <span class="txt">
+          <span class="n">Barbería Luis</span>
+          <span class="s"><b>4.9 ★</b> (128) · 350 m · <span class="open">Abierto ahora</span></span>
+        </span>
+        <span class="go">
+          <svg width="30" height="30" viewBox="0 0 24 24"><path d="M21.4 11l-7.5-7.5a1.2 1.2 0 00-1.8 0L4.6 11a1.2 1.2 0 00.9 2h4v8h3v-8h4.9a1.2 1.2 0 00.9-2z" fill="#1967d2" transform="rotate(45 12 12)"/></svg>
+        </span>
+      </div>
+      <div class="res" id="s06-res2">
+        <span class="ico">
+          <svg width="40" height="40" viewBox="0 0 24 24"><path d="M12 2C7.6 2 4 5.6 4 10c0 6 8 12 8 12s8-6 8-12c0-4.4-3.6-8-8-8zm0 11a3 3 0 110-6 3 3 0 010 6z" fill="#5f6368"/></svg>
+        </span>
+        <span class="txt">
+          <span class="n">Barber King</span>
+          <span class="s"><b>4.7 ★</b> (86) · 500 m</span>
+        </span>
+        <span class="go">
+          <svg width="30" height="30" viewBox="0 0 24 24"><path d="M21.4 11l-7.5-7.5a1.2 1.2 0 00-1.8 0L4.6 11a1.2 1.2 0 00.9 2h4v8h3v-8h4.9a1.2 1.2 0 00.9-2z" fill="#1967d2" transform="rotate(45 12 12)"/></svg>
+        </span>
+      </div>
+    </div>
+
+    <div class="cuanto" id="s06-cuanto" data-layout-allow-safe-zone data-layout-allow-overlap><span>cuanto antes</span></div>
+
+    <div class="overlay" id="s06-overlay" data-layout-allow-safe-zone>
+      <div class="bigwrap">
+        <div class="big">30<small> MIN</small></div>
+        <div class="strike" id="s06-strike" data-layout-ignore></div>
+      </div>
+      <div class="side">
+        <div class="l1">esperando a que respondan</div>
+        <div class="l2">sin saber si hay espacio...</div>
+      </div>
+      <div class="no" id="s06-no">
+        <svg width="28" height="28" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 6.8" fill="none" stroke="#17130a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Sin esperar
+      </div>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      tl.fromTo("#s06-kicker", { opacity: 0, x: -24 }, { opacity: 1, x: 0, duration: 0.32, ease: "power3.out" }, 0.04);
+      tl.fromTo("#s06-search", { opacity: 0, y: -30, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.4, ease: "expo.out" }, 0.16);
+      tl.fromTo("#s06-q1", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.36);
+      tl.fromTo("#s06-q2", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.16, ease: "power2.out" }, 0.56);
+      tl.fromTo("#s06-caret", { opacity: 0 }, { opacity: 1, duration: 0.22, repeat: 3, yoyo: true, ease: "none" }, 0.4);
+
+      tl.fromTo("#s06-chips .chip", { opacity: 0, y: -14, scale: 0.9 }, { opacity: 1, y: 0, scale: 1, duration: 0.26, ease: "back.out(1.8)", stagger: 0.07 }, 0.48);
+
+      tl.fromTo("#s06-map", { opacity: 0, y: 44, scale: 0.96 }, { opacity: 1, y: 0, scale: 1, duration: 0.44, ease: "expo.out" }, 0.64);
+      tl.fromTo("#s06-map .bg", { scale: 1 }, { scale: 1.06, duration: 7.4, ease: "none" }, 0.64);
+      tl.fromTo("#s06-pin3", { opacity: 0, y: -80, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "bounce.out" }, 0.96);
+      tl.fromTo("#s06-pin2", { opacity: 0, y: -80, scale: 0.7 }, { opacity: 1, y: 0, scale: 1, duration: 0.36, ease: "bounce.out" }, 1.18);
+      tl.fromTo("#s06-pin1", { opacity: 0, y: -110, scale: 0.6 }, { opacity: 1, y: 0, scale: 1, duration: 0.46, ease: "bounce.out" }, 1.38);
+      tl.fromTo("#s06-ring", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 0.2, ease: "power2.out" }, 1.74);
+      tl.to("#s06-ring", { scale: 1.42, opacity: 0.2, duration: 0.8, ease: "sine.inOut", yoyo: true, repeat: 3 }, 1.95);
+      tl.fromTo("#s06-dist", { opacity: 0, y: 12, scale: 0.86 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.9)" }, 1.92);
+
+      tl.fromTo("#s06-sheet", { opacity: 0, y: 60 }, { opacity: 1, y: 0, duration: 0.44, ease: "expo.out" }, 1.86);
+      tl.fromTo("#s06-res1", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 2.06);
+      tl.fromTo("#s06-res2", { opacity: 0, x: -18 }, { opacity: 1, x: 0, duration: 0.3, ease: "power3.out" }, 2.22);
+      tl.fromTo("#s06-res1", { scale: 1 }, { scale: 1.025, duration: 0.3, ease: "power2.out", yoyo: true, repeat: 1, immediateRender: false }, 2.6);
+
+      // "cuanto antes"
+      tl.fromTo("#s06-cuanto", { opacity: 0, scale: 1.24, y: 18 }, { opacity: 1, scale: 1, y: 0, duration: 0.3, ease: "expo.out" }, 4.55);
+      tl.to("#s06-cuanto", { opacity: 0, scale: 0.94, duration: 0.2, ease: "power2.in" }, 5.14);
+
+      // "30 min" y "sin esperar"
+      tl.fromTo("#s06-overlay", { opacity: 0, y: 34, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.34, ease: "back.out(1.6)" }, 5.24);
+      tl.fromTo("#s06-strike", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.24, ease: "power3.out" }, 5.92);
+      tl.fromTo("#s06-no", { opacity: 0, y: 14, scale: 0.82 }, { opacity: 1, y: 0, scale: 1, duration: 0.28, ease: "back.out(1.9)" }, 6.72);
+      tl.to("#s06-overlay .big", { scale: 0.96, duration: 0.3, ease: "power2.out" }, 5.92);
+
+      tl.to("#s06-kicker, #s06-search, #s06-chips, #s06-map, #s06-sheet, #s06-overlay, #s06-cuanto", { opacity: 0, y: -26, duration: 0.26, ease: "power2.in" }, 7.72);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["scene-06"] = tl;
+    })();
+  </script>
+</template>

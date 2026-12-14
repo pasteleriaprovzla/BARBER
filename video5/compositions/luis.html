@@ -1,0 +1,262 @@
+<template>
+  <style>
+    @font-face {
+      font-family: "Inter";
+      src: url("assets/fonts/inter.woff2") format("woff2");
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: block;
+    }
+    #root {
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+      font-family: "Inter", sans-serif;
+    }
+    #luis-stage {
+      position: absolute; left: 14px; top: 812px; width: 392px; height: 578px;
+      opacity: 0;
+    }
+    #luis-stage svg {
+      width: 100%; height: 100%; overflow: visible;
+      filter: drop-shadow(0 32px 44px rgba(0, 0, 0, 0.6));
+    }
+    #luis-arm-rig-point, #luis-arm-thumb { opacity: 0; }
+    #luis-brow-l, #luis-brow-r { transform-box: fill-box; transform-origin: center; }
+    #luis-eyes { transform-box: fill-box; transform-origin: center; }
+    #luis-mouth-open { opacity: 0; }
+    #luis-tongue { opacity: 0; }
+  </style>
+
+  <div id="root" data-composition-id="luis" data-width="1080" data-height="1920">
+    <div id="luis-stage" data-layout-ignore>
+      <svg viewBox="0 0 380 560" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="apronGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f7f2e7" />
+            <stop offset="0.55" stop-color="#f2ecdd" />
+            <stop offset="1" stop-color="#ddd4c2" />
+          </linearGradient>
+          <linearGradient id="skinGrad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f0bc90" />
+            <stop offset="1" stop-color="#e3a77c" />
+          </linearGradient>
+          <linearGradient id="hairGrad" x1="0" y1="0" x2="0.4" y2="1">
+            <stop offset="0" stop-color="#2c2830" />
+            <stop offset="1" stop-color="#19171d" />
+          </linearGradient>
+        </defs>
+
+        <ellipse id="luis-shadow" cx="196" cy="544" rx="112" ry="13" fill="rgba(0,0,0,0.5)" />
+
+        <g id="luis-figure">
+          <!-- legs -->
+          <g id="luis-legs">
+            <rect x="150" y="386" width="38" height="128" rx="17" fill="#14141a" />
+            <rect x="196" y="386" width="38" height="128" rx="17" fill="#14141a" />
+            <path d="M140 500 h58 a16 16 0 0 1 16 16 v8 a8 8 0 0 1 -8 8 h-74 a8 8 0 0 1 -8 -8 v-8 a16 16 0 0 1 16 -16 z" fill="#0c0c11" />
+            <path d="M188 500 h58 a16 16 0 0 1 16 16 v8 a8 8 0 0 1 -8 8 h-74 a8 8 0 0 1 -8 -8 v-8 a16 16 0 0 1 16 -16 z" fill="#0c0c11" />
+            <rect x="138" y="524" width="76" height="7" rx="3.5" fill="#c9a961" opacity="0.55" />
+            <rect x="186" y="524" width="76" height="7" rx="3.5" fill="#c9a961" opacity="0.55" />
+          </g>
+
+          <!-- torso / apron -->
+          <g id="luis-torso">
+            <path d="M118 302 c-12 8 -18 26 -20 48 l-2 56 c-1 18 12 30 34 33 h122 c22 -3 35 -15 34 -33 l-2 -56 c-2 -22 -8 -40 -20 -48 z" fill="#15151c" />
+            <path d="M148 300 h88 l-8 26 h-72 z" fill="#f7f2e7" opacity="0.92" />
+            <path d="M158 314 l30 30 l30 -30 z" fill="#0d0d12" />
+
+            <!-- apron bib -->
+            <path d="M148 322 h88 c4 0 7 3 7 7 l4 88 h-110 l4 -88 c0 -4 3 -7 7 -7 z" fill="url(#apronGrad)" />
+            <path d="M136 414 h112 v12 h-112 z" fill="#c9a961" />
+            <path d="M124 424 h136 l12 74 c1 8 -5 12 -12 12 h-136 c-7 0 -13 -4 -12 -12 z" fill="url(#apronGrad)" />
+            <path d="M132 436 h120" stroke="#c9a961" stroke-width="2.5" opacity="0.45" stroke-linecap="round" />
+            <path d="M150 468 h84" stroke="#c9a961" stroke-width="2.5" opacity="0.3" stroke-linecap="round" />
+
+            <!-- name tag -->
+            <rect x="164" y="342" width="56" height="27" rx="8" fill="#0d0d12" stroke="#c9a961" stroke-width="1.6" />
+            <text x="192" y="362" text-anchor="middle" font-family="Inter, sans-serif" font-size="15" font-weight="800" letter-spacing="2" fill="#f2dfae">LUIS</text>
+
+            <!-- little scissors mark -->
+            <g opacity="0.85" transform="translate(192 388)">
+              <circle cx="-9" cy="4" r="4.6" fill="none" stroke="#c9a961" stroke-width="2" />
+              <circle cx="9" cy="4" r="4.6" fill="none" stroke="#c9a961" stroke-width="2" />
+              <path d="M-6 0 l12 -14 M6 0 l-12 -14" stroke="#c9a961" stroke-width="2" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- left arm (resting) -->
+          <g transform="translate(120 318)">
+            <g id="luis-arm-left">
+              <rect x="-19" y="-14" width="38" height="142" rx="19" fill="#15151c" />
+              <rect x="-19" y="-14" width="38" height="46" rx="19" fill="#1d1d26" />
+              <circle cx="0" cy="142" r="24" fill="url(#skinGrad)" />
+              <path d="M-15 142 a15 15 0 0 0 30 0" fill="#d99a72" opacity="0.3" />
+            </g>
+          </g>
+
+          <!-- right arm: rest -->
+          <g transform="translate(268 318)">
+            <g id="luis-arm-rest">
+              <rect x="-19" y="-14" width="38" height="142" rx="19" fill="#15151c" />
+              <rect x="-19" y="-14" width="38" height="46" rx="19" fill="#1d1d26" />
+              <circle cx="0" cy="142" r="24" fill="url(#skinGrad)" />
+              <path d="M-15 142 a15 15 0 0 0 30 0" fill="#d99a72" opacity="0.3" />
+            </g>
+          </g>
+
+          <!-- right arm: point (raised, pointing up-right) -->
+          <g transform="translate(268 318)">
+            <g id="luis-arm-rig-point">
+              <g transform="rotate(-122 0 -14)">
+                <rect x="-19" y="-14" width="38" height="140" rx="19" fill="#15151c" />
+                <rect x="-19" y="-14" width="38" height="46" rx="19" fill="#1d1d26" />
+                <circle cx="0" cy="140" r="24" fill="url(#skinGrad)" />
+                <rect x="-8" y="130" width="16" height="70" rx="8" fill="url(#skinGrad)" />
+                <circle cx="0" cy="140" r="22" fill="url(#skinGrad)" />
+                <path d="M-8 134 h16" stroke="#d99a72" stroke-width="2.5" opacity="0.4" stroke-linecap="round" />
+              </g>
+            </g>
+          </g>
+
+          <!-- right arm: thumbs up -->
+          <g transform="translate(268 318)">
+            <g id="luis-arm-thumb">
+              <rect x="-19" y="-14" width="38" height="96" rx="19" fill="#15151c" transform="rotate(-26 0 30)" />
+              <rect x="-19" y="-14" width="38" height="42" rx="19" fill="#1d1d26" transform="rotate(-26 0 30)" />
+              <g transform="translate(-40 44)">
+                <circle cx="0" cy="0" r="25" fill="url(#skinGrad)" />
+                <rect x="-9" y="-46" width="18" height="34" rx="9" fill="url(#skinGrad)" />
+                <path d="M-12 4 h24" stroke="#d99a72" stroke-width="3" stroke-linecap="round" opacity="0.45" />
+              </g>
+            </g>
+          </g>
+
+          <!-- neck + head -->
+          <g id="luis-head">
+            <rect x="170" y="266" width="40" height="42" rx="14" fill="#cf916a" />
+            <path d="M86 196 c0 -30 6 -54 20 -70 l-4 74 z" fill="#1d1a21" opacity="0.5" />
+
+            <!-- ears -->
+            <circle cx="86" cy="204" r="21" fill="#e3a77c" />
+            <circle cx="294" cy="204" r="21" fill="#e3a77c" />
+            <circle cx="86" cy="204" r="9" fill="#cf916a" opacity="0.55" />
+            <circle cx="294" cy="204" r="9" fill="#cf916a" opacity="0.55" />
+            <circle cx="86" cy="222" r="5.5" fill="none" stroke="#c9a961" stroke-width="2.4" />
+
+            <!-- face -->
+            <ellipse cx="190" cy="197" rx="104" ry="99" fill="url(#skinGrad)" />
+
+            <!-- hair back volume -->
+            <path d="M84 196 c-6 -64 30 -118 106 -120 c78 -2 114 54 106 120 c-10 -34 -28 -52 -44 -56 c-4 -30 -28 -48 -62 -48 c-36 0 -58 18 -62 48 c-16 4 -34 22 -44 56 z" fill="url(#hairGrad)" />
+
+            <!-- pompadour quiff -->
+            <path d="M104 152 c-2 -38 18 -70 44 -84 c22 -12 48 -18 72 -8 c26 10 44 32 50 60 c-14 -14 -32 -22 -48 -22 c-22 0 -38 8 -50 22 c-20 -4 -40 8 -46 32 z" fill="#26222b" />
+            <path d="M126 118 c10 -26 34 -44 62 -48 c-4 14 -16 26 -34 34 c-10 4 -20 8 -28 14 z" fill="#3a3440" opacity="0.85" />
+
+            <!-- hairline / sideburns -->
+            <path d="M92 186 c0 -22 4 -38 12 -50 c10 10 14 24 14 42 c-10 0 -20 3 -26 8 z" fill="#19171d" />
+            <path d="M288 186 c0 -22 -4 -38 -12 -50 c-10 10 -14 24 -14 42 c10 0 20 3 26 8 z" fill="#19171d" />
+
+            <!-- brows -->
+            <rect id="luis-brow-l" x="128" y="154" width="46" height="11" rx="5.5" fill="#201d24" transform="rotate(-7 151 159)" />
+            <rect id="luis-brow-r" x="208" y="154" width="46" height="11" rx="5.5" fill="#201d24" transform="rotate(7 231 159)" />
+
+            <!-- eyes -->
+            <g id="luis-eyes">
+              <ellipse cx="152" cy="192" rx="23" ry="25" fill="#fbf7ef" />
+              <ellipse cx="230" cy="192" rx="23" ry="25" fill="#fbf7ef" />
+              <circle cx="155" cy="195" r="10.5" fill="#1b1a20" />
+              <circle cx="227" cy="195" r="10.5" fill="#1b1a20" />
+              <circle cx="158.5" cy="190" r="3.2" fill="#ffffff" opacity="0.9" />
+              <circle cx="230.5" cy="190" r="3.2" fill="#ffffff" opacity="0.9" />
+            </g>
+
+            <!-- nose -->
+            <ellipse cx="191" cy="222" rx="14" ry="11" fill="#d99a72" />
+            <ellipse cx="188" cy="219" rx="4" ry="3" fill="#f3c69d" opacity="0.8" />
+
+            <!-- mustache -->
+            <path d="M160 240 c8 -8 20 -10 30 -4 c10 -6 22 -4 30 4 c-8 8 -20 10 -30 5 c-10 5 -22 3 -30 -5 z" fill="#201d24" />
+
+            <!-- mouth -->
+            <path id="luis-mouth" d="M168 259 q23 18 46 0" fill="none" stroke="#7c3f38" stroke-width="5.5" stroke-linecap="round" />
+            <ellipse id="luis-mouth-open" cx="191" cy="263" rx="17" ry="11" fill="#5e2a27" />
+            <ellipse id="luis-tongue" cx="191" cy="269" rx="9" ry="4.5" fill="#c96a61" opacity="0" />
+
+            <ellipse cx="122" cy="228" rx="18" ry="10" fill="#e2533f" opacity="0.14" />
+            <ellipse cx="260" cy="228" rx="18" ry="10" fill="#e2533f" opacity="0.14" />
+          </g>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <script src="assets/vendor/gsap.min.js"></script>
+  <script>
+    (function () {
+      const tl = gsap.timeline({ paused: true });
+
+      // ---- helpers ----
+      const blink = function (t) {
+        tl.fromTo("#luis-eyes", { scaleY: 1 }, { scaleY: 0.07, duration: 0.055, ease: "power2.in", yoyo: true, repeat: 1, immediateRender: false }, t);
+      };
+      // repeat impar => el yoyo termina con la boca cerrada (opacity 0)
+      const speak = function (t, reps) {
+        const r = (reps || 5) | 1;
+        tl.fromTo("#luis-mouth-open", { opacity: 0, scaleY: 1 }, { opacity: 1, duration: 0.055, ease: "none", yoyo: true, repeat: r, immediateRender: false }, t);
+        tl.fromTo("#luis-tongue", { opacity: 0 }, { opacity: 0.85, duration: 0.055, ease: "none", yoyo: true, repeat: r, immediateRender: false }, t);
+      };
+      const armTo = function (pose, t) {
+        // pose: "rest" | "thumb" | "point"
+        const on = pose === "rest" ? "#luis-arm-rest" : pose === "thumb" ? "#luis-arm-thumb" : "#luis-arm-rig-point";
+        const off = ["#luis-arm-rest", "#luis-arm-thumb", "#luis-arm-rig-point"].filter(function (s) { return s !== on; });
+        tl.to(off, { opacity: 0, duration: 0.14, ease: "power2.inOut" }, t);
+        tl.to(on, { opacity: 1, duration: 0.16, ease: "power2.out" }, t);
+      };
+
+      // ---- entrada ----
+      tl.fromTo("#luis-stage", { x: -330, opacity: 0 }, { x: 0, opacity: 1, duration: 0.64, ease: "expo.out" }, 0.10);
+      tl.fromTo("#luis-shadow", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.5, ease: "power2.out" }, 0.22);
+      tl.fromTo("#luis-figure", { y: 14 }, { y: 0, duration: 0.52, ease: "back.out(2)" }, 0.26);
+
+      // ---- respiracion (cabeceo suave durante todo el video) ----
+      tl.fromTo("#luis-head", { rotation: -1.4 }, { rotation: 1.4, duration: 2.6, ease: "sine.inOut", yoyo: true, repeat: 26, immediateRender: false }, 0.9);
+
+      // ---- parpadeos ----
+      [1.15, 2.3, 16.4, 18.2, 28.2, 29.8, 31.3, 32.6, 33.9, 35.2, 36.6, 37.9, 39.6, 40.9, 42.2, 43.6, 45.0, 46.2, 47.4, 48.8, 50.1, 51.5, 52.9, 54.2, 55.3, 56.7, 58.0, 59.4, 60.7, 62.1, 63.4, 64.8, 66.1, 67.6, 68.9, 70.0].forEach(blink);
+
+      // ---- habla (solo cuando Luis esta en pantalla) ----
+      [
+        [0.35, 7], [1.05, 5], [1.85, 5], [2.55, 7],
+        [15.85, 5], [16.5, 7], [17.3, 5], [18.0, 7], [18.8, 5],
+        [27.8, 5], [28.5, 7], [29.2, 5], [29.9, 7], [30.7, 5], [31.5, 5], [32.2, 5],
+        [33.2, 5], [34.0, 7], [34.7, 5], [35.4, 7], [36.2, 5], [36.9, 7], [37.6, 5], [38.3, 5],
+        [39.05, 5], [39.8, 7], [40.5, 5], [41.3, 7], [42.0, 5], [42.7, 5], [43.4, 7], [44.1, 5], [44.8, 7], [45.5, 5], [46.1, 5],
+        [46.8, 5], [47.5, 7], [48.2, 5], [48.9, 7], [49.6, 5], [50.3, 5], [51.0, 7], [51.7, 5], [52.4, 7], [53.1, 5], [53.8, 7], [54.4, 5],
+        [55.1, 5], [55.8, 7], [56.5, 5], [57.2, 7], [57.9, 5], [58.6, 5], [59.3, 7], [60.0, 5], [60.7, 7], [61.4, 5], [62.0, 5],
+        [62.85, 5], [63.5, 7], [64.2, 5], [64.9, 7], [65.6, 5], [66.3, 5], [67.05, 7], [67.7, 5], [68.4, 7], [69.1, 5], [69.8, 5]
+      ].forEach(function (p) { speak(p[0], p[1]); });
+
+      // ---- visibilidad de Luis (se esconde en Maps / WhatsApp a pantalla completa) ----
+      tl.to("#luis-stage", { opacity: 0, duration: 0.16, ease: "power2.in" }, 3.24);
+      tl.to("#luis-stage", { opacity: 1, duration: 0.24, ease: "power2.out" }, 15.72);
+      tl.to("#luis-stage", { opacity: 0, duration: 0.16, ease: "power2.in" }, 19.46);
+      tl.to("#luis-stage", { opacity: 1, duration: 0.24, ease: "power2.out" }, 27.72);
+
+      // ---- gestos ----
+      // saludo / pulgar arriba al presentarse
+      armTo("thumb", 0.78);
+      armTo("rest", 1.85);
+      // escena 05: senala la tarjeta de "otra barberia"
+      armTo("point", 17.78);
+      armTo("rest", 19.12);
+      // escena 07: senala "¿Te suena familiar?"
+      armTo("point", 31.74);
+      armTo("rest", 32.8);
+      // escena 11 y cierre: pulgar arriba por KAMAY gratis
+      armTo("thumb", 56.32);
+
+      window.__timelines = window.__timelines || {};
+      window.__timelines["luis"] = tl;
+    })();
+  </script>
+</template>
