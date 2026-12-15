@@ -1674,6 +1674,10 @@ body.mode-directory .side{display:none!important}
   .loader-pole{animation:none}
 }
 
+
+.privacy-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;line-height:1.45;text-align:center;padding:6px 0;flex:none}
+.privacy-links a{font:inherit;font-size:12px;font-weight:600;color:var(--accent);padding:7px 3px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.privacy-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1910,6 +1914,7 @@ body.mode-directory .side{display:none!important}
               </button>
             </form>
             <p class="auth-privacy"><svg class="icon" aria-hidden="true"><use href="#i-lock"></use></svg> Tu sesión queda guardada en este dispositivo.</p>
+            <nav class="privacy-links" aria-label="Privacidad de KAMAY"><a href="https://pasteleriaprovzla.github.io/kamay/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a><a href="https://pasteleriaprovzla.github.io/kamay/eliminar-cuenta.html" target="_blank" rel="noopener noreferrer">Solicitar eliminación de cuenta y datos</a></nav>
             <div id="bioLoginWrap" class="hidden">
               <div class="bio-divider">o entra con tu huella</div>
               <button type="button" class="bio-btn" id="bioLoginBtn" onclick="loginWithClientBiometric()">
@@ -1958,6 +1963,7 @@ body.mode-directory .side{display:none!important}
             </button>
           </div>
 
+          <nav class="privacy-links" aria-label="Privacidad de KAMAY"><a href="https://pasteleriaprovzla.github.io/kamay/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a><a href="https://pasteleriaprovzla.github.io/kamay/eliminar-cuenta.html" target="_blank" rel="noopener noreferrer">Solicitar eliminación de cuenta y datos</a></nav>
           <!-- Dock único de avisos (solo 1 visible a la vez para no quitar espacio) -->
           <div class="banner-dock" id="bannerDock">
             <div id="rescheduleBanner" class="bio-banner hidden">

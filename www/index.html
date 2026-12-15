@@ -1119,7 +1119,7 @@ form label input,form label textarea,form label select{margin-top:8px}
   animation:fadeIn .22s var(--ease-smooth);
 }
 .expired-overlay.hidden{display:none!important}
-.expired-card{
+.expired-card{max-height:90dvh;overflow-y:auto;
   width:100%; max-width:420px; text-align:center;
   background:var(--surface); border:1px solid var(--border);
   border-radius:26px; padding:32px 24px; box-shadow:var(--shadow-lg);
@@ -1263,6 +1263,10 @@ form label input,form label textarea,form label select{margin-top:8px}
   .home-action-btn.reschedule:hover{background:var(--accent); color:var(--bg); border-color:var(--accent)}
   .home-action-btn.cancel:hover{background:var(--danger); color:#fff; border-color:var(--danger)}
 }
+
+.privacy-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 16px;line-height:1.45;text-align:center;padding:6px 0;flex:none}
+.privacy-links a{font:inherit;font-size:12px;font-weight:600;color:var(--accent);padding:7px 3px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.privacy-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -1310,10 +1314,10 @@ form label input,form label textarea,form label select{margin-top:8px}
         </span>
         <span class="biometric-arrow"><span class="i" data-i="chevron-right" data-size="18"></span></span>
       </button>
-      <button type="button" id="unlinkBioBtn" class="btn-unlink-bio">Cerrar cuenta por completo</button>
+      <button type="button" id="unlinkBioBtn" class="btn-unlink-bio">Desvincular huella y cerrar sesión</button>
     </div>
 
-    <p class="auth-hint"><span class="i" data-i="users" data-size="16"></span><span>Demo: ospinoarnel@gmail.com / Barber2024!</span></p>
+    <nav class="privacy-links" aria-label="Privacidad de KAMAY"><a href="https://pasteleriaprovzla.github.io/kamay/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a><a href="https://pasteleriaprovzla.github.io/kamay/eliminar-cuenta.html" target="_blank" rel="noopener noreferrer">Solicitar eliminación de cuenta y datos</a></nav>
   </div>
 </section>
 
@@ -1767,6 +1771,8 @@ form label input,form label textarea,form label select{margin-top:8px}
         <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="savePaymentSettings()">Guardar datos de pago</button>
       </div>
 
+      <h3 class="section-title">Privacidad</h3>
+      <div class="chart-card"><p class="chart-sub">Puedes solicitar que eliminemos tu cuenta o solo algunos datos. Cerrar sesión no borra tu cuenta.</p><nav class="privacy-links" aria-label="Privacidad de KAMAY"><a href="https://pasteleriaprovzla.github.io/kamay/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a><a href="https://pasteleriaprovzla.github.io/kamay/eliminar-cuenta.html" target="_blank" rel="noopener noreferrer">Solicitar eliminación de cuenta y datos</a></nav></div>
       <h3 class="section-title">Cuenta</h3>
       <div class="chart-card">
         <div class="notice">
@@ -2018,6 +2024,7 @@ form label input,form label textarea,form label select{margin-top:8px}
     <p id="accessMessage" role="status">El acceso al panel está pausado. Si tu cuenta ya está activa, comprueba su estado.</p>
     <button class="btn-primary" type="button" onclick="checkAccess(this)">Comprobar acceso</button>
     <button class="btn-secondary" onclick="logout()">Cerrar sesión</button>
+    <nav class="privacy-links" aria-label="Privacidad de KAMAY"><a href="https://pasteleriaprovzla.github.io/kamay/privacidad.html" target="_blank" rel="noopener noreferrer">Política de privacidad</a><a href="https://pasteleriaprovzla.github.io/kamay/eliminar-cuenta.html" target="_blank" rel="noopener noreferrer">Solicitar eliminación de cuenta y datos</a></nav>
   </div>
 </div>
 
@@ -2609,7 +2616,7 @@ async function logout(){
 
 /* Cerrar cuenta completamente y desvincular huella */
 async function fullSignOutAndUnlink(){
-  if(!confirm('¿Cerrar la cuenta por completo y desvincular el acceso con huella?')) return;
+  if(!confirm('¿Cerrar sesión y desvincular la huella en este dispositivo? Tu cuenta seguirá activa.')) return;
   showFullscreenLoader('Desvinculando cuenta...');
   try {
     try { await removeDeviceToken(); } catch(e){ console.warn('removeDeviceToken:', e); }
@@ -2658,7 +2665,7 @@ async function setupNativePush() {
 
   // 4. Escuchar cuando Firebase nos devuelve el Token
   PushNotifications.addListener('registration', async (token) => {
-    console.log('✅ FCM Token obtenido:', token.value);
+
     await saveDeviceToken(token.value);
   });
 
