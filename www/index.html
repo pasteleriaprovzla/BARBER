@@ -482,6 +482,17 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
   font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.02em;
   border:1px solid var(--accent-soft);
 }
+.client-avatar[data-photo-id]{overflow:hidden}
+.client-avatar img{width:100%;height:100%;object-fit:cover;min-height:0;min-width:0}
+.topic-action{display:inline-flex;align-items:center;gap:6px;min-height:42px;margin-top:5px;color:var(--accent);background:var(--accent-soft);border:1px solid var(--border);padding:7px 11px;border-radius:12px;font:inherit;font-size:13px;font-weight:600;text-align:left;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+.topic-action svg{flex:none}
+.card-topic span:last-child{overflow:hidden;text-overflow:ellipsis}
+.card-topic .icon-row{max-width:100%}
+#clientDetailBody p{white-space:pre-wrap;overflow-wrap:anywhere}
+#quickTopicName{overflow-wrap:anywhere;color:var(--text-muted);margin-bottom:14px}
+#quickTopicText{width:100%;resize:vertical;margin:8px 0 16px}
+#photoCode{display:block;font-size:14px;line-height:1.6;margin-top:6px}
+#photoCode strong{display:block;font-size:23px;letter-spacing:.09em;color:var(--accent)}
 .client-avatar.large{width:84px;height:84px;border-radius:22px;font-size:34px;border:2px solid var(--accent)}
 .loyalty-badge{
   flex-shrink:0;width:42px;height:42px;border-radius:13px;
@@ -1860,6 +1871,17 @@ form label input,form label textarea,form label select{margin-top:8px}
   </div>
 </div>
 
+<div id="quickTopic" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="quickTopicTitle">
+  <form class="modal-content" onsubmit="saveQuickTopic(event)">
+    <div class="modal-header">
+      <h3 id="quickTopicTitle" class="font-subtitle">Última conversación</h3>
+      <button type="button" class="icon-btn" onclick="closeModal('quickTopic')" aria-label="Cerrar"><span class="i" data-i="x" data-size="18"></span></button>
+    </div>
+    <p id="quickTopicName"></p>
+    <label>Nota de la última visita<textarea id="quickTopicText" rows="4" placeholder="Ej. Preguntarle cómo le fue en su viaje"></textarea></label>
+    <button type="submit" id="quickTopicSave" class="btn-primary" style="width:100%">Guardar</button>
+  </form>
+</div>
 <div id="clientDetailModal" class="modal hidden">
   <div class="modal-content">
     <div class="modal-header">
@@ -3232,6 +3254,7 @@ async function loadClients(){
       .order('created_at', { ascending:false });
     if(error){ showToast('Error cargando clientes','error'); console.error(error); return; }
     state.clients = data || [];
+    refreshClientPhotos(CURRENT_BARBERSHOP_ID);
     state.clientsMap = new Map(state.clients.map(c => [c.id, c]));
     renderClients();
   } finally {
@@ -3251,6 +3274,90 @@ function getLevel(visits){
   if(visits >= 10) return { label:'Plata', cls:'silver', icon:'star' };
   return              { label:'Bronce',cls:'bronze', icon:'award' };
 }
+let clientPhotos=new Map(), photoVersion=0;
+async function refreshClientPhotos(shop){
+ const version=++photoVersion;
+ clientPhotos.clear();
+ try{
+   const {data,error}=await sb.rpc('kamay_avatar_list',{p_shop:shop});
+   if(error || version!==photoVersion || shop!==CURRENT_BARBERSHOP_ID)return;
+   clientPhotos=new Map(data.map(row=>[row.client_id,row.filename]));
+   showClientPhotos(document);
+ }catch{} // Las iniciales siguen visibles si no hay conexión o falta la migración.
+}
+function showClientPhotos(root){
+ const version=photoVersion;
+ const observer=new IntersectionObserver(entries=>{
+   for(const {target,isIntersecting} of entries){
+     if(!isIntersecting)continue;
+     observer.unobserve(target);
+     const filename=clientPhotos.get(target.dataset.photoId);
+     if(!filename || target.querySelector('img'))continue;
+     sb.storage.from('client-avatars').download(filename,{cache:'no-store'}).then(({data,error})=>{
+       if(error || !data || !target.isConnected || version!==photoVersion)return;
+       const url=URL.createObjectURL(data),img=new Image();
+       img.alt='';
+       img.onload=()=>{if(version===photoVersion)target.replaceChildren(img);URL.revokeObjectURL(url)};
+       img.onerror=()=>URL.revokeObjectURL(url);
+       img.src=url;
+     }).catch(()=>{});
+   }
+ },{rootMargin:'120px'});
+ root.querySelectorAll('[data-photo-id]').forEach(el=>{if(clientPhotos.has(el.dataset.photoId))observer.observe(el)});
+}
+async function invitePhoto(id,btn){
+ const box=$('#photoCode');
+ setBtnLoading(btn,true,'Generando…');
+ try{
+   const {data,error}=await sb.rpc('kamay_avatar_invite',{p_client:id});
+   if(error || !data)throw Error();
+   const code=document.createElement('strong');
+   code.textContent=data;
+   box.replaceChildren(code,'Dale este código al cliente para vincular su foto en Reservas. Válido por 10 minutos y un solo uso.');
+ }catch{box.textContent='No se pudo generar el código. Revisa tu conexión y la configuración de fotos.'}
+ finally{setBtnLoading(btn,false)}
+}
+function topicButton(c,detail=false){
+ const has=!!c.last_conversation_topic?.trim();
+ return `<button type="button" class="topic-action" onclick="event.stopPropagation();openQuickTopic('${c.id}',${detail})">${icon(has?'edit':'message',15)}<span>${has?'Actualizar':'Agregar'} conversación</span></button>`;
+}
+function openQuickTopic(id,detail){
+ const c=state.clientsMap.get(id);
+ if(!c)return;
+ if(detail)closeModal('clientDetailModal');
+ const modal=$('#quickTopic');
+ modal.dataset.id=id;
+ modal.dataset.detail=String(detail);
+ $('#quickTopicName').textContent=[c.first_name,c.last_name].filter(Boolean).join(' ');
+ $('#quickTopicText').value=c.last_conversation_topic||'';
+ $('#quickTopicSave').textContent=c.last_conversation_topic?'Actualizar':'Guardar';
+ modal.classList.remove('hidden');
+ $('#quickTopicText').focus();
+}
+async function saveQuickTopic(event){
+ event.preventDefault();
+ const modal=$('#quickTopic'),id=modal.dataset.id,detail=modal.dataset.detail==='true',btn=$('#quickTopicSave');
+ const note=$('#quickTopicText').value.trim();
+ if(!note){showToast('Escribe una nota para guardar','error');return}
+ if(btn.disabled)return;
+ const shop=CURRENT_BARBERSHOP_ID;
+ setBtnLoading(btn,true,'Guardando…');
+ try{
+   const {data,error}=await sb.from('clients').update({last_conversation_topic:note,updated_at:new Date().toISOString()})
+    .eq('id',id).eq('barbershop_id',shop).select('id,last_conversation_topic').single();
+   if(error || !data)throw error || Error();
+   if(shop!==CURRENT_BARBERSHOP_ID)return;
+   const c=state.clientsMap.get(id);
+   if(c)c.last_conversation_topic=data.last_conversation_topic;
+   renderClients();
+   if(modal.dataset.id===id && !modal.classList.contains('hidden')){
+     closeModal('quickTopic');
+     if(detail)openClientDetail(id);
+   }
+   showToast('Conversación guardada','success');
+ }catch{showToast('No se pudo guardar. Vuelve a intentarlo.','error')}
+ finally{setBtnLoading(btn,false)}
+}
 function renderClients(){
   const list = document.getElementById('clientsList');
   if(!list) return;
@@ -3266,7 +3373,7 @@ function renderClients(){
     const bday = c.birthdate ? formatBirthday(c.birthdate) : '';
     return `
       <div class="card" onclick="openClientDetail('${c.id}')">
-        <div class="client-avatar">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
+        <div class="client-avatar" data-photo-id="${c.id}">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
         <div class="card-main">
           <h3 class="card-title">${esc(name)}</h3>
           <div class="card-meta">
@@ -3274,11 +3381,13 @@ function renderClients(){
             ${bday ? `<span class="icon-row">${icon('cake', 16)}<span>${bday}</span></span>` : ''}
           </div>
           ${c.last_conversation_topic ? `<p class="card-topic"><span class="icon-row">${icon('message', 14)}<span>${esc(c.last_conversation_topic)}</span></span></p>` : ''}
+          ${topicButton(c)}
         </div>
         <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${icon(lvl.icon, 20)}</div>
       </div>
     `;
   }).join('');
+  showClientPhotos(list);
 }
 function formatBirthday(d){
   const dt = new Date(d + 'T00:00:00');
@@ -3369,7 +3478,7 @@ function openClientDetail(id){
   const bdayExtra = d2b===0 ? ' — ¡Hoy es su cumpleaños!' : (d2b < 30 ? ` — en ${d2b} días` : '');
   $('#clientDetailBody').innerHTML = `
     <div class="detail-header">
-      <div class="client-avatar large">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
+      <div class="client-avatar large" data-photo-id="${c.id}">${esc((c.first_name?.[0]||'?') + (c.last_name?.[0]||''))}</div>
       <h2>${esc(name)}</h2>
       ${c.phone ? `<a href="tel:${esc(c.phone)}" class="btn-primary btn-sm" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px">${icon('phone', 16)}<span>Llamar</span></a>` : ''}
     </div>
@@ -3384,7 +3493,14 @@ function openClientDetail(id){
         <p>${c.loyalty_visits} visitas · ${c.loyalty_points} puntos</p>
       </div>
     </div>
-    ${c.last_conversation_topic ? `<div class="detail-section"><h4 class="icon-row" style="gap:8px">${icon('message', 16)}<span>Último tema</span></h4><p>${esc(c.last_conversation_topic)}</p></div>` : ''}
+    <div class="detail-section"><h4>Última conversación</h4>
+      ${c.last_conversation_topic ? '<p>'+esc(c.last_conversation_topic)+'</p>' : ''}
+      ${topicButton(c,true)}
+    </div>
+    <div class="detail-section"><h4>Foto de perfil</h4>
+      <button type="button" class="topic-action" onclick="invitePhoto('${c.id}',this)">Generar código para foto</button>
+      <div id="photoCode" role="status"></div>
+    </div>
     ${c.notes ? `<div class="detail-section"><h4>Notas</h4><p>${esc(c.notes)}</p></div>` : ''}
     <div class="detail-actions">
       <button class="btn-secondary" onclick="closeModal('clientDetailModal'); openClientModal('${c.id}')">${icon('edit', 16)}<span style="margin-left:6px">Editar</span></button>
@@ -3392,6 +3508,7 @@ function openClientDetail(id){
     </div>
   `;
   $('#clientDetailModal').classList.remove('hidden');
+  showClientPhotos($('#clientDetailBody'));
 }
 async function deleteClient(id){
   if(!confirm('¿Eliminar este cliente?')) return;

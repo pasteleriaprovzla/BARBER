@@ -1,24 +1,16 @@
-name: Build Android APK
+name: KAMAY Android Bundle
 
 on:
   push:
-    branches: [ main, master ]
-    paths-ignore:
-      - '**.md'
-      - '.gitignore'
-      - 'video-kamay/**'
-      - 'audio/**'
-      - 'render-video.bat'
-      - 'descargar-video.ps1'
-      - '.github/workflows/render-video.yml'
+    branches: [ codex/kamay-play-aab ]
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
-    name: Build APK
+    name: Build release bundle
     runs-on: ubuntu-latest
 
     env:
@@ -40,17 +32,8 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Accept Android SDK licenses
-        run: |
-          echo "Aceptando licencias del SDK preinstalado..."
-          mkdir -p $ANDROID_HOME/licenses
-          echo -e "\n8933bad161af4b6a5b573652ffc7aaf3aee85a47" > $ANDROID_HOME/licenses/android-sdk-license
-          echo -e "\nd56f5187479451eabf01fb78af6dfcb131b33910" > $ANDROID_HOME/licenses/android-sdk-preview-license
-          echo -e "\n84831b9409646a918e30573bab4c9c91346d8abd" > $ANDROID_HOME/licenses/google-tv-preview-license
-          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-
       - name: Install npm dependencies
-        run: npm install
+        run: npm ci
 
       - name: Add Android platform
         run: |
@@ -139,41 +122,34 @@ jobs:
             fs.writeFileSync(mainPath, updated, 'utf8');
           EOF
 
-      # --- NUEVO PASO 1: Inyectar google-services.json ---
-      - name: Inject google-services.json
+      - name: Configure Firebase
+        env:
+          GOOGLE_CONFIG: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
-          mkdir -p android/app
-          echo "${{ secrets.GOOGLE_SERVICES_JSON }}" | base64 -di > android/app/google-services.json
-      # ---------------------------------------------------
-
-      # --- NUEVO PASO 2: Configurar Gradle para Firebase ---
-      - name: Patch Gradle for Firebase
-        run: |
-          # Añadir el classpath de Google Services al build.gradle principal
-          sed -i "/classpath 'com.android.tools.build:gradle/a \        classpath 'com.google.gms:google-services:4.4.2'" android/build.gradle
-          # Aplicar el plugin en el build.gradle de la app
-          echo "apply plugin: 'com.google.gms.google-services'" >> android/app/build.gradle
-      # -----------------------------------------------------
-
+          printf '%s' "$GOOGLE_CONFIG" | base64 -di > android/app/google-services.json
+          test -s android/app/google-services.json
       - name: Sync web assets into Android
         run: npx cap sync android
 
       - name: Make gradlew executable
         run: chmod +x android/gradlew
 
-      - name: Build Debug APK
+      - name: Configure Android 16 and release version
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon --stacktrace
-
-      - name: Rename APK
         run: |
-          mkdir -p artifacts
-          cp android/app/build/outputs/apk/debug/app-debug.apk \
-             artifacts/KAMAY-v${{ github.run_number }}.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
+          sed -i -E 's/(compileSdkVersion|targetSdkVersion) = [0-9]+/\1 = 36/g' variables.gradle
+          sed -i -E 's/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.10.1/' build.gradle
+          sed -i -E 's/gradle-[0-9.]+-(all|bin).zip/gradle-8.11.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
+          sed -i -E "s/versionCode [0-9]+/versionCode $((100+GITHUB_RUN_NUMBER))/;s/versionName \"[^\"]+\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" app/build.gradle
+          grep 'targetSdkVersion = 36' variables.gradle
+          grep 'google-services' app/build.gradle
+          grep 'versionCode' app/build.gradle
+      - name: Build AAB
+        working-directory: android
+        run: ./gradlew :app:bundleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
         with:
-          name: KAMAY-APK-${{ github.run_number }}
-          path: artifacts/*.apk
-          retention-days: 30
+          name: KAMAY-bundle-${{ github.run_number }}
+          path: android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 3

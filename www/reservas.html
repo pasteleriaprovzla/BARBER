@@ -614,6 +614,16 @@ input:focus,textarea:focus,select:focus{
   font-family:var(--font-display,'Instrument Serif',Georgia,serif);
   font-size:18px;line-height:1;
 }
+#clientAvatar{position:relative;cursor:pointer;padding:0;width:44px;height:44px}
+#clientAvatar::after{content:'+';position:absolute;bottom:-2px;right:-3px;width:18px;height:18px;border-radius:50%;background:var(--accent);color:#191715;font:700 16px/18px sans-serif}
+#clientAvatar img,#photoPreview img{width:100%;height:100%;min-width:0;min-height:0;border-radius:50%;object-fit:cover}
+#photoDialog{margin:auto;width:min(90vw,360px);max-height:90dvh;padding:22px;border-radius:24px;border:1px solid var(--line);background:var(--panel-solid);color:var(--text);text-align:center;overflow:auto}
+#photoDialog::backdrop{background:rgba(0,0,0,.7)}
+#photoDialog p{font-size:14px;line-height:1.45;margin:10px 0 15px}
+#photoPreview{width:108px;height:108px;margin:14px auto;font-size:42px}
+#photoDialog .link-btn{margin:8px auto}
+#photoPin{text-transform:uppercase;text-align:center;letter-spacing:2px;width:100%}
+#photoStatus{font-size:14px;line-height:1.4;margin:6px 0;color:var(--accent)}
 .client-pill-info{flex:1;min-width:0}
 .client-pill-top{display:flex;align-items:center;gap:7px;min-width:0}
 .client-pill-name{
@@ -1917,7 +1927,21 @@ body.mode-directory .side{display:none!important}
         <!-- Flujo autenticado por teléfono -->
         <section id="clientArea" class="hidden">
           <div class="client-pill">
-            <div class="client-avatar" id="clientAvatar" aria-hidden="true">C</div>
+            <button type="button" class="client-avatar" id="clientAvatar" onclick="openProfilePhoto()" aria-label="Agregar o cambiar foto de perfil" title="Foto de perfil">C</button>
+            <dialog id="photoDialog" aria-labelledby="photoTitle">
+              <h3 id="photoTitle">Foto de perfil</h3>
+              <div id="photoPreview" class="client-avatar"></div>
+              <p>La verás aquí y en tu ficha de cliente de la barbería.</p>
+              <div id="photoAccess" class="field">
+                <label for="photoPin">Pide al barbero el código para vincular este dispositivo.</label>
+                <input id="photoPin" placeholder="Código de 10 caracteres" maxlength="10" autocomplete="off" spellcheck="false">
+              </div>
+              <input id="photoFile" type="file" class="hidden" accept="image/jpeg,image/png,image/webp" onchange="preparePhoto(this)">
+              <button type="button" id="photoPick" class="link-btn" onclick="document.getElementById('photoFile').click()">Elegir imagen</button>
+              <div id="photoStatus" role="status"></div>
+              <button type="button" class="btn-primary" id="photoSave" onclick="saveProfilePhoto()" disabled>Guardar foto</button>
+              <button type="button" class="link-btn" id="photoClose" onclick="document.getElementById('photoDialog').close()">Cancelar</button>
+            </dialog>
             <div class="client-pill-info">
               <div class="client-pill-top">
                 <div class="client-pill-name" id="clientGreeting">Hola</div>
@@ -3516,6 +3540,119 @@ function resetRegisterFormState(){
   updateSideTicket();
 }
 
+let pendingPhoto=null,photoRun=0;
+function profileKey(){
+ return pubState.shop?.id && pubState.client?.id ? 'kamay.photo.'+pubState.shop.id+'.'+pubState.client.id : null;
+}
+function photoPath(){
+ try{return profileKey() && localStorage.getItem(profileKey())}catch{return null}
+}
+function paintPhoto(target,blob){
+ const img=new Image(),url=URL.createObjectURL(blob);
+ img.alt='';
+ img.onload=img.onerror=()=>URL.revokeObjectURL(url);
+ img.src=url;
+ target.replaceChildren(img);
+}
+async function restorePhoto(){
+ const file=photoPath(),run=++photoRun;
+ if(!file)return;
+ try{
+   const {data,error}=await sb.storage.from('client-avatars').download(file,{cache:'no-store'});
+   if(!error && data && run===photoRun && file===photoPath())paintPhoto($('#clientAvatar'),data);
+ }catch{}
+}
+function openProfilePhoto(){
+ if(!profileKey()){showToast('Espera a que se sincronice tu ficha de cliente.','info');return}
+ const d=$('#photoDialog');
+ d.dataset.key=profileKey();
+ pendingPhoto=null;
+ $('#photoPin').value='';
+ $('#photoAccess').classList.toggle('hidden',!!photoPath());
+ $('#photoPreview').textContent=$('#clientAvatar').textContent;
+ const existing=$('#clientAvatar img');
+ if(existing){
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=216;
+   canvas.getContext('2d').drawImage(existing,0,0,216,216);
+   const preview=new Image();preview.alt='';preview.src=canvas.toDataURL('image/jpeg');$('#photoPreview').replaceChildren(preview);
+ }
+ $('#photoStatus').textContent='';
+ $('#photoSave').disabled=true;
+ $('#photoPick').textContent=existing?'Cambiar imagen':'Elegir imagen';
+ d.showModal();
+}
+async function compressProfilePhoto(file){
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size>12*1024*1024)throw Error('Elige un JPG, PNG o WebP de hasta 12 MB.');
+ const img=new Image(),url=URL.createObjectURL(file);
+ try{
+   img.src=url;
+   await img.decode();
+   const w=img.naturalWidth,h=img.naturalHeight,side=Math.min(w,h);
+   const canvas=document.createElement('canvas');
+   canvas.width=canvas.height=Math.min(320,side);
+   const ctx=canvas.getContext('2d');
+   ctx.fillStyle='#fff';
+   ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.drawImage(img,(w-side)/2,(h-side)/2,side,side,0,0,canvas.width,canvas.height);
+   for(const q of [.84,.7,.54,.38]){
+     const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',q));
+     if(blob && blob.size<=102400)return blob;
+   }
+   throw Error('Prueba con una imagen de menor tamaño.');
+ }finally{URL.revokeObjectURL(url)}
+}
+async function preparePhoto(input){
+ const file=input.files[0];
+ input.value='';
+ if(!file)return;
+ pendingPhoto=null;
+ $('#photoSave').disabled=$('#photoPick').disabled=true;
+ $('#photoStatus').textContent='Preparando imagen…';
+ const key=profileKey();
+ try{
+   const blob=await compressProfilePhoto(file);
+   if(key!==profileKey() || !$('#photoDialog').open)return;
+   pendingPhoto=blob;
+   paintPhoto($('#photoPreview'),blob);
+   $('#photoStatus').textContent='Vista previa · '+Math.ceil(blob.size/1024)+' KB';
+   $('#photoSave').disabled=false;
+ }catch(err){$('#photoStatus').textContent=err.name==='EncodingError'?'No se pudo leer la imagen.':err.message}
+ finally{$('#photoPick').disabled=false}
+}
+async function saveProfilePhoto(){
+ const d=$('#photoDialog'),key=profileKey(),status=$('#photoStatus');
+ if(!pendingPhoto || !key || key!==d.dataset.key)return;
+ const blob=pendingPhoto;
+ let filename=photoPath();
+ const code=$('#photoPin').value.trim().toUpperCase();
+ if(!filename && !/^[A-F0-9]{10}$/.test(code)){status.textContent='Introduce el código del barbero.';return}
+ const busy=value=>{for(const id of ['photoSave','photoPick','photoClose'])$('#'+id).disabled=value};
+ busy(true);
+ d.oncancel=e=>e.preventDefault();
+ try{
+   if(!filename){
+     status.textContent='Verificando código…';
+     const {data,error}=await sb.rpc('kamay_avatar_claim',{p_shop:pubState.shop.id,p_client:pubState.client.id,p_code:code});
+     if(error)throw error;
+     if(!data){status.textContent='Código incorrecto o vencido. Pide otro al barbero.';return}
+     if(key!==profileKey())return;
+     filename=data;
+     localStorage.setItem(key,filename);
+     $('#photoAccess').classList.add('hidden');
+   }
+   status.textContent='Guardando foto…';
+   const {error}=await sb.storage.from('client-avatars').upload(filename,blob,{upsert:true,contentType:'image/jpeg',cacheControl:'0'});
+   if(error)throw error;
+   if(key!==profileKey())return;
+   ++photoRun;
+   paintPhoto($('#clientAvatar'),blob);
+   pendingPhoto=null;
+   d.close();
+   showToast('Foto de perfil guardada','success');
+ }catch{status.textContent='No se pudo guardar. Revisa tu conexión y vuelve a intentarlo.'}
+ finally{busy(false);d.oncancel=null}
+}
 function updateClientHeaderPill(){
   if(!pubState.client) return;
   const name = pubState.client.name || 'Cliente';
@@ -3525,6 +3662,7 @@ function updateClientHeaderPill(){
   $('#clientPhoneDisplay').textContent = `Sesión iniciada · ${pubState.client.phone}${visitsTxt}`;
   const avatar = $('#clientAvatar');
   if(avatar) avatar.textContent = String(name).trim().charAt(0).toUpperCase() || 'C';
+  restorePhoto();
   document.body.classList.add('is-client');
   updateBiometricUI();
   updateSideTicket();
@@ -3532,6 +3670,11 @@ function updateClientHeaderPill(){
 
 function switchClientAccount(){
   if(!confirm('¿Cerrar sesión en este dispositivo? Podrás volver a entrar con tu huella o tu número de teléfono.')) return;
+  if(profileKey()){try{localStorage.removeItem(profileKey())}catch{}}
+  ++photoRun;
+  $('#clientAvatar').textContent='C';
+  $('#photoPreview').replaceChildren();
+  pendingPhoto=null;
   clearLocalClient();
   pubState.client = null;
   document.body.classList.remove('is-client');
