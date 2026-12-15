@@ -1018,31 +1018,7 @@ form label input,form label textarea,form label select{margin-top:8px}
 .check-pill input{width:14px; height:14px; accent-color:var(--accent); margin:0}
 .check-pill.checked{border-color:var(--accent); color:var(--text); background:var(--accent-soft)}
 
-/* Planes / billing */
-.plan-grid{display:grid; grid-template-columns:1fr; gap:12px}
-@media (min-width:700px){ .plan-grid{grid-template-columns:repeat(3,1fr);} }
-.plan-card{
-  background:var(--surface); border:1px solid var(--border);
-  border-radius:18px; padding:18px; position:relative;
-  display:flex; flex-direction:column; gap:12px;
-}
-.plan-card.current{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.plan-card.featured::before{
-  content:'RECOMENDADO'; position:absolute; top:-9px; right:14px;
-  background:var(--accent); color:var(--bg); font-size:9px; font-weight:800;
-  letter-spacing:.08em; padding:3px 8px; border-radius:99px;
-}
-.plan-name{font-family:'Bebas Neue',sans-serif; font-size:24px; letter-spacing:.06em}
-.plan-price{font-family:'Bebas Neue',sans-serif; font-size:38px; line-height:1}
-.plan-price small{font-family:'Inter',sans-serif; font-size:12px; color:var(--text-muted); font-weight:500}
-.plan-features{list-style:none; display:flex; flex-direction:column; gap:7px; font-size:12.5px; color:var(--text-muted); flex:1}
-.plan-features li{display:flex; gap:7px; align-items:flex-start}
-.plan-features .i{width:14px; height:14px; color:var(--accent); flex-shrink:0; margin-top:1px}
-.plan-current-tag{
-  display:inline-flex; align-items:center; gap:6px;
-  font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em;
-  color:var(--accent);
-}
+/* Uso de la cuenta */
 
 .usage-list{display:flex; flex-direction:column; gap:12px}
 .usage-row{display:flex; flex-direction:column; gap:5px}
@@ -1183,7 +1159,7 @@ form label input,form label textarea,form label select{margin-top:8px}
 
 @media (hover:hover) and (pointer:fine){
   .barber-card:hover{border-color:var(--accent); background:var(--surface-2); transform:translateY(-1px)}
-  .plan-card:hover{border-color:var(--accent)}
+
   .more-item:hover{border-color:var(--accent); background:var(--surface-hover)}
   .chip:hover{border-color:var(--accent); color:var(--accent)}
   .template-card:hover{border-color:var(--accent)}
@@ -1351,7 +1327,7 @@ form label input,form label textarea,form label select{margin-top:8px}
       <h1>KAMAY</h1>
     </div>
     <div class="topbar-actions">
-      <button id="planBadge" class="plan-badge" title="Ver plan y facturación">FREE</button>
+      <button id="planBadge" class="plan-badge" title="Consultar mi plan">FREE</button>
       <button id="fingerprintToggle" class="icon-btn" title="Configurar acceso biométrico"><span class="i" data-i="fingerprint" data-size="19"></span></button>
       <button id="themeToggle" class="icon-btn" title="Tema"><span class="i" data-i="sun" data-size="18"></span></button>
       <button id="logoutBtn" class="icon-btn" title="Salir / Bloquear"><span class="i" data-i="logout" data-size="18"></span></button>
@@ -1361,7 +1337,7 @@ form label input,form label textarea,form label select{margin-top:8px}
   <div id="trialBanner" class="trial-banner hidden">
     <span class="i" data-i="star" data-size="15"></span>
     <span id="trialBannerText">Prueba gratis</span>
-    <button class="trial-action" onclick="switchView('billing')">Ver planes</button>
+    <button class="trial-action" onclick="switchView('billing')">Mi plan</button>
   </div>
 
   <main>
@@ -1606,27 +1582,23 @@ form label input,form label textarea,form label select{margin-top:8px}
     </section>
 
     <!-- ========================================================
-         FACTURACIÓNNSN
+         MI CUENTA
          ======================================================== -->
     <section id="billingView" class="view">
       <div class="view-header">
         <div>
-          <h2>Plan y facturación</h2>
-          <p class="view-subtitle">Controla tu suscripción</p>
+          <h2>Mi plan</h2>
+          <p class="view-subtitle">Consulta tu acceso y los límites de uso</p>
         </div>
       </div>
-      <div id="billingNotice"></div>
+
       <div id="billingPlanCard"></div>
       <div class="chart-card" style="margin-top:14px">
         <h3>Uso de tu plan</h3>
         <p class="chart-sub">Así vas con los límites actuales</p>
         <div class="usage-list" id="billingUsage"></div>
       </div>
-      <h3 class="section-title">Planes disponibles</h3>
-      <div class="plan-grid" id="billingPlans"></div>
-      <h3 class="section-title">Datos para tu pago</h3>
-      <div id="billingPaymentInfo"></div>
-      <h3 class="section-title">Historial</h3>
+      <h3 class="section-title">Historial de acceso</h3>
       <div id="billingHistory" class="history-list"></div>
     </section>
 
@@ -1787,10 +1759,11 @@ form label input,form label textarea,form label select{margin-top:8px}
         <button type="button" class="btn-primary" style="width:100%;margin-top:10px" onclick="saveBookingSettings()">Guardar horario</button>
       </div>
 
-      <h3 class="section-title">Datos para pago manual</h3>
+      <h3 class="section-title">Cobros por servicios presenciales</h3>
       <div class="chart-card">
-        <label>URL del QR de pago<input type="url" id="paymentQrUrl" placeholder="https://..."></label>
-        <label>Instrucciones<textarea id="paymentInstructions" rows="3" placeholder="Ej: Transferencia a la cuenta ... o paga con QR y envía el comprobante."></textarea></label>
+        <p class="chart-sub">Tus clientes verán estos datos al reservar un servicio en tu barbería.</p>
+        <label>URL del QR de la barbería<input type="url" id="paymentQrUrl" placeholder="https://..."></label>
+        <label>Instrucciones para tus clientes<textarea id="paymentInstructions" rows="3" placeholder="Ej. Puedes pagar el corte al finalizar la cita."></textarea></label>
         <button type="button" class="btn-secondary" style="width:100%;margin-top:10px" onclick="savePaymentSettings()">Guardar datos de pago</button>
       </div>
 
@@ -1982,15 +1955,6 @@ form label input,form label textarea,form label select{margin-top:8px}
   </div>
 </div>
 
-<div id="planModal" class="modal hidden">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h3 class="font-subtitle">Mejorar plan</h3>
-      <button class="icon-btn" onclick="closeModal('planModal')"><span class="i" data-i="x" data-size="18"></span></button>
-    </div>
-    <div id="planModalBody"></div>
-  </div>
-</div>
 
 <div id="moreModal" class="modal hidden">
   <div class="modal-content">
@@ -2006,8 +1970,8 @@ form label input,form label textarea,form label select{margin-top:8px}
       </button>
       <button class="more-item" onclick="closeModal('moreModal'); switchView('billing')">
         <span class="i" data-i="crown" data-size="24"></span>
-        <strong>Plan y facturación</strong>
-        <span>Tu suscripción y pagos</span>
+        <strong>Mi plan</strong>
+        <span>Estado y uso del plan</span>
       </button>
       <button class="more-item" onclick="closeModal('moreModal'); switchView('notifications')">
         <span class="i" data-i="bell" data-size="24"></span>
@@ -2051,8 +2015,8 @@ form label input,form label textarea,form label select{margin-top:8px}
   <div class="expired-card">
     <div class="expired-icon"><span class="i" data-i="alert" data-size="34"></span></div>
     <h2>Tu plan venció</h2>
-    <p>Renueva tu suscripción para seguir usando la agenda, tus clientes y las reservas online. Tus datos están a salvo.</p>
-    <button class="btn-primary" onclick="openUpgradeModal('expired')">Renovar plan</button>
+    <p id="accessMessage" role="status">El acceso al panel está pausado. Si tu cuenta ya está activa, comprueba su estado.</p>
+    <button class="btn-primary" type="button" onclick="checkAccess(this)">Comprobar acceso</button>
     <button class="btn-secondary" onclick="logout()">Cerrar sesión</button>
   </div>
 </div>
@@ -2131,7 +2095,6 @@ const state = {
   barberSchedules: [], barberServices: [], barberTimeOff: [],
   barberRelationsAvailable: true,
   calendarBarberFilter: '',
-  subscriptions: [], payments: [],
   notifTemplates: [], notifLog: [], notifTablesAvailable: true,
   reportRange: 'month',
   reportKpis: {}, revenueData: [], topClients: [], topServices: [], barberPerf: [],
@@ -2282,9 +2245,9 @@ function friendlyDbError(error){
     if(m) return `Alcanzaste el límite de ${m[2]} ${labels[m[1]] || m[1]} de tu plan.`;
     return 'Alcanzaste el límite de tu plan.';
   }
-  if(raw.includes('PLAN_EXPIRED')) return 'Tu plan venció. Renueva para seguir usando el panel.';
+  if(raw.includes('PLAN_EXPIRED')) return 'Tu plan venció.';
   if(raw.includes('APPOINTMENT_OVERLAP')) return 'Ese horario ya está ocupado. Elige otro.';
-  if(raw.includes('BILLING_READ_ONLY')) return 'Las condiciones del plan solo se cambian desde Facturación';
+  if(raw.includes('BILLING_READ_ONLY')) return 'La información del plan es de solo lectura.';
   if(raw.includes('SLUG_TAKEN')) return 'Ese link ya está en uso. Prueba con otro.';
   if(raw.includes('RESERVED_SLUG')) return 'Ese link está reservado. Prueba con otro.';
   if(raw.includes('INVALID_SLUG')) return 'El link debe tener entre 3 y 48 caracteres.';
@@ -2295,8 +2258,8 @@ function handlePlanError(error){
   if(!raw.includes('PLAN_LIMIT') && !raw.includes('PLAN_EXPIRED')) return false;
   if(Date.now() - state.lastPlanErrorAt > 1200){
     state.lastPlanErrorAt = Date.now();
-    showToast(friendlyDbError(error), 'error', 'Revisa los planes disponibles');
-    openUpgradeModal(raw.includes('PLAN_EXPIRED') ? 'expired' : 'limit');
+    showToast(friendlyDbError(error), 'error');
+    if(raw.includes('PLAN_EXPIRED')) loadPlanStatus();
   }
   return true;
 }
@@ -2662,6 +2625,8 @@ async function fullSignOutAndUnlink(){
 }
 
 function showLogin(){
+  showExpiredOverlay(null);
+  state.planStatus=null; state.trialStartedAt=null;
   $('#loginScreen').classList.remove('hidden');
   $('#appScreen').classList.add('hidden');
   syncNativeFullscreen(true);
@@ -4180,27 +4145,39 @@ async function saveBarberServices(barberId){
    PLAN & BILLING — Sprint 2
    ========================================================== */
 async function loadPlanStatus(){
+  const user=state.user,shop=CURRENT_BARBERSHOP_ID;
   try {
-    const { data, error } = await sb.rpc('get_plan_status');
-    if(error && isMissingDbObject(error)){
-      state.planStatus = fallbackPlanStatus();
-      setTrialStartedAt(state.planStatus);
-      updatePlanBadge(null);
-      updateTrialBanner(null);
-      return;
-    }
-    if(error) throw error;
-    state.planStatus = data;
+    const {data,error}=await sb.rpc('get_plan_status');
+    if(user!==state.user || shop!==CURRENT_BARBERSHOP_ID) return false;
+    if(error || !data) throw error || Error('Sin estado');
+    state.planStatus=data;
     setTrialStartedAt(data);
     updatePlanBadge(data);
     updateTrialBanner(data);
     showExpiredOverlay(data);
+    return true;
   } catch(err){
-    state.planStatus = fallbackPlanStatus();
-    setTrialStartedAt(state.planStatus);
-    updatePlanBadge(null);
-    updateTrialBanner(null);
+    if(user!==state.user || shop!==CURRENT_BARBERSHOP_ID) return false;
+    if(!state.planStatus){
+      state.planStatus=fallbackPlanStatus();
+      setTrialStartedAt(state.planStatus);
+      updatePlanBadge(null);
+      updateTrialBanner(null);
+    }
+    return false;
   }
+}
+async function checkAccess(btn){
+  setBtnLoading(btn,true,'Comprobando…');
+  try{
+    const ok=await loadPlanStatus();
+    if(!ok || state.planStatus?.is_expired){
+      $('#accessMessage').textContent=ok?'El acceso sigue pausado.':'No se pudo verificar el acceso. Revisa tu conexión y vuelve a intentarlo.';
+      return;
+    }
+    switchView('home');
+    showToast('Acceso activo','success');
+  }finally{setBtnLoading(btn,false)}
 }
 
 /* Calcula la fecha de inicio del trial (7 días atrás desde hoy si está en trial).
@@ -4255,10 +4232,11 @@ function updateTrialBanner(status){
   if(!banner) return;
   if(!status) { banner.classList.add('hidden'); return; }
   if(status.is_expired){ banner.classList.add('warn'); banner.classList.remove('hidden');
-    $('#trialBannerText').innerHTML = `Tu plan <strong>${(status.plan||'free').toUpperCase()}</strong> venció`;
+    $('#trialBannerText').textContent='Tu plan venció';
+    return;
   }
   if(status.is_trialing){
-    const days = status.days_left_trial;
+    const days = Math.max(0,Number(status.days_left_trial)||0);
     banner.classList.toggle('warn', days <= 3);
     banner.classList.remove('hidden');
     $('#trialBannerText').innerHTML = `Prueba gratis — te quedan <strong>${days} días</strong>`;
@@ -4277,84 +4255,6 @@ function showExpiredOverlay(status){
   }
 }
 
-function openUpgradeModal(reason){
-  const modal = $('#planModal');
-  if(!modal) return;
-  const body = $('#planModalBody');
-  const current = state.planStatus?.plan || 'free';
-  const isTrialing = state.planStatus?.is_trialing;
-  body.innerHTML = `
-    ${isTrialing ? `
-      <div class="notice" style="margin-bottom:14px">
-        <span class="i" data-i="star" data-size="17"></span>
-        <span>Estás en <strong>prueba gratuita</strong>. Disfrutas de todas las funciones hasta que termine el periodo. Cuando venza, podrás elegir un plan.</span>
-      </div>
-    ` : ''}
-    <div class="plan-grid">
-      ${renderPlanCard('free', current, reason, isTrialing)}
-      ${renderPlanCard('basic', current, reason, isTrialing)}
-      ${renderPlanCard('pro', current, reason, isTrialing)}
-    </div>
-  `;
-  modal.classList.remove('hidden');
-  renderIcons(body);
-}
-
-function renderPlanCard(plan, current, reason, isTrialing){
-  const configs = {
-    free:  { name:'Gratuito', price:'$0', small:'para siempre', featured:'',
-      features:['1 barbero','5 servicios','30 clientes','50 reservas/mes'] },
-    basic: { name:'Básico', price:'$9<small>/mes</small>', featured:'featured',
-      features:['Hasta 3 barberos','Servicios ilimitados','Clientes ilimitados','Reservas ilimitadas','WhatsApp automático'] },
-    pro:   { name:'Pro', price:'$19<small>/mes</small>', featured:'',
-      features:['Barberos ilimitados','Todo lo de Básico','Reportes avanzados','Branding personalizado','Multi-sucursal'] }
-  };
-  const c = configs[plan];
-  const isCurrent = plan === current;
-
-  let actionTag;
-  if(isCurrent){
-    actionTag = '<div class="plan-current-tag">' + icon('check', 14) + ' Plan actual</div>';
-  } else if(isTrialing && plan !== 'free'){
-    // Durante el trial: NO se puede activar otro plan. Mostrar aviso.
-    actionTag = '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:10px;background:var(--surface-2);border-radius:10px">Disponible cuando termine la prueba</div>';
-  } else if(plan === 'free'){
-    actionTag = '<div style="font-size:11.5px;color:var(--text-muted);text-align:center;padding:10px;background:var(--surface-2);border-radius:10px">Plan por defecto</div>';
-  } else {
-    actionTag = '<button class="btn-primary" style="width:100%" onclick="activatePlan(\'' + plan + '\',\'' + (reason||'') + '\')">Activar plan</button>';
-  }
-
-  return `
-    <div class="plan-card${isCurrent?' current':''}${c.featured?' featured':''}">
-      <div class="plan-name">${c.name}</div>
-      <div class="plan-price">${c.price}</div>
-      <ul class="plan-features">
-        ${c.features.map(f => '<li><span class="i" data-i="check" data-size="14"></span><span>' + f + '</span></li>').join('')}
-      </ul>
-      ${actionTag}
-    </div>
-  `;
-}
-
-async function activatePlan(plan, reason){
-  showFullscreenLoader('Activando plan...');
-  try {
-    const { data, error } = await sb.rpc('change_plan', { p_new_plan: plan, p_method: 'manual' });
-    if(error){
-      if(error.message?.includes('NOT_OWNER')){
-        showToast('Solo el dueño puede cambiar el plan','error');
-      } else if(error.message?.includes('BILLING_READ_ONLY')){
-  showToast('Error', 'error');
-        showToast(friendlyDbError(error), 'error');
-      }
-      console.error(error);
-      return;
-    }
-    closeModal('planModal');
-    showToast(`Plan ${plan.toUpperCase()} activado`,'success');
-    await loadPlanStatus();
-  } finally { hideFullscreenLoader(); }
-}
 
 /* ==========================================================
    HOME / RESUMEN — panel principal
@@ -4399,7 +4299,7 @@ function renderHomePlanNotice(){
     container.innerHTML = `
       <div class="notice warn">
         <span class="i" data-i="alert" data-size="17"></span>
-        <span>Tu plan ha vencido. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span>
+        <span>Tu plan ha vencido.</span>
       </div>`;
   } else {
     container.innerHTML = '';
@@ -4754,7 +4654,7 @@ function renderReportNotice(){
     container.innerHTML = `
       <div class="notice warn">
         <span class="i" data-i="alert" data-size="17"></span>
-        <span>Tu plan venció. Los reportes muestran datos hasta la fecha de vencimiento. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span>
+        <span>Tu plan venció. Los reportes muestran datos hasta la fecha de vencimiento.</span>
       </div>`;
   } else {
     container.innerHTML = '';
@@ -5914,64 +5814,51 @@ function saveBookingSettings(){
   showToast('Horario guardado','success');
 }
 
-function savePaymentSettings(){
+async function savePaymentSettings(){
   const patch = {
     payment_qr_url: $('#paymentQrUrl').value.trim() || null,
     payment_instructions: $('#paymentInstructions').value.trim() || null
   };
-  applyShopSettings(patch);
-  showToast('Datos de pago guardados','success');
+  if(await applyShopSettings(patch)) showToast('Datos de la barbería guardados','success');
 }
 
 /* ==========================================================
    BILLING VIEW
    ========================================================== */
 async function loadBillingView(){
-  showFullscreenLoader('Cargando facturación');
-  try {
-    await loadBillingData();
-    renderBillingPlanCard();
+  if(state.billingLoading)return;
+  state.billingLoading=true;
+  const user=state.user,shop=CURRENT_BARBERSHOP_ID;
+  const card=$('#billingPlanCard'), usage=$('#billingUsage'), history=$('#billingHistory');
+  card.textContent='Consultando acceso…';
+  usage.replaceChildren();
+  history.replaceChildren();
+  try{
+    const ok=await loadPlanStatus();
+    if(user!==state.user || shop!==CURRENT_BARBERSHOP_ID)return;
+    const ps=state.planStatus;
+    if(!ok || !ps){
+      card.innerHTML='<div class="notice warn">No se pudo consultar tu acceso.</div><button type="button" class="btn-secondary" onclick="loadBillingView()">Reintentar</button>';
+      return;
+    }
+    const label=({free:'Gratuito',basic:'Básico',pro:'Pro'})[ps.plan] || ps.plan || 'Actual';
+    const days=Number(ps.days_left_trial);
+    const trial=ps.is_trialing && ps.days_left_trial!=null ? ' · '+days+(days===1?' día de prueba':' días de prueba') : '';
+    const end=ps.subscription_ends_at?' hasta '+dateText(ps.subscription_ends_at):'';
+    const status=ps.is_expired?'Vencido':ps.is_trialing?'En prueba'+trial:'Activo'+end;
+    card.innerHTML='<div class="notice '+(ps.is_expired?'warn':'success')+'">'+icon(ps.is_expired?'alert':'check',17)+'<span><strong>Plan '+esc(String(label))+'</strong> · '+esc(status)+'</span></div>';
     renderBillingUsage();
-    renderBillingPlans();
-    renderBillingHistory();
-    renderBillingPaymentInfo();
-    updateBillingNotice();
-  } catch(err){
-    console.error('loadBillingView:', err);
-    showToast('Error cargando facturación','error');
-  } finally { hideFullscreenLoader(); }
+    const {data,error}=await sb.from('subscriptions').select('plan,current_period_start,current_period_end,created_at')
+      .eq('barbershop_id',shop).order('created_at',{ascending:false}).limit(10);
+    if(user!==state.user || shop!==CURRENT_BARBERSHOP_ID)return;
+    if(error)throw error;
+    history.innerHTML=(data||[]).map(item=>{
+      const dates=[item.current_period_start||item.created_at,item.current_period_end].filter(Boolean).map(dateText).join(' – ');
+      return '<div class="history-row"><div class="history-icon">'+icon('check',17)+'</div><div class="history-main"><div class="history-title">'+esc(String(item.plan||'Plan').toUpperCase())+'</div><div class="history-sub">'+esc(dates)+'</div></div></div>';
+    }).join('') || '<div class="chart-fallback">Aún no hay registros</div>';
+  }catch(err){history.textContent='Historial no disponible.'}
+  finally{state.billingLoading=false}
 }
-
-async function loadBillingData(){
-  try {
-    const { data, error } = await sb.from('subscriptions')
-      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('created_at', { ascending:false });
-    if(error && isMissingDbObject(error)){ state.subscriptions = []; state.payments = []; return; }
-    if(error) throw error;
-    state.subscriptions = data || [];
-  } catch(e){ console.warn('subscriptions load error:', e); state.subscriptions = []; }
-
-  try {
-    const { data, error } = await sb.from('payments')
-      .select('*').eq('barbershop_id', CURRENT_BARBERSHOP_ID).order('paid_at', { ascending:false });
-    if(error && isMissingDbObject(error)){ state.payments = []; return; }
-    if(error) throw error;
-    state.payments = data || [];
-  } catch(e){ console.warn('payments load error:', e); state.payments = []; }
-}
-
-function renderBillingPlanCard(){
-  const card = $('#billingPlanCard');
-  if(!card) return;
-  const ps = state.planStatus;
-  if(!ps) { card.innerHTML = ''; return; }
-  const isActive = !ps.is_expired;
-  card.innerHTML = isActive
-    ? `<div class="notice success"><span class="i" data-i="check" data-size="17"></span><span>Tu plan <strong>${(ps.plan||'free').toUpperCase()}</strong> está activo${ps.subscription_ends_at ? ` hasta ${dateText(ps.subscription_ends_at)}` : ps.days_left_trial != null ? ` · ${ps.days_left_trial} días restantes` : ''}</span></div>`
-    : `<div class="notice warn"><span class="i" data-i="alert" data-size="17"></span><span>Tu plan ha vencido. <a href="#" onclick="event.preventDefault();openUpgradeModal('expired')" style="color:var(--accent)">Renovar ahora</a></span></div>`;
-  renderIcons(card);
-}
-
 function renderBillingUsage(){
   const container = $('#billingUsage');
   if(!container) return;
@@ -5983,8 +5870,8 @@ function renderBillingUsage(){
     { key:'appointments', label:'Reservas / mes', used: ps.usage?.appointments_this_month||0, max: ps.limits?.max_appointments_month }
   ];
   container.innerHTML = usages.map(u => {
-    const unlimited = u.max === null;
-    const pct = unlimited ? 0 : Math.min(100, Math.round((u.used / u.max) * 100));
+    const unlimited = u.max == null;
+    const pct = unlimited ? 0 : u.max > 0 ? Math.min(100, Math.round((u.used/u.max)*100)) : 100;
     const cls = (!unlimited && pct >= 90) ? 'full' : '';
     const barCls = unlimited ? 'unlimited' : '';
     return `
@@ -6001,78 +5888,6 @@ function renderBillingUsage(){
   }).join('');
 }
 
-function renderBillingPlans(){
-  const container = $('#billingPlans');
-  if(!container) return;
-  const current = state.planStatus?.plan || 'free';
-  container.innerHTML = [
-    renderPlanCard('free', current),
-    renderPlanCard('basic', current),
-    renderPlanCard('pro', current)
-  ].join('');
-}
-
-function renderBillingHistory(){
-  const container = $('#billingHistory');
-  if(!container) return;
-  const items = [...(state.payments||[])].map(p => ({
-    icon: 'credit-card', title: p.plan || p.status || 'Pago',
-    sub: `${dateText(p.paid_at||p.created_at)} · ${p.provider||'manual'}${p.reference ? ` · ${p.reference}` : ''}`,
-    amount: p.amount_cents ? `$${(p.amount_cents/100).toFixed(2)}` : '—',
-    iconBg: p.status === 'completed' || p.status === 'paid' ? 'var(--success)' : 'var(--accent)'
-  }));
-  // Also include subscriptions as history items
-  (state.subscriptions||[]).forEach(s => {
-    items.unshift({
-      icon: 'star', title: (s.plan||'').toUpperCase() + ' activado',
-      sub: `${dateText(s.current_period_start||s.created_at)} · ${dateText(s.current_period_end||'')}`,
-      amount: s.amount_cents ? `$${(s.amount_cents/100).toFixed(2)}` : '',
-      iconBg: 'var(--accent)'
-    });
-  });
-
-  if(!items.length){
-    container.innerHTML = '<div class="chart-fallback">Sin historial de pagos aún</div>';
-    return;
-  }
-  container.innerHTML = items.slice(0, 10).map(item => `
-    <div class="history-row">
-      <div class="history-icon" style="background:${item.iconBg+'22'};color:${item.iconBg}">${icon('check', 17)}</div>
-      <div class="history-main">
-        <div class="history-title">${item.title}</div>
-        <div class="history-sub">${item.sub}</div>
-      </div>
-      <div class="history-amount">${item.amount}</div>
-    </div>
-  `).join('');
-}
-
-function renderBillingPaymentInfo(){
-  const container = $('#billingPaymentInfo');
-  if(!container) return;
-  const shop = state.barbershop;
-  const qrUrl = shop?.payment_qr_url;
-  const instructions = shop?.payment_instructions;
-  container.innerHTML = `
-    ${instructions ? `<p class="hint" style="margin-bottom:10px">${esc(instructions)}</p>` : ''}
-    <div class="notice"><span class="i" data-i="info" data-size="17"></span><span>Para activar tu plan, envía el comprobante de pago por WhatsApp al equipo. El cambio se aplicaránnualmente.</span></div>
-    ${qrUrl ? `<div style="text-align:center;margin-top:12px"><img src="${esc(qrUrl)}" alt="QR de pago" style="max-width:180px;border-radius:12px;border:1px solid var(--border)"></div>` : ''}
-  `;
-}
-
-function updateBillingNotice(){
-  const notice = $('#billingNotice');
-  if(!notice) return;
-  const ps = state.planStatus;
-  if(!ps) return;
-  if(ps.is_expired){
-    notice.innerHTML = '<div class="notice warn"><span class="i" data-i="alert" data-size="17"></span><span>Tu plan venció. Actualiza para recuperar el acceso completo al panel.</span></div>';
-  } else if(ps.is_trialing){
-    notice.innerHTML = `<div class="notice"><span class="i" data-i="star" data-size="17"></span><span>Estás en prueba gratuita. ${ps.days_left_trial ?? 7} días restantes para elegir un plan.</span></div>`;
-  } else {
-    notice.innerHTML = '<div class="notice success"><span class="i" data-i="check" data-size="17"></span><span>Plan activo sin restricciones.</span></div>';
-  }
-}
 
 /* ==========================================================
    BARBER RELATIONS LOADER
@@ -6151,10 +5966,7 @@ function bindEvents(){
   }));
 
   const planBadge = $('#planBadge');
-  if(planBadge) planBadge.addEventListener('click', () => {
-    if(state.planStatus?.is_expired) openUpgradeModal('expired');
-    else switchView('billing');
-  });
+  if(planBadge) planBadge.addEventListener('click',()=>switchView('billing'));
 
   const slugInput = $('#publicSlugInput');
   if(slugInput) slugInput.addEventListener('input', refreshPublicLinkPreview);
