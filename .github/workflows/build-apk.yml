@@ -141,6 +141,8 @@ jobs:
           sed -i -E 's/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.10.1/' build.gradle
           sed -i -E 's/gradle-[0-9.]+-(all|bin).zip/gradle-8.11.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
           sed -i -E "s/versionCode [0-9]+/versionCode $((100+GITHUB_RUN_NUMBER))/;s/versionName \"[^\"]+\"/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" app/build.gradle
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' variables.gradle
+          grep 'minSdkVersion = 24' variables.gradle
           grep 'targetSdkVersion = 36' variables.gradle
           grep 'google-services' app/build.gradle
           grep 'versionCode' app/build.gradle
