@@ -494,13 +494,11 @@ main{flex:1;padding:20px;padding-bottom:100px;max-width:900px;margin:0 auto;widt
 #photoCode{display:block;font-size:14px;line-height:1.6;margin-top:6px}
 #photoCode strong{display:block;font-size:23px;letter-spacing:.09em;color:var(--accent)}
 .client-avatar.large{width:84px;height:84px;border-radius:22px;font-size:34px;border:2px solid var(--accent)}
-.loyalty-badge{
-  flex-shrink:0;width:42px;height:42px;border-radius:13px;
-  display:grid;place-items:center;font-size:20px;border:1px solid var(--border);
+.visit-count{
+  flex-shrink:0;min-width:42px;padding:6px;border-radius:13px;
+  display:grid;justify-items:center;font-size:11px;color:var(--text-muted);border:1px solid var(--border);
 }
-.loyalty-badge.bronze{background:rgba(205,127,50,.15)}
-.loyalty-badge.silver{background:rgba(192,192,192,.15)}
-.loyalty-badge.gold{background:rgba(255,215,0,.15);box-shadow:0 0 12px rgba(255,215,0,.2)}
+.visit-count strong{font-size:17px;font-variant-numeric:tabular-nums;color:var(--text-primary,inherit)}
 
 /* ============================================================
    SKELETON LOADERS
@@ -718,16 +716,12 @@ form label input,form label textarea,form label select{margin-top:8px}
 }
 .detail-section h4{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:10px;font-weight:700}
 .detail-section p{font-size:14px;line-height:1.6;color:var(--text)}
-.loyalty-card{
+.visit-card{
   display:flex;align-items:center;gap:16px;padding:20px;
   border-radius:18px;margin-bottom:12px;border:1px solid var(--border);
 }
-.loyalty-card.bronze{background:rgba(205,127,50,.08);border-color:rgba(205,127,50,.35)}
-.loyalty-card.silver{background:rgba(192,192,192,.08);border-color:rgba(192,192,192,.35)}
-.loyalty-card.gold{background:rgba(255,215,0,.08);border-color:rgba(255,215,0,.35);box-shadow:0 0 24px rgba(255,215,0,.12)}
-.loyalty-icon{font-size:40px}
-.loyalty-info h3{font-size:20px;margin-bottom:4px}
-.loyalty-info p{font-size:13px;color:var(--text-muted)}
+.visit-card h3{font-size:20px;margin-bottom:4px}
+.visit-card p{font-size:13px;color:var(--text-muted)}
 .detail-actions{display:flex;gap:10px;margin-top:22px}
 .detail-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center}
 
@@ -3241,10 +3235,10 @@ function getFilteredClients(){
     return full.includes(q);
   });
 }
-function getLevel(visits){
-  if(visits >= 25) return { label:'Oro',   cls:'gold',   icon:'crown' };
-  if(visits >= 10) return { label:'Plata', cls:'silver', icon:'star' };
-  return              { label:'Bronce',cls:'bronze', icon:'award' };
+function clientVisits(value){
+  const n = Number(value);
+  const count = Number.isSafeInteger(n) && n > 0 ? n : 0;
+  return {count, label:count === 1 ? 'visita' : 'visitas'};
 }
 let clientPhotos=new Map(), photoVersion=0;
 async function refreshClientPhotos(shop){
@@ -3340,7 +3334,7 @@ function renderClients(){
     return;
   }
   list.innerHTML = filtered.map(c => {
-    const lvl = getLevel(c.loyalty_visits);
+    const visits = clientVisits(c.loyalty_visits);
     const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
     const bday = c.birthdate ? formatBirthday(c.birthdate) : '';
     return `
@@ -3355,7 +3349,7 @@ function renderClients(){
           ${c.last_conversation_topic ? `<p class="card-topic"><span class="icon-row">${icon('message', 14)}<span>${esc(c.last_conversation_topic)}</span></span></p>` : ''}
           ${topicButton(c)}
         </div>
-        <div class="loyalty-badge ${lvl.cls}" title="${lvl.label} · ${c.loyalty_visits} visitas">${icon(lvl.icon, 20)}</div>
+        <div class="visit-count"><strong>${visits.count}</strong><span>${visits.label}</span></div>
       </div>
     `;
   }).join('');
@@ -3443,7 +3437,7 @@ async function saveClient(e){
 function openClientDetail(id){
   const c = state.clientsMap.get(id);
   if(!c) return;
-  const lvl = getLevel(c.loyalty_visits);
+  const visits = clientVisits(c.loyalty_visits);
   const name = [c.first_name, c.last_name].filter(Boolean).join(' ');
   const age = c.birthdate ? calcAge(c.birthdate) : null;
   const d2b = c.birthdate ? daysToBday(c.birthdate) : null;
@@ -3458,11 +3452,11 @@ function openClientDetail(id){
       <div class="detail-row">${icon('phone', 16)}<span>${esc(c.phone || 'Sin teléfono')}</span></div>
       ${c.birthdate ? `<div class="detail-row">${icon('cake', 16)}<span>${formatDate(c.birthdate)} (${age} años)${bdayExtra}</span></div>` : ''}
     </div>
-    <div class="loyalty-card ${lvl.cls}">
-      <div class="loyalty-icon">${icon(lvl.icon, 36)}</div>
-      <div class="loyalty-info">
-        <h3 class="font-subtitle">${lvl.label}</h3>
-        <p>${c.loyalty_visits} visitas · ${c.loyalty_points} puntos</p>
+    <div class="visit-card">
+      ${icon('calendar-check', 32)}
+      <div>
+        <h3 class="font-subtitle">${visits.count} ${visits.label}</h3>
+        <p>Historial de asistencia</p>
       </div>
     </div>
     <div class="detail-section"><h4>Última conversación</h4>

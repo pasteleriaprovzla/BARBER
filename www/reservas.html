@@ -2974,7 +2974,7 @@ async function findExistingClientInDb(rawPhone){
   if(!pubState.shop?.id || digits.length < 7) return null;
   const tail = digits.slice(-8);
   const { data } = await sb.from('clients')
-    .select('id, first_name, last_name, phone, loyalty_visits, loyalty_points, loyalty_level')
+    .select('id, first_name, last_name, phone, loyalty_visits')
     .eq('barbershop_id', pubState.shop.id)
     .ilike('phone', `%${tail}%`)
     .limit(10);
