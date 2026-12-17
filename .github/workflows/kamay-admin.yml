@@ -1,0 +1,36 @@
+name: KAMAY Admin Android
+on:
+  push:
+    branches: ['codex/kamay-admin']
+    paths:
+      - 'kamay-admin/**'
+      - '.github/workflows/kamay-admin.yml'
+      - 'supabase/functions/kamay-admin/**'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kamay-admin
+            supabase/functions/kamay-admin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Probar permisos y alta
+        run: node --test supabase/functions/kamay-admin/test.mjs
+      - name: Compilar APK sin claves privadas
+        run: bash kamay-admin/build.sh "${{ github.run_number }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KAMAY-Admin-unsigned
+          path: kamay-admin/out/KAMAY-Admin-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3
