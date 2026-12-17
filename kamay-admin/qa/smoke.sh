@@ -23,7 +23,15 @@ keytool -genkeypair -alias test -storepass android -keypass android -keystore te
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 image='system-images;android-34;default;x86_64'
 "$sdk/sdkmanager" --install "$image" 'emulator' > install.log
-echo no | "$sdk/avdmanager" create avd --name test --package "$image" --device pixel_5
+export ANDROID_USER_HOME="$work/android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+mkdir -p "$ANDROID_AVD_HOME"
+echo no | "$sdk/avdmanager" create avd --force --name test --path "$ANDROID_AVD_HOME/test.avd" --package "$image" --device pixel_5
+if [[ ! -f "$ANDROID_AVD_HOME/test.ini" ]]; then
+  printf 'avd.ini.encoding=UTF-8\npath=%s/test.avd\ntarget=android-34\n' "$ANDROID_AVD_HOME" > "$ANDROID_AVD_HOME/test.ini"
+fi
+test -f "$ANDROID_AVD_HOME/test.avd/config.ini"
+"$ANDROID_HOME/emulator/emulator" -list-avds
 sudo setfacl -m u:"$USER":rw /dev/kvm || sudo chown "$USER" /dev/kvm
 "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-snapshot -no-boot-anim -no-audio -no-metrics -gpu swiftshader_indirect -cores 2 -memory 2048 > "$work/emu.log" 2>&1 &
 pid=$!
