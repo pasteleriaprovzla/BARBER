@@ -10,7 +10,13 @@ if [[ ! -x "$bt/aapt2" || ! -f "$api" ]]; then
   "$sdk/cmdline-tools/latest/bin/sdkmanager" --install 'build-tools;35.0.0' 'platforms;android-35'
 fi
 mkdir -p out/{classes,dex,gen,pc-test}
-curl -fsSL --retry 3 'https://repo.maven.apache.org/maven2/com/google/zxing/core/3.5.4/core-3.5.4.jar' -o out/zxing.jar
+artifact='com/google/zxing/core/3.5.4/core-3.5.4.jar'
+rm -f out/zxing.jar
+for base in https://maven-central.storage-download.googleapis.com/maven2 https://repo.maven.apache.org/maven2 https://repo1.maven.org/maven2; do
+  if curl --connect-timeout 10 --max-time 55 -fsSL "$base/$artifact" -o out/zxing.jar; then
+    break
+  fi
+done
 echo '71de5d89341b5fcf5dd89da7f44e84d825d0e084cdf3ec77c9abe26b0f0ceb13  out/zxing.jar' | sha256sum -c -
 javac -encoding UTF-8 --release 8 -cp out/zxing.jar -d out/pc-test src/AccessCode.java pc/DesktopQr.java
 java -Djava.awt.headless=true -cp out/pc-test:out/zxing.jar com.kamay.admin.DesktopQr --sample
