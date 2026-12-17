@@ -13,7 +13,7 @@ mkdir -p out/{classes,dex,gen}
 "$bt/aapt2" compile --dir res -o out/res.zip
 "$bt/aapt2" link -I "$api" -o out/base.apk --manifest AndroidManifest.xml --java out/gen \
   --min-sdk-version 26 --target-sdk-version 35 --version-code "$version" --version-name "1.0.$version" out/res.zip
-javac -encoding UTF-8 -source 8 -target 8 -bootclasspath "$api" -d out/classes src/*.java out/gen/com/kamay/admin/R.java
+javac -encoding UTF-8 --release 8 -classpath "$api" -d out/classes src/*.java out/gen/com/kamay/admin/R.java
 jar cf out/code.jar -C out/classes .
 "$bt/d8" --min-api 26 --release --lib "$api" --output out/dex out/code.jar
 (cd out/dex && zip -q -0 ../base.apk classes.dex)
