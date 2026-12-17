@@ -41,6 +41,9 @@ final class AdminApi {
             conn.setFixedLengthStreamingMode(data.length);
             try(OutputStream out=conn.getOutputStream()){out.write(data);}
             int status=conn.getResponseCode();
+            // Some HTTP implementations omit the body of a streaming 401 response.
+            if(status==401||status==403)return fields("code","denied");
+            if(status==429)return fields("code","limit");
             InputStream stream=status>=400 ? conn.getErrorStream() : conn.getInputStream();
             if(stream==null)throw new IOException();
             try(InputStream input=stream;ByteArrayOutputStream bytes=new ByteArrayOutputStream()){

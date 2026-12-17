@@ -34,3 +34,32 @@ jobs:
           path: kamay-admin/out/KAMAY-Admin-unsigned.apk
           if-no-files-found: error
           retention-days: 3
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            kamay-admin
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Probar el directorio con dos barberías ficticias en PostgreSQL local
+        run: |
+          sudo systemctl start postgresql
+          sudo -u postgres createdb kamay_test
+          cp kamay-admin/qa/data.sql /tmp/fixture.sql
+          sed -i 's|\\ir ../database/directory.sql|\\ir /tmp/directory.sql|' /tmp/fixture.sql
+          cp kamay-admin/database/directory.sql /tmp/directory.sql
+          sudo -u postgres psql -X -v ON_ERROR_STOP=1 -d kamay_test -f /tmp/fixture.sql
+      - name: Probar Android sin conexión con datos de ejemplo
+        run: bash kamay-admin/qa/smoke.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-de-prueba
+          path: qa-output/*.png
+          retention-days: 2
