@@ -28,7 +28,7 @@ test("confirma el correo, comprueba el perfil y no devuelve datos privados",asyn
     calls++;
     if(calls===1){
       assert.equal(opts.method,"POST");
-      assert.deepEqual(JSON.parse(opts.body),{email:"nuevo@example.invalid",password:body.password,email_confirm:true});
+      assert.deepEqual(JSON.parse(opts.body),{email:"nuevo@example.invalid",password:body.password,email_confirm:true,app_metadata:{kamay_source:"admin_v1"}});
       return Response.json({id:"example",email_confirmed_at:"today"});
     }
     assert.ok(url.endsWith("id=eq.example"));

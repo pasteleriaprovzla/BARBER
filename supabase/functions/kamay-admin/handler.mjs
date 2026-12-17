@@ -34,7 +34,7 @@ export async function handle(req, env, call = fetch) {
   try {
     const response = await call(env.url+"/auth/v1/admin/users", {
       method:"POST", headers:admin, redirect:"error", signal:AbortSignal.timeout(12000),
-      body:JSON.stringify({email,password,email_confirm:true})
+      body:JSON.stringify({email,password,email_confirm:true,app_metadata:{kamay_source:"admin_v1"}})
     });
     const result = await response.json();
     if (!response.ok) {
