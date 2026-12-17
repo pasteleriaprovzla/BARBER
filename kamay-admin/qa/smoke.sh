@@ -22,7 +22,10 @@ keytool -genkeypair -alias test -storepass android -keypass android -keystore te
 "$bt/apksigner" sign --ks test.jks --ks-pass pass:android out/KAMAY-Admin-unsigned.apk
 sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
 image='system-images;android-34;default;x86_64'
-"$sdk/sdkmanager" --install "$image" 'emulator' > install.log
+"$sdk/sdkmanager" --install "$image" 'emulator' 'platform-tools' > install.log
+export PATH="$ANDROID_HOME/platform-tools:$PATH"
+adb version
+adb start-server
 export ANDROID_USER_HOME="$work/android"
 export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 mkdir -p "$ANDROID_AVD_HOME"
@@ -41,6 +44,10 @@ for i in $(seq 1 100);do
   if [[ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]];then break;fi
   sleep 2
 done
+if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" != 1 ]]; then
+  tail -40 "$work/emu.log"
+  exit 1
+fi
 adb shell input keyevent 82
 adb install -t out/KAMAY-Admin-unsigned.apk
 mkdir -p "$GITHUB_WORKSPACE/qa-output"
