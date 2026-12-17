@@ -102,7 +102,7 @@ public final class MainActivity extends Activity {
         return e;
     }
     private void screen(String category,String title,String description){
-        hideKeyboard();generation++;busy=false;email=password=access=null;remember=null;
+        stopScanner();hideKeyboard();generation++;busy=false;email=password=access=null;remember=null;
         content.removeAllViews();scroll.scrollTo(0,0);
         LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);
         ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.admin_icon);bar.addView(icon,dp(42),dp(42));
@@ -153,27 +153,83 @@ public final class MainActivity extends Activity {
         if(vault.present()){
             screen("ACCESO PRIVADO","Bienvenido","Desbloquea este teléfono para crear cuentas en KAMAY.");
             action("Desbloquear",v->verifyPhone(OPEN));
-            add(button("Usar otra clave",false,v->login("")),12);
+            add(button("Usar QR u otra clave",false,v->login("")),12);
             note("Tu acceso está protegido","En este dispositivo se usa el bloqueo de Android para acceder al panel.");
             notice(message,false);
         } else login(message);
     }
-    private void login(String message){
-        screen("ACCESO PRIVADO","KAMAY Admin","Introduce tu clave privada para gestionar las altas de barberos.");
-        access=input("Clave de administrador","Tu clave privada",true,true);
+    private static final int CAMERA_REQUEST=92;
+    private QrPanel scanner;
+    private boolean requestingCamera, saveForCamera;
+    private void rememberOption(){
         if(getSystemService(KeyguardManager.class).isDeviceSecure()){
             remember=new CheckBox(this);remember.setText("Guardar con el bloqueo del teléfono");
-            remember.setTextColor(PAPER);remember.setTextSize(14);remember.setMinHeight(dp(46));add(remember,10);
+            remember.setTextColor(PAPER);remember.setTextSize(14);remember.setMinHeight(dp(46));add(remember,15);
         }
+    }
+    private void login(String message){
+        screen("ACCESO PRIVADO","KAMAY Admin","Abre «QR KAMAY Admin» en el escritorio de tu PC y escanea el código desde aquí.");
+        rememberOption();
+        action("Escanear QR",v->{
+            if(busy||requestingCamera)return;
+            saveForCamera=remember!=null&&remember.isChecked();
+            if(checkSelfPermission(android.Manifest.permission.CAMERA)==android.content.pm.PackageManager.PERMISSION_GRANTED)
+                scan();
+            else{
+                requestingCamera=true;
+                requestPermissions(new String[]{android.Manifest.permission.CAMERA}, CAMERA_REQUEST);
+            }
+        });
+        add(button("Escribir mi clave",false,v->{if(!busy)manualLogin();}),12);
+        notice(message,false);
+        note("Protege tu acceso","Este QR contiene tu clave privada. No lo fotografíes ni lo compartas. La cámara solo se usa para leer el código.");
+        if(vault.present())add(button("Volver al desbloqueo",false,v->lock("")),15);
+    }
+    private void manualLogin(){
+        boolean keep=remember!=null&&remember.isChecked();
+        screen("ACCESO PRIVADO","Usa tu clave","Abre «Ver clave KAMAY Admin» en el escritorio de tu PC. Puedes omitir los guiones.");
+        access=input("Clave de administrador","26 caracteres",true,true);
+        rememberOption();
+        if(remember!=null)remember.setChecked(keep);
         action("Entrar",v->{
             if(busy)return;
-            String value=access.getText().toString().toUpperCase(Locale.ROOT).replaceAll("[\\s-]","");
-            if(!value.matches("[A-Z2-9]{26}")){notice("Revisa tu clave de 26 caracteres.",true);return;}
+            String value=AccessCode.manual(access.getText().toString());
+            if(value==null){notice("Revisa los 26 caracteres o vuelve al lector de QR.",true);return;}
             submit(value,null,null);
         });
-        notice(message,false);
-        note("Solo para administración","Usa la clave privada de tu PC. La contraseña de la demo no permite crear usuarios.");
-        if(vault.present())add(button("Volver",false,v->lock("")),15);
+        add(button("Volver al lector QR",false,v->{if(!busy)login("");}),12);
+    }
+    @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
+        super.onRequestPermissionsResult(request,permissions,grants);
+        if(request!=CAMERA_REQUEST||!requestingCamera)return;
+        requestingCamera=false;
+        if(grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)scan();
+        else notice("Para escanear hace falta permiso de cámara. También puedes escribir tu clave.",true);
+    }
+    private void scan(){
+        screen("ACCESO PRIVADO","Escanea el QR","Centra el código de tu PC dentro del recuadro.");
+        int attempt=generation;
+        scanner=new QrPanel(this,new QrPanel.Listener(){
+            @Override public void scanned(String value){
+                if(attempt!=generation||isFinishing())return;
+                login("");
+                if(remember!=null)remember.setChecked(saveForCamera);
+                submit(value,null,null);
+            }
+            @Override public void error(String message){
+                if(attempt!=generation||isFinishing())return;
+                login("");notice(message,true);
+            }
+        });
+        add(scanner,18);
+        add(button("Cancelar",false,v->login("")),15);
+    }
+    private void stopScanner(){
+        if(scanner!=null){scanner.close();scanner=null;}
+    }
+    @Override protected void onPause(){
+        if(scanner!=null){stopScanner();login("");}
+        super.onPause();
     }
     @SuppressWarnings("deprecation")
     private void verifyPhone(int action){
@@ -193,7 +249,12 @@ public final class MainActivity extends Activity {
             if(request==SAVE&&hold!=null){vault.save(hold);code=hold;form();}
             else if(request==OPEN){submit(vault.read(),null,null);}
             else lock("");
-        }catch(Exception ex){vault.clear();login("No se pudo abrir la clave guardada. Vuelve a introducirla.");}
+        }catch(Exception ex){
+            vault.clear();
+            if(request==SAVE&&hold!=null){
+                code=hold;form();notice("Acceso válido. El teléfono no pudo guardar la clave. Al volver, escanea el QR.",true);
+            }else login("No se pudo abrir la clave guardada. Escanea el QR de nuevo.");
+        }
     }
     private void form(){
         screen("ADMINISTRACIÓN","Nuevo usuario","Crea una cuenta de barbero con acceso inmediato a KAMAY.");
@@ -240,15 +301,16 @@ public final class MainActivity extends Activity {
     @Override public void onUserInteraction(){super.onUserInteraction();touch();}
     @Override protected void onStop(){
         super.onStop();
-        if(!checkingPhone&&!isFinishing()&&!isChangingConfigurations())lock("");
+        if(!checkingPhone&&!requestingCamera&&!isFinishing()&&!isChangingConfigurations())lock("");
     }
     @Override protected void onDestroy(){
-        generation++;timer.removeCallbacks(expire);worker.shutdownNow();
+        stopScanner();generation++;timer.removeCallbacks(expire);worker.shutdownNow();
         if(confirmation!=null)confirmation.dismiss();code=pending=null;super.onDestroy();
     }
     private void submit(String value,String address,String pass){
         if(busy)return; final int run=generation;final boolean create=address!=null;
         final boolean save=!create&&remember!=null&&remember.isChecked();
+        final CharSequence originalLabel=primary.getText();
         hideKeyboard();busy=true;primary.setEnabled(false);
         if(create){email.setEnabled(false);password.setEnabled(false);}
         primary.setText(create?"Creando cuenta…":"Comprobando acceso…");notice("",false);
@@ -257,7 +319,7 @@ public final class MainActivity extends Activity {
             runOnUiThread(()->{
                 if(run!=generation||isFinishing())return;
                 busy=false;primary.setEnabled(true);
-                primary.setText(create?"Crear cuenta":access==null?"Desbloquear":"Entrar");
+                primary.setText(originalLabel);
                 if(create){email.setEnabled(true);password.setEnabled(true);}
                 if(!create&&"ok".equals(result)){
                     if(access!=null)access.setText("");
@@ -276,7 +338,7 @@ public final class MainActivity extends Activity {
                 switch(result){
                     case "denied":
                         code=null;pending=null;
-                        login("");notice("Clave de administrador incorrecta o revocada.",true);return;
+                        login("");notice("La clave no coincide. Escanea el QR de tu PC o comprueba la clave.",true);return;
                     case "exists":problem="Ese correo ya tiene una cuenta. Su contraseña no cambió.";break;
                     case "email":problem="Revisa el correo electrónico.";break;
                     case "weak":problem="Usa una contraseña más segura con letras, números y símbolos.";break;
