@@ -1,6 +1,9 @@
 package com.kamay.admin;
 
 import android.app.*;
+import org.json.*;
+import static com.kamay.admin.AdminApi.fields;
+import static com.kamay.admin.AdminApi.number;
 import android.content.*;
 import android.content.res.*;
 import android.graphics.*;
@@ -102,7 +105,7 @@ public final class MainActivity extends Activity {
         return e;
     }
     private void screen(String category,String title,String description){
-        stopScanner();hideKeyboard();generation++;busy=false;email=password=access=null;remember=null;
+        stopScanner();hideKeyboard();generation++;busy=false;up=null;primary=null;email=password=access=null;remember=null;
         content.removeAllViews();scroll.scrollTo(0,0);
         LinearLayout bar=new LinearLayout(this);bar.setGravity(Gravity.CENTER_VERTICAL);
         ImageView icon=new ImageView(this);icon.setImageResource(R.drawable.admin_icon);bar.addView(icon,dp(42),dp(42));
@@ -148,8 +151,9 @@ public final class MainActivity extends Activity {
         setContentView(scroll);lock("");
     }
     private void lock(String message){
-        timer.removeCallbacks(expire);code=pending=null;
-        if(confirmation!=null)confirmation.dismiss();
+        timer.removeCallbacks(expire);code=pending=null;pausedAt=0;query="";page=0;
+        CardProvider.clear(this);
+        if(confirmation!=null){confirmation.dismiss();confirmation=null;}
         if(vault.present()){
             screen("ACCESO PRIVADO","Bienvenido","Desbloquea este teléfono para crear cuentas en KAMAY.");
             action("Desbloquear",v->verifyPhone(OPEN));
@@ -195,7 +199,7 @@ public final class MainActivity extends Activity {
             if(busy)return;
             String value=AccessCode.manual(access.getText().toString());
             if(value==null){notice("Revisa los 26 caracteres o vuelve al lector de QR.",true);return;}
-            submit(value,null,null);
+            submit(value);
         });
         add(button("Volver al lector QR",false,v->{if(!busy)login("");}),12);
     }
@@ -214,7 +218,7 @@ public final class MainActivity extends Activity {
                 if(attempt!=generation||isFinishing())return;
                 login("");
                 if(remember!=null)remember.setChecked(saveForCamera);
-                submit(value,null,null);
+                submit(value);
             }
             @Override public void error(String message){
                 if(attempt!=generation||isFinishing())return;
@@ -246,109 +250,418 @@ public final class MainActivity extends Activity {
         checkingPhone=false;String hold=pending;pending=null;
         if(result!=RESULT_OK){lock("Desbloqueo cancelado.");return;}
         try {
-            if(request==SAVE&&hold!=null){vault.save(hold);code=hold;form();}
-            else if(request==OPEN){submit(vault.read(),null,null);}
+            if(request==SAVE&&hold!=null){vault.save(hold);code=hold;home();}
+            else if(request==OPEN){submit(vault.read());}
             else lock("");
         }catch(Exception ex){
             vault.clear();
             if(request==SAVE&&hold!=null){
-                code=hold;form();notice("Acceso válido. El teléfono no pudo guardar la clave. Al volver, escanea el QR.",true);
+                code=hold;home();notice("Acceso válido. El teléfono no pudo guardar la clave. Al volver, escanea el QR.",true);
             }else login("No se pudo abrir la clave guardada. Escanea el QR de nuevo.");
         }
     }
-    private void form(){
-        screen("ADMINISTRACIÓN","Nuevo usuario","Crea una cuenta de barbero con acceso inmediato a KAMAY.");
-        email=input("Correo electrónico","nombre@correo.com",false,false);
-        password=input("Contraseña","Mínimo 10 caracteres",true,false);
-        action("Crear cuenta",v->review());
-        note("Sin confirmación por correo","Comprueba la dirección con el barbero antes de continuar. La contraseña no se guarda en este teléfono.");
-        if(vault.present()){
-            add(button("Olvidar mi clave en este teléfono",false,v->{
-                if(busy)return;
-                confirmation=new AlertDialog.Builder(this).setTitle("¿Olvidar la clave?")
-                    .setMessage("La próxima vez necesitarás la clave privada de tu PC.")
-                    .setPositiveButton("Olvidar",(d,w)->{vault.clear();lock("");})
-                    .setNegativeButton("Cancelar",null).show();
-            }),20);
+    private Runnable up;
+    private long pausedAt;
+    private static final long IDLE=300000L;
+    private String query="";
+    private int page;
+
+    private static final java.time.ZoneId ZONE=java.time.ZoneId.of("America/La_Paz");
+    private static final Locale ES=new Locale("es","BO");
+    private static String val(JSONObject x,String k){
+        return x==null||x.isNull(k)?"":x.optString(k,"").trim();
+    }
+    private static String or(String s,String fallback){return s.isEmpty()?fallback:s;}
+    private static String date(String value,boolean time){
+        if(value.isEmpty())return "Sin registro";
+        try{
+            if(value.length()==10)return java.time.LocalDate.parse(value).format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy",ES));
+            return java.time.Instant.parse(value).atZone(ZONE).format(java.time.format.DateTimeFormatter.ofPattern(time?"dd MMM yyyy · HH:mm":"dd MMM yyyy",ES));
+        }catch(Exception e){return "Sin fecha";}
+    }
+    private static long delta(JSONObject row,String k,String now,boolean ceil){
+        try{
+            double d=(java.time.Instant.parse(val(row,k)).toEpochMilli()-java.time.Instant.parse(now).toEpochMilli())/86400000.0;
+            return Math.max(0L,(long)(ceil?Math.ceil(d):Math.floor(-d)));
+        }catch(Exception e){return -1;}
+    }
+    private static String days(long n){return n==1?"1 día":n+" días";}
+    private static String status(JSONObject x,String now){
+        String s=val(x,"status");long n=delta(x,"ends",now,true);
+        if(s.equals("expired"))return "Vencido";
+        if(s.equals("canceled"))return "Cancelado";
+        if(s.equals("past_due"))return "Pago pendiente";
+        if(n==0)return val(x,"plan").equals("free")?"Prueba finalizada":"Vencido";
+        String t=s.equals("trialing")?"En prueba":s.equals("active")?"Activo":"Sin estado";
+        return n<0?t:t+" · "+days(n);
+    }
+    private static String plan(JSONObject x){
+        switch(val(x,"plan")){case "free":return "Gratuito";case "basic":return "Básico";case "pro":return "Pro";default:return "Sin plan";}
+    }
+    private void show(String category,String title,String description,Runnable back){
+        screen(category,title,description);up=back;
+        feedback=text("",15,BAD,false);feedback.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        feedback.setVisibility(View.GONE);add(feedback,12);
+        if(back!=null){
+            TextView prev=text("‹  Volver",16,GOLD,true);prev.setMinHeight(dp(44));prev.setGravity(Gravity.CENTER_VERTICAL);
+            prev.setOnClickListener(v->{if(!busy)back.run();});
+            content.addView(prev,2,lp(-1,-2,6));
         }
         touch();
     }
-    private void review(){
-        if(busy || code==null)return;
-        String address=email.getText().toString().trim().toLowerCase(Locale.ROOT);
-        String pass=password.getText().toString();
-        if(!Patterns.EMAIL_ADDRESS.matcher(address).matches()||address.length()>254){
-            email.requestFocus();email.setError("Revisa el correo electrónico.");return;
+    private void command(String label,boolean solid,Runnable action){
+        Button b=button(label,solid,v->{if(!busy&&code!=null)action.run();});add(b,solid?20:10);
+        if(solid)primary=b;
+    }
+    private LinearLayout pane(int gap){
+        LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(16),dp(15),dp(16),dp(15));box.setBackground(shape(CARD,LINE,17));add(box,gap);return box;
+    }
+    private void field(LinearLayout box,String label,String value){
+        if(value.isEmpty())return;
+        box.addView(text(label,13,SOFT,false),lp(-1,-2,box.getChildCount()==0?0:12));
+        box.addView(text(value,16,PAPER,true),lp(-1,-2,2));
+    }
+    private void metrics(String a,String x,String b,String y){
+        LinearLayout row=new LinearLayout(this);row.setBaselineAligned(false);add(row,12);
+        for(int i=0;i<2;i++){
+            LinearLayout block=new LinearLayout(this);block.setOrientation(LinearLayout.VERTICAL);
+            block.setBackground(shape(i==0?0xff20392d:0xff302c21,0,16));block.setPadding(dp(15),dp(14),dp(12),dp(14));
+            block.addView(text(i==0?x:y,26,i==0?MINT:GOLD,true));
+            block.addView(text(i==0?a:b,14,PAPER,false),lp(-1,-2,3));
+            LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-1,1);
+            if(i==1)p.leftMargin=dp(10);row.addView(block,p);
         }
-        if(pass.codePointCount(0,pass.length())<10||pass.trim().isEmpty()||pass.getBytes(StandardCharsets.UTF_8).length>72){
-            password.requestFocus();password.setError("Usa al menos 10 caracteres y hasta 72 bytes.");return;
-        }
-        if(pass.equalsIgnoreCase(address)){password.setError("Elige una contraseña distinta del correo.");return;}
-        hideKeyboard();
-        String credential=code;
-        confirmation=new AlertDialog.Builder(this).setTitle("¿Crear esta cuenta?")
-            .setMessage(address+"\n\nPodrá entrar en KAMAY sin verificar el correo. Confirma que la dirección le pertenece.")
-            .setNegativeButton("Revisar",null)
-            .setPositiveButton("Crear cuenta",(d,w)->{if(!busy&&credential.equals(code))submit(credential,address,pass);})
-            .create();
+    }
+    private void ask(String title,String body,String yes,Runnable positive){
+        if(confirmation!=null||busy||code==null)return;
+        int view=generation;
+        confirmation=new AlertDialog.Builder(this).setTitle(title).setMessage(body)
+            .setNegativeButton("Cancelar",null).setPositiveButton(yes,(d,w)->{
+                if(code!=null&&!busy&&generation==view)positive.run();
+            }).create();
         confirmation.getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         confirmation.setOnDismissListener(d->{if(confirmation==d)confirmation=null;});
         confirmation.show();
     }
     private void touch(){
-        timer.removeCallbacks(expire);if(code!=null)timer.postDelayed(expire,180000);
+        timer.removeCallbacks(expire);
+        if(code!=null&&pausedAt==0)timer.postDelayed(expire,IDLE);
     }
     @Override public void onUserInteraction(){super.onUserInteraction();touch();}
     @Override protected void onStop(){
         super.onStop();
-        if(!checkingPhone&&!requestingCamera&&!isFinishing()&&!isChangingConfigurations())lock("");
+        if(!checkingPhone&&!requestingCamera&&!isFinishing()&&!isChangingConfigurations()){
+            if(code==null){lock("");return;}
+            pausedAt=SystemClock.elapsedRealtime();
+            timer.removeCallbacks(expire);timer.postDelayed(expire,IDLE);
+        }
+    }
+    @Override protected void onResume(){
+        super.onResume();
+        if(pausedAt!=0&&SystemClock.elapsedRealtime()-pausedAt>=IDLE)lock("Han pasado cinco minutos. Vuelve a desbloquear.");
+        pausedAt=0;touch();
+    }
+    @Override public void onBackPressed(){
+        if(scanner!=null){login("");return;}
+        if(code!=null&&up!=null){if(!busy)up.run();return;}
+        if(code!=null){lock("");finishAndRemoveTask();return;}
+        super.onBackPressed();
     }
     @Override protected void onDestroy(){
-        stopScanner();generation++;timer.removeCallbacks(expire);worker.shutdownNow();
-        if(confirmation!=null)confirmation.dismiss();code=pending=null;super.onDestroy();
+        stopScanner();generation++;timer.removeCallbacksAndMessages(null);worker.shutdownNow();
+        if(confirmation!=null)confirmation.dismiss();
+        code=pending=null;up=null;CardProvider.clear(this);super.onDestroy();
     }
-    private void submit(String value,String address,String pass){
-        if(busy)return; final int run=generation;final boolean create=address!=null;
-        final boolean save=!create&&remember!=null&&remember.isChecked();
-        final CharSequence originalLabel=primary.getText();
-        hideKeyboard();busy=true;primary.setEnabled(false);
-        if(create){email.setEnabled(false);password.setEnabled(false);}
-        primary.setText(create?"Creando cuenta…":"Comprobando acceso…");notice("",false);
+    private interface Result {void accept(JSONObject item);}
+    private String error(String k){
+        switch(k){
+            case "exists":return "Ese correo ya está registrado.";
+            case "email":return "Revisa el correo electrónico.";
+            case "weak":return "Usa una contraseña más segura.";
+            case "limit":return "Demasiados intentos. Vuelve a intentarlo en unos minutos.";
+            case "profile":return "El alta quedó incompleta. Revisa la ficha antes de repetirla.";
+            case "missing":case "stale":return "La cuenta cambió. Vuelve a abrir la ficha.";
+            case "provider":return "La vigencia se gestiona con un proveedor externo.";
+            case "invalid":return "Revisa los datos e inténtalo de nuevo.";
+            case "uncertain":return "No se pudo confirmar el cambio. Revisa la cuenta antes de repetirlo.";
+            default:return "No se pudo conectar con KAMAY. Comprueba tu conexión y vuelve a intentarlo.";
+        }
+    }
+    private void submit(String key){
+        if(busy)return;
+        boolean save=remember!=null&&remember.isChecked();
+        int view=generation;busy=true;hideKeyboard();
+        CharSequence title=primary.getText();primary.setEnabled(false);primary.setText("Comprobando acceso…");
         worker.execute(()->{
-            final String result=AdminApi.send(value,address,pass);
+            String result=AdminApi.send(key,null,null);
             runOnUiThread(()->{
-                if(run!=generation||isFinishing())return;
-                busy=false;primary.setEnabled(true);
-                primary.setText(originalLabel);
-                if(create){email.setEnabled(true);password.setEnabled(true);}
-                if(!create&&"ok".equals(result)){
+                if(view!=generation||isFinishing())return;
+                busy=false;primary.setEnabled(true);primary.setText(title);
+                if("ok".equals(result)){
                     if(access!=null)access.setText("");
-                    if(save){pending=value;verifyPhone(SAVE);}else{code=value;form();}
-                    return;
-                }
-                if(create&&("created".equals(result)||"profile".equals(result))){
-                    password.setText("");boolean success="created".equals(result);
-                    screen(success?"ALTA COMPLETADA":"REVISIÓN NECESARIA",success?"Cuenta creada":"Revisa el perfil",address);
-                    note(success?"Acceso habilitado":"Cuenta registrada",success?
-                        "El barbero ya puede entrar con su correo y contraseña. No necesita abrir un correo de confirmación.":
-                        "Falta comprobar la barbería en Supabase. No repitas el alta.");
-                    action("Crear otro usuario",v->form());touch();return;
-                }
-                String problem;
-                switch(result){
-                    case "denied":
-                        code=null;pending=null;
-                        login("");notice("La clave no coincide. Escanea el QR de tu PC o comprueba la clave.",true);return;
-                    case "exists":problem="Ese correo ya tiene una cuenta. Su contraseña no cambió.";break;
-                    case "email":problem="Revisa el correo electrónico.";break;
-                    case "weak":problem="Usa una contraseña más segura con letras, números y símbolos.";break;
-                    case "invalid":problem="Comprueba la dirección de correo y la contraseña.";break;
-                    case "uncertain":problem="No se pudo verificar el resultado. Comprueba si existe la cuenta antes de repetir el alta.";break;
-                    case "limit":problem="Hay demasiados intentos. Espera unos minutos.";break;
-                    default:problem="No se pudo conectar con KAMAY. Comprueba tu conexión e inténtalo de nuevo.";
-                }
-                notice(problem,true);
+                    if(save){pending=key;verifyPhone(SAVE);}else{code=key;home();}
+                }else if("denied".equals(result)){login("");notice("La clave no coincide. Escanea el QR de tu PC.",true);}
+                else notice(error(result),true);
             });
         });
+    }
+    private void setFields(View view,boolean enabled){
+        if(view instanceof EditText)view.setEnabled(enabled);
+        if(view instanceof ViewGroup){
+            ViewGroup parent=(ViewGroup)view;
+            for(int i=0;i<parent.getChildCount();i++)setFields(parent.getChildAt(i),enabled);
+        }
+    }
+    private void request(JSONObject body,boolean writing,Result done){
+        if(code==null||busy)return;
+        int view=generation;String credential=code;busy=true;
+        if(writing){hideKeyboard();setFields(content,false);}
+        notice(writing?"Guardando cambios…":"Cargando…",false);
+        worker.execute(()->{
+            JSONObject data=AdminApi.call(credential,body);
+            runOnUiThread(()->{
+                if(view!=generation||isFinishing()||code==null)return;
+                busy=false;if(writing)setFields(content,true);String status=val(data,"code");
+                if("denied".equals(status)){lock("Vuelve a comprobar tu clave de administración.");return;}
+                if(!"ok".equals(status)&&!"created".equals(status)&&!"saved".equals(status)){
+                    notice(error(status),true);return;
+                }
+                notice("",false);done.accept(data);
+            });
+        });
+    }
+    private void home(){
+        show("ADMINISTRACIÓN","Accesos","Busca por barbería, propietario o correo.",null);
+        command("＋   Nuevo usuario",true,()->create());
+        directory(null,"list",query,page);
+        if(vault.present())command("Olvidar acceso guardado",false,()->ask("¿Olvidar el acceso?",
+            "Necesitarás volver a escanear el QR de tu PC.","Olvidar",()->{vault.clear();lock("");}));
+    }
+    private EditText shortText(String label,String hint,String initial){
+        EditText e=input(label,hint,false,false);
+        e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_WORDS|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(100)});e.setText(initial);
+        return e;
+    }
+    private void directory(JSONObject owner,String section,String term,int offset){
+        boolean main=owner==null,clients=section.equals("clients");
+        if(!main)show("ACTIVIDAD",clients?"Clientes":"Reservas",val(owner,"shop"),()->detail(val(owner,"id"),""));
+        EditText search=shortText("Buscar",main?"Nombre, barbería o correo":clients?"Nombre, teléfono o correo":"Cliente, servicio o fecha",term);
+        search.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+        search.setImeOptions(EditorInfo.IME_ACTION_SEARCH|EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING);
+        LinearLayout area=new LinearLayout(this);area.setOrientation(LinearLayout.VERTICAL);
+        Runnable go=()->{
+            if(busy||code==null)return;
+            String q=search.getText().toString().trim();
+            if(main){query=q;page=0;home();}else directory(owner,section,q,0);
+        };
+        search.setOnEditorActionListener((v,id,ev)->{if(id==EditorInfo.IME_ACTION_SEARCH){go.run();return true;}return false;});
+        command("Buscar o actualizar",false,go);add(area,18);
+        JSONObject body=number(fields("action",section,"q",term),"offset",offset);
+        if(!main)try{body.put("id",val(owner,"id"));}catch(Exception e){return;}
+        request(body,false,data->{
+            JSONArray rows=data.optJSONArray("rows");int total=data.optInt("total");
+            if(rows==null){notice("Respuesta incompleta. Actualiza el listado.",true);return;}
+            int n=rows.length();
+            String caption=main?"ACCESOS":clients?"CLIENTES":"RESERVAS";
+            area.addView(small(caption+"    "+(n==0?"0":(offset+1)+" – "+(offset+n))+"  /  "+total,MINT));
+            if(n==0)area.addView(text(term.isEmpty()?"Sin registros todavía.":"No se encontraron resultados.",16,SOFT,false),lp(-1,-2,16));
+            for(int i=0;i<n;i++){
+                JSONObject x=rows.optJSONObject(i);if(x==null)continue;
+                LinearLayout tile=new LinearLayout(this);tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setPadding(dp(16),dp(15),dp(16),dp(15));
+                tile.setBackground(new RippleDrawable(ColorStateList.valueOf(0x336c9e7c),shape(CARD,LINE,17),null));
+                area.addView(tile,lp(-1,-2,11));
+                if(main){
+                    String state=status(x,val(data,"now"));
+                    tile.addView(text(plan(x)+"   /   "+state,state.length()>35?12:13,
+                        state.contains("finalizada")||state.equals("Vencido")?BAD:MINT,true));
+                    tile.addView(text(or(val(x,"shop"),"Mi barbería"),21,PAPER,true),lp(-1,-2,6));
+                    tile.addView(text(val(x,"name"),15,SOFT,false),lp(-1,-2,4));
+                    tile.addView(text(val(x,"email"),15,SOFT,false),lp(-1,-2,2));
+                    tile.addView(text("Ver ficha    ›",15,GOLD,true),lp(-1,-2,12));
+                    tile.setOnClickListener(v->{if(!busy)detail(val(x,"id"),"");});
+                }else if(clients){
+                    tile.addView(text(or(val(x,"name"),"Sin nombre"),18,PAPER,true));
+                    field(tile,"Teléfono",val(x,"phone"));field(tile,"Correo",val(x,"email"));
+                    tile.addView(text("Desde "+date(val(x,"joined"),false)+"   ·   "+x.optInt("visits")+" visitas",14,MINT,false),lp(-1,-2,9));
+                }else{
+                    String h=val(x,"hour"),tag=val(x,"status");
+                    switch(tag){case "completed":tag="Completada";break;case "cancelled":tag="Cancelada";break;
+                        case "pending":tag="Pendiente";break;case "confirmed":tag="Confirmada";break;}
+                    tile.addView(text(date(val(x,"day"),false)+"   "+h.substring(0,Math.min(h.length(),5)),15,GOLD,true));
+                    tile.addView(text(or(val(x,"name"),"Sin nombre"),19,PAPER,true),lp(-1,-2,6));
+                    field(tile,"Servicio",val(x,"service"));field(tile,"Barbero",val(x,"barber"));
+                    tile.addView(text(tag+"   ·   "+val(x,"minutes")+" min   ·   "+val(owner,"currency")+" "+val(x,"price"),14,MINT,false),lp(-1,-2,10));
+                }
+            }
+            for(int d:new int[]{-15,15}){
+                int target=offset+d;if(target<0||target>=total)continue;
+                area.addView(button(d<0?"‹  Anterior":"Siguiente  ›",false,v->{
+                    if(main){page=target;home();}else directory(owner,section,term,target);
+                }),lp(-1,-2,12));
+            }
+            area.setAlpha(.1f);area.animate().alpha(1f).setDuration(180).start();
+        });
+    }
+    private void detail(String id,String message){
+        show("CUENTA","Ficha del usuario","Datos de la barbería",this::home);
+        command("Volver a consultar",false,()->detail(id,message));
+        request(fields("action","detail","id",id),false,x->{
+            show("FICHA DEL USUARIO",or(val(x,"shop"),"Mi barbería"),val(x,"name")+"\n"+val(x,"email"),this::home);
+            if(!message.isEmpty())notice(message,false);
+            String now=val(x,"now");
+            LinearLayout summary=pane(16);
+            summary.addView(text(plan(x)+"   /   "+status(x,now),19,MINT,true));
+            field(summary,"Vigencia",val(x,"ends").isEmpty()?"Sin fecha límite registrada":date(val(x,"ends"),true));
+            long age=delta(x,"joined",now,false);
+            field(summary,"Alta",date(val(x,"joined"),false)+(age<0?"":"   ·   Hace "+days(age)));
+            field(summary,"Último ingreso",val(x,"login").isEmpty()?"Todavía no ingresó":date(val(x,"login"),true));
+            field(summary,"Teléfono del negocio",val(x,"phone"));
+            if(val(x,"plan").equals("free")&&delta(x,"ends",now,true)==0&&!val(x,"status").equals("expired"))
+                summary.addView(text("La prueba terminó. El plan gratuito no se bloquea automáticamente por fecha.",14,GOLD,false),lp(-1,-2,10));
+            command("Crear imagen de acceso",true,()->card(x,null));
+            metrics("Clientes",val(x,"clients"),"Reservas",val(x,"bookings"));
+            metrics("Días con atención",val(x,"days"),"Servicios activos",val(x,"services"));
+            LinearLayout activity=pane(12);
+            field(activity,"Reservas por estado",val(x,"completed")+" completadas   ·   "+val(x,"canceled")+" canceladas\n"+
+                val(x,"confirmed")+" confirmadas   ·   "+val(x,"pending")+" pendientes");
+            field(activity,"Última atención",date(val(x,"latest"),false));
+            field(activity,"Reservas en la web",x.optBoolean("online")?"Habilitadas":"Desactivadas");
+            command("Ver clientes   ›",false,()->directory(x,"clients","",0));
+            command("Ver reservas   ›",false,()->directory(x,"bookings","",0));
+            add(small("GESTIONAR ACCESO",MINT),26);
+            command("Editar nombre y barbería",false,()->edit(x,"rename"));
+            command("Cambiar correo",false,()->edit(x,"email"));
+            command("Nueva contraseña",false,()->edit(x,"password"));
+            command("Ajustar vigencia",false,()->edit(x,"period"));
+            command("Volver a accesos",false,this::home);
+        });
+    }
+    private boolean validEmail(String s){
+        if(Patterns.EMAIL_ADDRESS.matcher(s).matches()&&s.length()<=254)return true;
+        email.requestFocus();email.setError("Revisa el correo.");return false;
+    }
+    private boolean validPass(String s,String address){
+        if(s.codePointCount(0,s.length())<10||s.trim().isEmpty()||s.getBytes(StandardCharsets.UTF_8).length>72||s.equalsIgnoreCase(address)){
+            password.requestFocus();password.setError("Usa 10 caracteres o más, hasta 72 bytes y una clave distinta del correo.");return false;
+        }
+        return true;
+    }
+    private void create(){
+        show("ALTA","Nuevo usuario","Crea una barbería con siete días de prueba.",this::home);
+        EditText who=shortText("Nombre del propietario","Nombre y apellido","");
+        EditText shop=shortText("Barbería","Mi barbería","");
+        email=input("Correo electrónico","nombre@correo.com",false,false);
+        password=input("Contraseña","Mínimo 10 caracteres",true,false);
+        command("Revisar y crear",true,()->{
+            String n=who.getText().toString().trim(),s=or(shop.getText().toString().trim(),"Mi barbería");
+            String mail=email.getText().toString().trim().toLowerCase(Locale.ROOT),pass=password.getText().toString();
+            if(n.isEmpty()){who.setError("Escribe el nombre");who.requestFocus();return;}
+            if(!validEmail(mail)||!validPass(pass,mail))return;
+            hideKeyboard();
+            ask("¿Crear la cuenta?",n+"\n"+s+"\n"+mail+"\n\nEl correo quedará confirmado. Comprueba que le pertenezca.","Crear",()->
+                request(fields("action","register","name",n,"shop",s,"email",mail,"password",pass),true,r->{
+                    password.setText("");query="";page=0;
+                    card(fields("id",val(r,"id"),"shop",s,"name",n,"email",mail),pass);
+                }));
+        });
+        note("Acceso inmediato","Al crear la cuenta podrás compartir una tarjeta personalizada con el barbero.");
+    }
+    private void edit(JSONObject x,String op){
+        String id=val(x,"id"),mail=val(x,"email");
+        String title=op.equals("rename")?"Editar perfil":op.equals("period")?"Vigencia":op.equals("email")?"Cambiar correo":"Nueva contraseña";
+        show("EDITAR ACCESO",title,val(x,"shop")+"\n"+mail,()->detail(id,""));
+        JSONObject base=fields("action",op,"id",id,"shop_id",val(x,"shop_id"));
+        if(op.equals("rename")){
+            EditText name=shortText("Nombre del propietario","Nombre",val(x,"name")),shop=shortText("Nombre de la barbería","Barbería",val(x,"shop"));
+            command("Guardar datos",true,()->{
+                String n=name.getText().toString().trim(),s=shop.getText().toString().trim();
+                if(n.isEmpty()||s.isEmpty()){notice("Completa los dos nombres.",true);return;}
+                ask("¿Actualizar los nombres?",n+"\n"+s+"\n\nEl nombre del negocio también cambia en reservas.","Guardar",()->
+                    request(fields("action",op,"id",id,"shop_id",val(x,"shop_id"),"name",n,"shop",s),true,r->detail(id,"Perfil actualizado.")));
+            });
+        }else if(op.equals("period")){
+            note("Vigencia actual",status(x,val(x,"now"))+"\n"+date(val(x,"ends"),true));
+            EditText limit=shortText("Días a partir de hoy","Por ejemplo, 30","");
+            limit.setInputType(InputType.TYPE_CLASS_NUMBER);
+            limit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+            command("Revisar vigencia",true,()->{
+                int n;try{n=Integer.parseInt(limit.getText().toString());}catch(Exception e){n=0;}
+                if(n<1||n>3650){limit.setError("Usa entre 1 y 3650 días.");return;}
+                final int count=n;
+                String until=date(java.time.Instant.now().plusSeconds(count*86400L).toString(),false);
+                ask("¿Reemplazar la vigencia?",val(x,"shop")+"\n"+days(count)+" desde ahora, hasta el "+until+".\n\nSe reemplaza la fecha anterior y se reactiva el plan "+plan(x)+". No se realiza ningún cobro.","Confirmar",()->
+                    request(number(base,"days",count),true,r->detail(id,"Vigencia actualizada.")));
+            });
+            note("Plazo nuevo","Este número reemplaza los días que quedaban. En el plan gratuito, la fecha indica el fin de la prueba.");
+        }else if(op.equals("email")){
+            email=input("Nuevo correo","nombre@correo.com",false,false);
+            command("Cambiar correo",true,()->{
+                String address=email.getText().toString().trim().toLowerCase(Locale.ROOT);
+                if(!validEmail(address))return;
+                if(address.equalsIgnoreCase(mail)){notice("Es el correo actual.",true);return;}
+                ask("¿Cambiar el acceso?",mail+"\n↓\n"+address+"\n\nSe sustituirá el correo de entrada sin enviar confirmación. Verifica al propietario.","Cambiar",()->
+                    request(fields("action",op,"id",id,"shop_id",val(x,"shop_id"),"expected",mail,"email",address),true,r->detail(id,"Correo actualizado.")));
+            });
+        }else{
+            password=input("Nueva contraseña","Mínimo 10 caracteres",true,false);
+            command("Cambiar contraseña",true,()->{
+                String p=password.getText().toString();if(!validPass(p,mail))return;
+                ask("¿Reemplazar la contraseña?",mail+"\n\nLa clave anterior dejará de funcionar. Confirma que estás ayudando al propietario.","Cambiar",()->
+                    request(fields("action",op,"id",id,"shop_id",val(x,"shop_id"),"expected",mail,"password",p),true,r->{
+                        password.setText("");card(x,p);
+                    }));
+            });
+            note("Clave nueva","Las contraseñas anteriores no se pueden consultar.");
+        }
+    }
+    private void card(JSONObject x,String pass){
+        String id=val(x,"id");
+        show("VISTA PREVIA",pass==null?"Imagen de acceso":"Acceso listo",
+            pass==null?"Verifica el correo antes de enviarla.":"El cambio se guardó. Al salir de aquí no podrás recuperar la contraseña.",
+            ()->detail(id,""));
+        ImageView image=new ImageView(this);
+        image.setAdjustViewBounds(true);image.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        image.setContentDescription("Tarjeta para "+val(x,"name")+" de "+val(x,"shop"));
+        image.setClipToOutline(true);image.setBackground(shape(CARD,LINE,18));
+        CheckBox secret=new CheckBox(this);secret.setText("Incluir contraseña en la imagen");
+        secret.setTextColor(GOLD);secret.setTextSize(15);secret.setMinHeight(dp(48));
+        if(pass!=null)add(secret,14);
+        add(image,16);
+        Runnable render=()->{
+            Bitmap bmp=AccessCard.draw(val(x,"shop"),val(x,"name"),val(x,"email"),secret.isChecked()?pass:null);
+            image.setImageBitmap(bmp);
+            notice(secret.isChecked()?"La imagen muestra la contraseña. Compártela solo con el propietario.":"",secret.isChecked());
+        };
+        secret.setOnCheckedChangeListener((b,on)->render.run());render.run();
+        command("Compartir imagen",true,()->{
+            boolean sensitive=secret.isChecked();
+            Runnable send=()->{
+                int view=generation;
+                Bitmap bitmap=((BitmapDrawable)image.getDrawable()).getBitmap();
+                busy=true;primary.setEnabled(false);secret.setEnabled(false);notice("Preparando imagen…",false);
+                worker.execute(()->{
+                    java.io.ByteArrayOutputStream out=new java.io.ByteArrayOutputStream();
+                    boolean ok=bitmap.compress(Bitmap.CompressFormat.PNG,100,out);
+                    byte[] png=ok?out.toByteArray():null;
+                    runOnUiThread(()->{
+                        if(view!=generation||code==null||isFinishing())return;
+                        busy=false;primary.setEnabled(true);secret.setEnabled(true);
+                        if(png==null){notice("No se pudo generar la imagen.",true);return;}
+                        try{
+                            startActivity(CardProvider.share(this,png));
+                            if(sensitive)secret.setChecked(false);
+                            notice("",false);
+                        }catch(Exception e){CardProvider.clear(this);notice("No se pudo abrir el menú para compartir.",true);}
+                    });
+                });
+            };
+            if(sensitive)ask("La imagen incluye la contraseña","Comprueba que el destinatario sea "+val(x,"name")+" ("+val(x,"email")+"). Quien tenga la imagen podrá acceder a esa cuenta.","Continuar",send);
+            else send.run();
+        });
+        command("Ver ficha",false,()->detail(id,""));
+        command("Volver a accesos",false,this::home);
     }
 }
