@@ -29,4 +29,13 @@ create trigger kamay_admin_create_shop_v1 after insert on auth.users
 for each row when ((new.raw_app_meta_data ->> 'kamay_source') = 'admin_v1')
 execute function public.kamay_admin_provision_v1();
 
+-- Supabase Auth may persist server metadata after the initial insert.
+create trigger kamay_admin_finish_shop_v1
+after update of raw_app_meta_data on auth.users
+for each row when (
+  (new.raw_app_meta_data ->> 'kamay_source') = 'admin_v1'
+  and (old.raw_app_meta_data ->> 'kamay_source') is distinct from 'admin_v1'
+)
+execute function public.kamay_admin_provision_v1();
+
 commit;
