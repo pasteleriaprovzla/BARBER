@@ -9,8 +9,8 @@ android {
         applicationId 'com.kamay.admin'
         minSdk 26
         targetSdk 35
-        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '11').toInteger()
-        versionName "1.1.${versionCode}"
+        versionCode = (System.getenv('GITHUB_RUN_NUMBER') ?: '11').toInteger()
+        versionName = "1.1.${versionCode}"
     }
     sourceSets.main {
         manifest.srcFile 'AndroidManifest.xml'
