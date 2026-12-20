@@ -14,7 +14,7 @@ s=s.replace("https://lzeulzoztkpljvqjdxak.supabase.co/functions/v1/kamay-admin",
 p.write_text(s)
 p=Path("AndroidManifest.xml")
 p.write_text(p.read_text().split('    <service')[0]+p.read_text().split('</service>')[1])
-s=p.read_text().replace('<uses-permission android:name="android.permission.INTERNET"/>','').replace('android:debuggable="false"','android:debuggable="true"').replace('</manifest>','<instrumentation android:name=".Smoke" android:targetPackage="com.kamay.admin"/></manifest>')
+s=p.read_text().replace('<uses-permission android:name="android.permission.INTERNET"/>','').replace('<application ','<application android:debuggable="true" ').replace('</manifest>','<instrumentation android:name=".Smoke" android:targetPackage="com.kamay.admin"/></manifest>')
 p.write_text(s)
 PY
 bash build.sh 1
