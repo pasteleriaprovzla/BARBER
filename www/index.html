@@ -1294,6 +1294,15 @@ form label input,form label textarea,form label select{margin-top:8px}
       </div>
       <button type="submit" class="btn-primary" id="loginSubmitBtn">Ingresar</button>
     </form>
+    <details id="pendingBox" style="margin:12px 0;text-align:left;font-size:14px">
+      <summary style="color:inherit;cursor:pointer;padding:9px 0;font-weight:600">Avisarme al aprobar</summary>
+      <p style="font-size:13px;line-height:1.5;margin-bottom:10px">¿Ya solicitaste acceso? Pega tu código privado de KAMAY para activar avisos o consultar el estado.</p>
+      <input id="pendingId" aria-label="Código de solicitud" style="width:100%;padding:12px;font-size:16px" placeholder="Código de solicitud" maxlength="40" autocomplete="off" autocapitalize="none" spellcheck="false">
+      <button type="button" id="pendingBind" class="btn-primary" style="margin-top:10px;width:100%">Activar aviso</button>
+      <button type="button" id="pendingStatus" style="border:0;background:transparent;font:inherit;color:inherit;text-decoration:underline;padding:12px 0">Consultar estado</button>
+      <p role="status" id="pendingMsg" style="font-size:13px;line-height:1.5"></p>
+    </details>
+    <script defer src="solicitud.js"></script>
 
     <!-- Acceso Biométrico Elegante -->
     <div id="biometricWrap" class="biometric-wrap hidden">
