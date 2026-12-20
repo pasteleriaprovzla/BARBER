@@ -20,6 +20,7 @@ public final class Smoke extends Instrumentation {
                 "services","6","days","2","code","ok");
             if("list".equals(p.optString("action")))return fields("code","ok","now",row.getString("now"))
                 .put("rows",new JSONArray().put(row)).put("total",1);
+            if("inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray().put(row));
             if("canal_inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
                 .put(fields("member","sample","name","Martín Pérez","shop","Estudio Central","preview","Hola, Arnel","unread","1","sent",row.getString("now"))));
             if("canal_thread".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
@@ -75,6 +76,15 @@ public final class Smoke extends Instrumentation {
             b.compress(Bitmap.CompressFormat.PNG,100,out);
         }catch(Exception e){throw new RuntimeException(e);}
     }
+    void copyCheck()throws Exception{
+        visit("Copiar correo",v->{
+            v.performClick();
+            ClipData clip=a.getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+            if(clip==null||clip.getItemCount()!=1||!"martin@example.invalid".contentEquals(clip.getItemAt(0).getText()))
+                throw new AssertionError("El botón no copió solo el correo");
+            if(!"✓ Correo copiado".contentEquals(((Button)v).getText()))throw new AssertionError("Falta la confirmación");
+        });
+    }
     public void onStart(){
         Bundle result=new Bundle();
         try{
@@ -85,6 +95,13 @@ public final class Smoke extends Instrumentation {
             visit("Entrar",v->v.performClick());
             visit("Ver ficha    ›",v->{});
             SystemClock.sleep(350);snapshot("directory.png");
+            copyCheck();
+            visit("Solicitudes de acceso   ›",v->v.performClick());
+            visit("Aprobar · 7 días",v->{});
+            snapshot("request.png");
+            copyCheck();
+            visit("Aprobar · 7 días",v->a.onBackPressed());
+            visit("Ver ficha    ›",v->{});
             visit("Mensajes y novedades   ›",v->v.performClick());
             visit("Abrir conversación   ›",v->((View)v.getParent()).performClick());
             visit("Hola, Arnel",v->{});
@@ -104,6 +121,7 @@ public final class Smoke extends Instrumentation {
             visit("Ver ficha    ›",v->((View)v.getParent()).performClick());
             visit("Crear imagen de acceso",v->{});
             SystemClock.sleep(350);snapshot("detail.png");
+            copyCheck();
             visit("Crear imagen de acceso",v->v.performClick());
             visit("Compartir imagen",v->{
                 if(find(a.getWindow().getDecorView(),"Incluir contraseña en la imagen")!=null)throw new AssertionError();

@@ -324,6 +324,33 @@ public final class MainActivity extends Activity {
         LinearLayout box=new LinearLayout(this);box.setOrientation(LinearLayout.VERTICAL);
         box.setPadding(dp(16),dp(15),dp(16),dp(15));box.setBackground(shape(CARD,LINE,17));add(box,gap);return box;
     }
+    private void copyEmailButton(LinearLayout parent,String address){
+        final String mail=address==null?"":address.trim();
+        if(mail.isEmpty())return;
+        final int view=generation;
+        Button copy=button("Copiar correo",false,v->{
+            if(view!=generation||code==null||busy)return;
+            try{
+                android.content.ClipboardManager clipboard=getSystemService(android.content.ClipboardManager.class);
+                if(clipboard==null)throw new IllegalStateException();
+                ClipData clip=ClipData.newPlainText("Correo de KAMAY",mail);
+                PersistableBundle mark=new PersistableBundle();
+                mark.putBoolean("android.content.extra.IS_SENSITIVE",true);
+                clip.getDescription().setExtras(mark);
+                clipboard.setPrimaryClip(clip);
+                Button source=(Button)v;
+                source.setText("✓ Correo copiado");source.setTextColor(MINT);
+                source.announceForAccessibility("Correo copiado");
+                source.postDelayed(()->{
+                    if(source.isAttachedToWindow()){source.setText("Copiar correo");source.setTextColor(GOLD);}
+                },1800);
+            }catch(RuntimeException e){Toast.makeText(this,"No se pudo copiar el correo.",Toast.LENGTH_SHORT).show();}
+        });
+        copy.setTextSize(14);copy.setMinHeight(dp(46));copy.setMinimumHeight(dp(46));
+        copy.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30edcb85),shape(0xff302b1e,0xff5d4d2d,13),null));
+        copy.setContentDescription("Copiar correo de "+mail);
+        parent.addView(copy,lp(-1,-2,9));
+    }
     private void field(LinearLayout box,String label,String value){
         if(value.isEmpty())return;
         box.addView(text(label,13,SOFT,false),lp(-1,-2,box.getChildCount()==0?0:12));
@@ -639,6 +666,7 @@ public final class MainActivity extends Activity {
                 String id=val(x,"id"),email=val(x,"email");
                 LinearLayout box=pane(15);
                 field(box,"Solicitante",val(x,"name"));field(box,"Correo",email);
+                copyEmailButton(box,email);
                 field(box,"Recibida",date(val(x,"created_at"),true));
                 field(box,"Aviso de aprobación",x.optBoolean("linked")?"Teléfono vinculado":"Sin teléfono vinculado");
                 command("Aprobar · 7 días",true,()->ask("¿Activar prueba para "+email+"?",
@@ -712,6 +740,7 @@ public final class MainActivity extends Activity {
                     tile.addView(text(or(val(x,"shop"),"Mi barbería"),21,PAPER,true),lp(-1,-2,6));
                     tile.addView(text(val(x,"name"),15,SOFT,false),lp(-1,-2,4));
                     tile.addView(text(val(x,"email"),15,SOFT,false),lp(-1,-2,2));
+                    copyEmailButton(tile,val(x,"email"));
                     tile.addView(text("Ver ficha    ›",15,GOLD,true),lp(-1,-2,12));
                     tile.setOnClickListener(v->{if(!busy)detail(val(x,"id"),"");});
                 }else if(clients){
@@ -744,6 +773,7 @@ public final class MainActivity extends Activity {
             show("FICHA DEL USUARIO",or(val(x,"shop"),"Mi barbería"),val(x,"name")+"\n"+val(x,"email"),this::home);
             if(!message.isEmpty())notice(message,false);
             String now=val(x,"now");
+            copyEmailButton(content,val(x,"email"));
             LinearLayout summary=pane(16);
             summary.addView(text(plan(x)+"   /   "+status(x,now),19,MINT,true));
             field(summary,"Vigencia",val(x,"ends").isEmpty()?"Sin fecha límite registrada":date(val(x,"ends"),true));
