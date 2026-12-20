@@ -1,11 +1,15 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.kamay.admin">
   <uses-permission android:name="android.permission.INTERNET"/>
   <uses-permission android:name="android.permission.CAMERA"/>
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
   <application android:label="KAMAY Admin" android:icon="@drawable/admin_icon"
       android:allowBackup="false" android:debuggable="false" android:usesCleartextTraffic="false"
       android:theme="@style/AdminTheme" android:supportsRtl="true" android:enableOnBackInvokedCallback="false">
+    <service android:name=".Alerts" android:exported="false">
+      <intent-filter><action android:name="com.google.firebase.MESSAGING_EVENT"/></intent-filter>
+    </service>
     <provider android:name=".CardProvider" android:authorities="com.kamay.admin.card"
         android:exported="false" android:grantUriPermissions="true" />
     <activity android:name=".MainActivity" android:exported="true"

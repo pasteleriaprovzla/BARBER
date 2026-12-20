@@ -1,2 +1,6 @@
 out/
 *.apk
+build/
+.gradle/
+google-services.json
+local.properties

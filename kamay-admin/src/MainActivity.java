@@ -129,6 +129,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        openInbox="com.kamay.admin.REQUESTS".equals(getIntent().getAction());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         vault=new Vault(this);
         scroll=new ScrollView(this);scroll.setFillViewport(true);scroll.setBackgroundColor(BG);
@@ -205,6 +206,11 @@ public final class MainActivity extends Activity {
     }
     @Override public void onRequestPermissionsResult(int request,String[] permissions,int[] grants){
         super.onRequestPermissionsResult(request,permissions,grants);
+        if(request==Alerts.PERMISSION){
+            if(grants.length>0&&grants[0]==0)enableAlerts(true);
+            else notice("Activa los avisos desde los ajustes de Android.",true);
+            return;
+        }
         if(request!=CAMERA_REQUEST||!requestingCamera)return;
         requestingCamera=false;
         if(grants.length>0&&grants[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)scan();
@@ -376,6 +382,7 @@ public final class MainActivity extends Activity {
     private interface Result {void accept(JSONObject item);}
     private String error(String k){
         switch(k){
+            case "expired":return "Esta solicitud caducó o fue revisada. Actualiza la lista.";
             case "exists":return "Ese correo ya está registrado.";
             case "email":return "Revisa el correo electrónico.";
             case "weak":return "Usa una contraseña más segura.";
@@ -431,8 +438,69 @@ public final class MainActivity extends Activity {
             });
         });
     }
+    private boolean pushChecked,openInbox;
+    private SharedPreferences alerts(){return getSharedPreferences("alerts",MODE_PRIVATE);}
+    private void enableAlerts(boolean manual) {
+        if(code==null)return;
+        int view=generation;
+        Alerts.enable(this,token->{
+            if(view!=generation||code==null||isFinishing())return;
+            if(token==null){if(manual)notice("Permite los avisos en Ajustes de Android y comprueba tu conexión.",true);return;}
+            String key=code;
+            worker.execute(()->{
+                boolean ok="saved".equals(AdminApi.call(key,fields("action","enroll","token",token)).optString("code"));
+                if(ok)alerts().edit().putBoolean("enabled",true).putBoolean("renew",false).apply();
+                runOnUiThread(()->{
+                    if(view!=generation||code==null||isFinishing())return;
+                    if(manual&&ok&&!busy&&up==null){home();return;}
+                    if(!ok)notice("No se activaron los avisos. Pulsa el botón para reintentar.",true);
+                    else if(manual)notice("Avisos activados.",false);
+                });
+            });
+        });
+    }
+    @Override protected void onNewIntent(Intent i){
+        super.onNewIntent(i);setIntent(i);
+        if("com.kamay.admin.REQUESTS".equals(i.getAction())){
+            openInbox=true;
+            if(code!=null&&!busy&&up==null&&(pausedAt==0||SystemClock.elapsedRealtime()-pausedAt<IDLE)){openInbox=false;inbox();}
+        }
+    }
+    private void inbox(){
+        show("ACCESOS","Solicitudes","Confirma con el barbero que controla el correo y que él eligió la contraseña. No se la pidas.",this::home);
+        command("Actualizar",false,this::inbox);
+        request(fields("action","inbox"),false,data->{
+            JSONArray rows=data.optJSONArray("rows");
+            if(rows==null||rows.length()==0){notice("No hay solicitudes pendientes.",false);return;}
+            for(int i=0;i<rows.length();i++){
+                JSONObject x=rows.optJSONObject(i);if(x==null)continue;
+                String id=val(x,"id"),email=val(x,"email");
+                LinearLayout box=pane(15);
+                field(box,"Solicitante",val(x,"name"));field(box,"Correo",email);
+                field(box,"Recibida",date(val(x,"created_at"),true));
+                field(box,"Aviso de aprobación",x.optBoolean("linked")?"Teléfono vinculado":"Sin teléfono vinculado");
+                command("Aprobar · 7 días",true,()->ask("¿Activar prueba para "+email+"?",
+                    "Aprueba solo si verificaste que hizo la solicitud. Al confirmar se crea su barbería y comienzan los 7 días.",
+                    "Aprobar",()->decide(id,"approve")));
+                command("Rechazar",false,()->ask("¿Rechazar esta solicitud?",email+" no recibirá un acceso.","Rechazar",()->decide(id,"reject")));
+            }
+        });
+    }
+    private void decide(String id,String op){
+        request(fields("action",op,"id",id),true,data->{
+            String msg=op.equals("reject")?"Solicitud rechazada.":data.optBoolean("notified")?
+                "Prueba activada. El proveedor aceptó el aviso.":"Prueba activada. No se pudo enviar el aviso. El barbero puede consultar el estado con su código.";
+            show("ACCESOS","Solicitud revisada",msg,this::home);
+            command("Ver solicitudes",true,this::inbox);command("Ir a accesos",false,this::home);
+        });
+    }
     private void home(){
+        if(openInbox){openInbox=false;inbox();return;}
         show("ADMINISTRACIÓN","Accesos","Busca por barbería, propietario o correo.",null);
+        command("Solicitudes de acceso   ›",false,this::inbox);
+        boolean ready=alerts().getBoolean("enabled",false)&&Alerts.allowed(this);
+        command(ready?"✓ Avisos activos · Volver a vincular":"Activar avisos de solicitudes",false,()->enableAlerts(true));
+        if(ready&&(!pushChecked||alerts().getBoolean("renew",false))){pushChecked=true;enableAlerts(false);}
         command("＋   Nuevo usuario",true,()->create());
         directory(null,"list",query,page);
         if(vault.present())command("Olvidar acceso guardado",false,()->ask("¿Olvidar el acceso?",

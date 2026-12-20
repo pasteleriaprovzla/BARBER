@@ -26,8 +26,20 @@ jobs:
           java-version: '17'
       - name: Probar permisos y alta
         run: node --test supabase/functions/kamay-admin/test.mjs
-      - name: Compilar APK sin claves privadas
-        run: bash kamay-admin/build.sh "${{ github.run_number }}"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Compilar KAMAY Admin con Firebase
+        env:
+          CONFIG: ${{ secrets.KAMAY_ADMIN_ANDROID_CONFIG }}
+        run: |
+          set -eu
+          cd kamay-admin
+          echo "$CONFIG" | base64 -d > google-services.json
+          unset CONFIG
+          gradle assembleRelease --no-daemon --max-workers=2
+          mkdir -p out
+          cp build/outputs/apk/release/*-unsigned.apk out/KAMAY-Admin-unsigned.apk
       - uses: actions/upload-artifact@v4
         with:
           name: KAMAY-Admin-unsigned

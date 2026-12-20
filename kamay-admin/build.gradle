@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application' version '8.7.3'
+    id 'com.google.gms.google-services' version '4.4.2'
+}
+android {
+    namespace 'com.kamay.admin'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.kamay.admin'
+        minSdk 26
+        targetSdk 35
+        versionCode (System.getenv('GITHUB_RUN_NUMBER') ?: '11').toInteger()
+        versionName "1.1.${versionCode}"
+    }
+    sourceSets.main {
+        manifest.srcFile 'AndroidManifest.xml'
+        java.srcDirs=['src','firebase']
+        res.srcDirs=['res']
+        assets.srcDirs=['assets']
+    }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.zxing:core:3.5.4'
+    implementation 'com.google.firebase:firebase-messaging:24.1.2'
+}
