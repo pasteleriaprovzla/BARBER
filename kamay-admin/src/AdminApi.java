@@ -24,12 +24,14 @@ final class AdminApi {
     }
     static JSONObject call(String code,JSONObject payload){
         String action=payload.optString("action","");
-        boolean reading=action.equals("inbox")||action.equals("check")||action.equals("detail")||action.equals("list")||
+        boolean canal=action.startsWith("canal_");
+        if(canal&&payload.optString("before","").isEmpty())payload.remove("before");
+        boolean reading=action.matches("canal_(thread|inbox|news)")||action.equals("inbox")||action.equals("check")||action.equals("detail")||action.equals("list")||
             action.equals("clients")||action.equals("bookings");
         HttpsURLConnection conn=null;
         try{
             byte[] data=payload.toString().getBytes(StandardCharsets.UTF_8);
-            conn=(HttpsURLConnection)new URL(action.matches("enroll|inbox|approve|reject")?ENDPOINT.replace("/kamay-admin","/kamay-solicitudes"):ENDPOINT).openConnection();
+            conn=(HttpsURLConnection)new URL(canal?ENDPOINT.replace("/kamay-admin","/kamay-canal"):action.matches("enroll|inbox|approve|reject")?ENDPOINT.replace("/kamay-admin","/kamay-solicitudes"):ENDPOINT).openConnection();
             conn.setRequestMethod("POST");
             conn.setInstanceFollowRedirects(false);
             conn.setUseCaches(false);

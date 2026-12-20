@@ -20,6 +20,13 @@ public final class Smoke extends Instrumentation {
                 "services","6","days","2","code","ok");
             if("list".equals(p.optString("action")))return fields("code","ok","now",row.getString("now"))
                 .put("rows",new JSONArray().put(row)).put("total",1);
+            if("canal_inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
+                .put(fields("member","sample","name","Martín Pérez","shop","Estudio Central","preview","Hola, Arnel","unread","1","sent",row.getString("now"))));
+            if("canal_thread".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
+                .put(fields("body","Hola, Arnel","cursor","1","sent",row.getString("now"))));
+            if("canal_news".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
+                .put(fields("title","Agenda de pruebas","body","Una novedad para la barbería","cursor","2","sent",row.getString("now"))));
+            if("canal_send".equals(p.optString("action"))||"canal_read".equals(p.optString("action")))return fields("code","saved");
             if("register".equals(p.optString("action")))return fields("code","created","id","sample");
             return row;
         }catch(Exception e){throw new AssertionError(e);}
@@ -78,6 +85,22 @@ public final class Smoke extends Instrumentation {
             visit("Entrar",v->v.performClick());
             visit("Ver ficha    ›",v->{});
             SystemClock.sleep(350);snapshot("directory.png");
+            visit("Mensajes y novedades   ›",v->v.performClick());
+            visit("Abrir conversación   ›",v->((View)v.getParent()).performClick());
+            visit("Hola, Arnel",v->{});
+            visit("Mensaje privado",v->((EditText)v).setText("Te ayudo con tu agenda."));
+            snapshot("chat.png");
+            visit("Enviar mensaje",v->v.performClick());
+            SystemClock.sleep(400);
+            visit("Mensaje privado",v->{if(((EditText)v).length()!=0)throw new AssertionError("Falta el envío");a.onBackPressed();});
+            visit("Abrir conversación   ›",v->{});
+            visit("Novedades para todos   ›",v->v.performClick());
+            visit("Agenda de pruebas",v->{});
+            snapshot("news.png");
+            visit("Escribir novedad",v->v.performClick());
+            visit("Título",v->a.onBackPressed());
+            visit("Agenda de pruebas",v->a.onBackPressed());
+            visit("Abrir conversación   ›",v->a.onBackPressed());
             visit("Ver ficha    ›",v->((View)v.getParent()).performClick());
             visit("Crear imagen de acceso",v->{});
             SystemClock.sleep(350);snapshot("detail.png");

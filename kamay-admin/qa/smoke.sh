@@ -53,7 +53,7 @@ adb shell input keyevent 82
 adb install -t out/KAMAY-Admin-unsigned.apk
 mkdir -p "$GITHUB_WORKSPACE/qa-output"
 timeout 90 adb shell am instrument -w com.kamay.admin/.Smoke | tee test.log
-for photo in directory detail access long;do
+for photo in directory detail access long chat news;do
   adb exec-out run-as com.kamay.admin cat "files/$photo.png" > "$GITHUB_WORKSPACE/qa-output/$photo.png" || true
 done
 if ! grep -q 'KAMAY=PASS' test.log;then adb logcat -d -t 300 |grep -A10 -E 'FATAL EXCEPTION|AndroidRuntime' || true;exit 1;fi

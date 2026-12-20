@@ -129,6 +129,7 @@ public final class MainActivity extends Activity {
     }
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        openChannel="com.kamay.admin.CHANNEL".equals(getIntent().getAction());
         openInbox="com.kamay.admin.REQUESTS".equals(getIntent().getAction());
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
         vault=new Vault(this);
@@ -438,6 +439,164 @@ public final class MainActivity extends Activity {
             });
         });
     }
+    // Los sondeos se limitan a la conversación visible. Nunca renuevan el bloqueo por inactividad.
+    private boolean openChannel;
+    private static String nonce(){return java.util.UUID.randomUUID().toString();}
+    private EditText channelField(String label,int max,int lines){
+        EditText e=new EditText(this);
+        e.setHint(label);e.setContentDescription(label);e.setTextColor(PAPER);e.setHintTextColor(SOFT);
+        e.setTextSize(16);e.setBackground(shape(CARD,LINE,16));e.setPadding(dp(15),dp(13),dp(15),dp(13));
+        e.setMinLines(lines);e.setMaxLines(lines==1?1:6);e.setGravity(Gravity.START|Gravity.TOP);
+        e.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_CAP_SENTENCES|
+            InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS|(lines>1?InputType.TYPE_TEXT_FLAG_MULTI_LINE:0));
+        e.setFilters(new InputFilter[]{new InputFilter.LengthFilter(max)});
+        e.setImportantForAutofill(View.IMPORTANT_FOR_AUTOFILL_NO);e.setSaveEnabled(false);add(e,12);
+        return e;
+    }
+    private void channels(String before){
+        openChannel=false;
+        show("KAMAY","Mensajes","Arnel Ospino · Propietario de KAMAY",this::home);
+        command("Novedades para todos   ›",false,()->newsPage(""));
+        command(before.isEmpty()?"Actualizar mensajes":"Conversaciones recientes",false,()->channels(""));
+        request(fields("action","canal_inbox","before",before),false,data->{
+            JSONArray rows=data.optJSONArray("rows");
+            if(rows==null||rows.length()==0){note("Tu bandeja está al día","Abre la ficha de una barbería para iniciar un chat privado.");return;}
+            for(int i=0;i<rows.length();i++){
+                JSONObject x=rows.optJSONObject(i);if(x==null)continue;
+                String id=val(x,"member"),title=or(val(x,"name"),val(x,"shop"));
+                int count=x.optInt("unread");
+                LinearLayout item=pane(10);
+                item.addView(text(title+(count>0?"   ·   "+count+" sin leer":""),17,count>0?MINT:PAPER,true));
+                item.addView(text(val(x,"shop")+"   ·   "+date(val(x,"sent"),true),12,SOFT,false));
+                TextView preview=text((x.optBoolean("mine")?"Tú · ":"")+val(x,"preview"),15,SOFT,false);
+                preview.setMaxLines(2);preview.setEllipsize(TextUtils.TruncateAt.END);item.addView(preview,lp(-1,-2,6));
+                item.addView(text("Abrir conversación   ›",14,GOLD,true),lp(-1,-2,9));
+                item.setOnClickListener(v->{if(!busy)new Conversation(id,title,()->channels(before)).open();});
+            }
+            if(data.optBoolean("more"))command("Ver conversaciones anteriores",false,()->channels(val(rows.optJSONObject(rows.length()-1),"cursor")));
+        });
+    }
+    private final class Conversation {
+        final String id,title; final Runnable back;
+        String cursor="",oldest="",draft="",key=nonce(),receipt="";
+        int pageId; boolean waiting,history;
+        LinearLayout messages;ScrollView inner;EditText entry;Button previous;
+        TextView hint;
+        Conversation(String id,String title,Runnable back){this.id=id;this.title=title;this.back=back;}
+        boolean active(){return pageId==generation&&code!=null&&!isFinishing()&&!isDestroyed();}
+        JSONObject op(String name){return fields("action","canal_"+name,"member",id);}
+        void open(){
+            show("CHAT PRIVADO",title,"Respondes como Arnel Ospino, propietario de KAMAY.",back);
+            pageId=generation;
+            hint=text("Cargando conversación…",13,SOFT,false);add(hint,12);
+            previous=button("Ver anteriores",false,v->{if(!busy&&!waiting)pull(true);});
+            previous.setVisibility(View.GONE);add(previous,6);
+            inner=new ScrollView(MainActivity.this);inner.setFillViewport(false);
+            inner.setBackground(shape(0xff151d17,LINE,18));inner.setNestedScrollingEnabled(true);
+            messages=new LinearLayout(MainActivity.this);messages.setOrientation(LinearLayout.VERTICAL);
+            messages.setPadding(dp(10),dp(10),dp(10),dp(10));inner.addView(messages);
+            content.addView(inner,lp(-1,dp(Math.max(210,Math.min(370,getResources().getConfiguration().screenHeightDp/3))),12));
+            inner.setOnTouchListener((v,e)->{if(e.getAction()==MotionEvent.ACTION_DOWN)v.getParent().requestDisallowInterceptTouchEvent(true);return false;});
+            entry=channelField("Mensaje privado",1200,2);
+            command("Enviar mensaje",true,this::send);
+            command("Actualizar conversación",false,()->pull(false));
+            pull(false);schedule();
+        }
+        void schedule(){
+            timer.postDelayed(()->{
+                if(!active())return;
+                if(pausedAt==0&&hasWindowFocus()&&!busy&&!waiting&&!history)pull(false);
+                schedule();
+            },8000);
+        }
+        void send(){
+            String body=entry.getText().toString().trim();
+            if(body.isEmpty()){entry.setError("Escribe un mensaje");return;}
+            if(!body.equals(draft)){draft=body;key=nonce();}
+            request(fields("action","canal_send","member",id,"body",draft,"nonce",key),true,d->{
+                entry.setText("");draft="";history=false;cursor="";
+                hint.setText("Mensaje enviado");pull(false);
+            });
+        }
+        void pull(boolean past){
+            if(!active()||waiting||busy)return;
+            JSONObject query=op("thread");
+            if(past)try{query.put("before",oldest);}catch(JSONException ignored){return;}
+            String credential=code;waiting=true;
+            worker.execute(()->{
+                JSONObject d=AdminApi.call(credential,query);
+                runOnUiThread(()->{
+                    waiting=false;if(!active()||pausedAt!=0)return;
+                    if("denied".equals(val(d,"code"))){lock("Vuelve a ingresar.");return;}
+                    JSONArray rows=d.optJSONArray("rows");
+                    if(rows==null){hint.setText("Sin conexión. Vuelve a actualizar la conversación.");return;}
+                    String top=val(rows.optJSONObject(0),"cursor");
+                    if(!past&&top.equals(cursor)&&!history&&messages.getChildCount()>0){
+                        hint.setText("Chat privado · "+date(val(rows.optJSONObject(0),"sent"),true));
+                        if(!top.equals(receipt))mark(top);return;
+                    }
+                    if(!past){messages.removeAllViews();cursor=top;history=false;}
+                    else history=true;
+                    int height=messages.getHeight(),offset=inner.getScrollY();
+                    if(rows.length()==0&&!past)hint.setText("Escribe el primer mensaje.");
+                    else hint.setText(history?"Historial · Toca Actualizar para volver al último mensaje":"Chat privado · "+date(val(rows.optJSONObject(0),"sent"),true));
+                    for(int i=0;i<rows.length();i++){
+                        JSONObject msg=rows.optJSONObject(i);if(msg==null)continue;
+                        boolean mine=msg.optBoolean("mine");
+                        LinearLayout bubble=new LinearLayout(MainActivity.this);bubble.setOrientation(LinearLayout.VERTICAL);
+                        bubble.setBackground(shape(mine?GOLD:CARD,0,14));bubble.setPadding(dp(12),dp(9),dp(12),dp(8));
+                        bubble.addView(text(val(msg,"body"),16,mine?BG:PAPER,false));
+                        bubble.addView(text((mine?"Tú":"Barbería")+" · "+date(val(msg,"sent"),true),11,mine?0xff504226:SOFT,false),lp(-1,-2,5));
+                        LinearLayout.LayoutParams p=lp(-2,-2,7);p.gravity=mine?Gravity.END:Gravity.START;
+                        if(mine)p.leftMargin=dp(24);else p.rightMargin=dp(24);
+                        messages.addView(bubble,0,p);
+                    }
+                    if(rows.length()>0)oldest=val(rows.optJSONObject(rows.length()-1),"cursor");
+                    previous.setVisibility(d.optBoolean("more")?View.VISIBLE:View.GONE);
+                    inner.post(()->{if(active())inner.scrollTo(0,past?offset+messages.getHeight()-height:messages.getHeight());});
+                    if(!past&&!top.isEmpty()&&!top.equals(receipt))mark(top);
+                });
+            });
+        }
+        void mark(String item){
+            String credential=code;
+            worker.execute(()->{
+                JSONObject d=AdminApi.call(credential,fields("action","canal_read","member",id,"item",item));
+                runOnUiThread(()->{if(active()&&"saved".equals(val(d,"code")))receipt=item;});
+            });
+        }
+    }
+    private void newsPage(String before){
+        show("KAMAY","Novedades","Visibles para todas las cuentas aprobadas en el canal web.",()->channels(""));
+        command("Escribir novedad",true,this::newPost);
+        command("Actualizar publicaciones",false,()->newsPage(""));
+        request(fields("action","canal_news","before",before),false,data->{
+            JSONArray rows=data.optJSONArray("rows");
+            if(rows==null||rows.length()==0){notice("No hay novedades publicadas.",false);return;}
+            for(int i=0;i<rows.length();i++){
+                JSONObject x=rows.optJSONObject(i);if(x==null)continue;
+                String id=val(x,"cursor"),title=val(x,"title");
+                LinearLayout box=pane(15);box.addView(text(date(val(x,"sent"),true),12,GOLD,false));
+                box.addView(text(title,19,PAPER,true),lp(-1,-2,6));box.addView(text(val(x,"body"),15,SOFT,false),lp(-1,-2,8));
+                command("Retirar novedad",false,()->ask("¿Retirar esta publicación?",title+" dejará de aparecer para todos.","Retirar",()->
+                    request(fields("action","canal_withdraw","item",id),true,r->newsPage(""))));
+            }
+            if(data.optBoolean("more"))command("Ver anteriores",false,()->newsPage(val(rows.optJSONObject(rows.length()-1),"cursor")));
+        });
+    }
+    private void newPost(){
+        show("NOVEDAD","Nueva publicación","Arnel Ospino · Propietario de KAMAY",()->newsPage(""));
+        EditText title=channelField("Título",90,1),body=channelField("¿Qué cambió para los barberos?",1200,5);
+        note("Para todas las barberías","No incluyas datos de clientes ni información de una conversación privada.");
+        String[] last={"",""};
+        command("Revisar publicación",true,()->{
+            String t=title.getText().toString().trim(),s=body.getText().toString().trim().replace("\r\n","\n");
+            if(t.isEmpty()||s.isEmpty()){notice("Escribe un título y el contenido.",true);return;}
+            if(!last[0].equals(t+"\n"+s)){last[0]=t+"\n"+s;last[1]=nonce();}
+            ask("¿Publicar para todos?",t+"\n\n"+s+"\n\nArnel Ospino · Propietario de KAMAY","Publicar",()->
+              request(fields("action","canal_publish","title",t,"body",s,"nonce",last[1]),true,r->newsPage("")));
+        });
+    }
     private boolean pushChecked,openInbox;
     private SharedPreferences alerts(){return getSharedPreferences("alerts",MODE_PRIVATE);}
     private void enableAlerts(boolean manual) {
@@ -461,7 +620,10 @@ public final class MainActivity extends Activity {
     }
     @Override protected void onNewIntent(Intent i){
         super.onNewIntent(i);setIntent(i);
-        if("com.kamay.admin.REQUESTS".equals(i.getAction())){
+        if("com.kamay.admin.CHANNEL".equals(i.getAction())){
+            openChannel=true;
+            if(code!=null&&!busy&&up==null&&(pausedAt==0||SystemClock.elapsedRealtime()-pausedAt<IDLE))channels("");
+        }else if("com.kamay.admin.REQUESTS".equals(i.getAction())){
             openInbox=true;
             if(code!=null&&!busy&&up==null&&(pausedAt==0||SystemClock.elapsedRealtime()-pausedAt<IDLE)){openInbox=false;inbox();}
         }
@@ -495,11 +657,13 @@ public final class MainActivity extends Activity {
         });
     }
     private void home(){
+        if(openChannel){channels("");return;}
         if(openInbox){openInbox=false;inbox();return;}
         show("ADMINISTRACIÓN","Accesos","Busca por barbería, propietario o correo.",null);
         command("Solicitudes de acceso   ›",false,this::inbox);
+        command("Mensajes y novedades   ›",false,()->channels(""));
         boolean ready=alerts().getBoolean("enabled",false)&&Alerts.allowed(this);
-        command(ready?"✓ Avisos activos · Volver a vincular":"Activar avisos de solicitudes",false,()->enableAlerts(true));
+        command(ready?"✓ Avisos activos · Volver a vincular":"Activar avisos de solicitudes y mensajes",false,()->enableAlerts(true));
         if(ready&&(!pushChecked||alerts().getBoolean("renew",false))){pushChecked=true;enableAlerts(false);}
         command("＋   Nuevo usuario",true,()->create());
         directory(null,"list",query,page);
@@ -590,6 +754,7 @@ public final class MainActivity extends Activity {
             if(val(x,"plan").equals("free")&&delta(x,"ends",now,true)==0&&!val(x,"status").equals("expired"))
                 summary.addView(text("La prueba terminó. El plan gratuito no se bloquea automáticamente por fecha.",14,GOLD,false),lp(-1,-2,10));
             command("Crear imagen de acceso",true,()->card(x,null));
+            command("Abrir chat privado   ›",false,()->new Conversation(id,or(val(x,"name"),val(x,"shop")),()->detail(id,"")).open());
             metrics("Clientes",val(x,"clients"),"Reservas",val(x,"bookings"));
             metrics("Días con atención",val(x,"days"),"Servicios activos",val(x,"services"));
             LinearLayout activity=pane(12);
