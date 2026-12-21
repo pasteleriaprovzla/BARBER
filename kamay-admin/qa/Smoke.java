@@ -17,12 +17,15 @@ public final class Smoke extends Instrumentation {
             JSONObject row=fields("id","sample","shop_id","shop","shop","Estudio Central","name","Martín Pérez",
                 "email","martin@example.invalid","plan","free","status","trialing","clients","16","bookings","27",
                 "now","2026-12-17T15:00:00Z","ends","2026-12-23T15:00:00Z","joined","2026-12-16T15:00:00Z",
-                "services","6","days","2","code","ok","platform","android","contact","+12025550176");
+                "services","6","days","2","code","ok","platform","ios","contact","+12025550176",
+                "phone_country","US","network_country","BO");
             if("list".equals(p.optString("action")))return fields("code","ok","now",row.getString("now"))
                 .put("rows",new JSONArray().put(row)).put("total",1);
             if("inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
                 .put(new JSONObject(row.toString()).put("platform","android"))
-                .put(fields("id","ios","name","Sara","email","sara@example.invalid","platform","ios"))
+                .put(fields("id","ios","name","Sara","email","sara@example.invalid","platform","ios",
+                    "contact","+59171234567","phone_country","BO","network_country","CO"))
+                .put(fields("id","older","name","Eva","email","eva@example.invalid","platform","ios"))
                 .put(fields("id","desk","name","Raúl","email","raul@example.invalid","platform","desktop"))
                 .put(fields("id","old","name","Carlos","email","carlos@example.invalid")));
             if("canal_inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
@@ -106,7 +109,10 @@ public final class Smoke extends Instrumentation {
             visit("Abrir WhatsApp",v->{});
             visit("+12025550176",v->{});
             visit("Pedir WhatsApp por correo",v->{});
-            visit("iOS · Chat web",v->{});
+            visit("iOS · WhatsApp y chat web",v->{});
+            visit("WhatsApp privado · Bolivia",v->{});
+            visit("Colombia",v->{});
+            visit("+59171234567",v->{});
             visit("Computadora · Chat web",v->{});
             visit("Sin identificar · Consultar al barbero",v->{});
             snapshot("request.png");
@@ -131,7 +137,9 @@ public final class Smoke extends Instrumentation {
             visit("Abrir conversación   ›",v->a.onBackPressed());
             visit("Ver ficha    ›",v->((View)v.getParent()).performClick());
             visit("Crear imagen de acceso",v->{});
-            visit("Android · WhatsApp",v->{});
+            visit("iOS · WhatsApp y chat web",v->{});
+            visit("Bolivia",v->{});
+            visit("WhatsApp privado · Estados Unidos",v->{});
             visit("Abrir WhatsApp",v->{});
             visit("Copiar número",v->{
                 v.performClick();

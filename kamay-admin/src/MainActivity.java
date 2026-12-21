@@ -358,13 +358,23 @@ public final class MainActivity extends Activity {
         String phone=val(row,"contact");
         return phone.matches("[+][1-9][0-9]{7,14}")?phone:"";
     }
+    private static String countryName(JSONObject row,String key){
+        String iso=val(row,key);
+        if(!iso.matches("[A-Z]{2}")||iso.equals("XX")||iso.equals("ZZ"))return "";
+        String country=new Locale("",iso).getDisplayCountry(new Locale("es"));
+        return country.equals(iso)?"":country;
+    }
     private void contactActions(LinearLayout box,JSONObject row,RequestPlatform origin){
-        if(origin.web())return;
         String phone=privateNumber(row),mail=val(row,"email");
+        String network=countryName(row,"network_country");
+        if(origin!=RequestPlatform.UNKNOWN||!network.isEmpty())
+            field(box,"País de conexión al solicitar · aprox.",or(network,"Sin identificar"));
         boolean whatsapp=!phone.isEmpty();
+        if(!whatsapp&&origin==RequestPlatform.DESKTOP)return;
         if(!whatsapp&&!Patterns.EMAIL_ADDRESS.matcher(mail).matches())return;
         if(whatsapp){
-            field(box,"WhatsApp privado",phone);
+            String country=countryName(row,"phone_country");
+            field(box,country.isEmpty()?"WhatsApp privado":"WhatsApp privado · "+country,phone);
             copyButton(box,phone,"número","Número copiado");
         }
         int view=generation;
@@ -374,7 +384,7 @@ public final class MainActivity extends Activity {
             if(whatsapp){
                 intent=new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+phone.substring(1)));
             }else{
-                String body="Hola, soy Arnel Ospino, de KAMAY. Si usas Android, ¿me compartes tu WhatsApp con el código de país para coordinar el acceso a Google Play? Nunca te pediré tu contraseña ni códigos de verificación. Gracias.";
+                String body="Hola, soy Arnel Ospino, de KAMAY. ¿Me compartes tu WhatsApp con el código de país para ayudarte con tu acceso a KAMAY? Nunca te pediré tu contraseña ni códigos de verificación. Gracias.";
                 Uri draft=Uri.parse("mailto:"+Uri.encode(mail,"@")+"?subject="+Uri.encode("Tu acceso a KAMAY")+"&body="+Uri.encode(body));
                 intent=new Intent(Intent.ACTION_SENDTO,draft);
             }
@@ -744,7 +754,7 @@ public final class MainActivity extends Activity {
                 contactActions(box,row,origin);
                 String hint=origin==RequestPlatform.ANDROID?
                     (privateNumber(row).isEmpty()?"Pídele su WhatsApp por correo para coordinar el acceso.":"Confirma el destinatario y envíale el enlace de Google Play por WhatsApp."):
-                    origin.web()?"Ya puedes escribirle por el chat privado de KAMAY.":
+                    origin.web()?(privateNumber(row).isEmpty()?"Puedes pedirle su WhatsApp por correo o abrir el chat privado.":"Puedes contactarlo por WhatsApp o por el chat privado de KAMAY."):
                     "Confirma qué equipo usa antes de enviarle instrucciones.";
                 box.addView(text(hint,15,SOFT,false),lp(-1,-2,12));
                 if(origin.web()&&!member.isEmpty())
