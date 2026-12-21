@@ -655,6 +655,15 @@ public final class MainActivity extends Activity {
             if(code!=null&&!busy&&up==null&&(pausedAt==0||SystemClock.elapsedRealtime()-pausedAt<IDLE)){openInbox=false;inbox();}
         }
     }
+    private void platformBadge(LinearLayout box,RequestPlatform origin){
+        int ink=origin==RequestPlatform.ANDROID?MINT:origin.web()?GOLD:SOFT;
+        int fill=origin==RequestPlatform.ANDROID?0xff20392d:origin.web()?0xff392f20:0xff29332e;
+        TextView tag=text(origin.label(),15,ink,true);
+        tag.setBackground(shape(fill,0,12));
+        tag.setPadding(dp(12),dp(9),dp(12),dp(9));
+        tag.setContentDescription("Solicitud desde "+origin.title+". "+origin.contact);
+        box.addView(tag,lp(-1,-2,box.getChildCount()==0?0:9));
+    }
     private void inbox(){
         show("ACCESOS","Solicitudes","Confirma con el barbero que controla el correo y que él eligió la contraseña. No se la pidas.",this::home);
         command("Actualizar",false,this::inbox);
@@ -664,23 +673,43 @@ public final class MainActivity extends Activity {
             for(int i=0;i<rows.length();i++){
                 JSONObject x=rows.optJSONObject(i);if(x==null)continue;
                 String id=val(x,"id"),email=val(x,"email");
+                RequestPlatform origin=RequestPlatform.from(val(x,"platform"));
                 LinearLayout box=pane(15);
+                platformBadge(box,origin);
                 field(box,"Solicitante",val(x,"name"));field(box,"Correo",email);
                 copyEmailButton(box,email);
                 field(box,"Recibida",date(val(x,"created_at"),true));
-                field(box,"Aviso de aprobación",x.optBoolean("linked")?"Teléfono vinculado":"Sin teléfono vinculado");
+                field(box,"Aviso de aprobación",x.optBoolean("linked")?"Activado":"Sin activar");
                 command("Aprobar · 7 días",true,()->ask("¿Activar prueba para "+email+"?",
-                    "Aprueba solo si verificaste que hizo la solicitud. Al confirmar se crea su barbería y comienzan los 7 días.",
-                    "Aprobar",()->decide(id,"approve")));
-                command("Rechazar",false,()->ask("¿Rechazar esta solicitud?",email+" no recibirá un acceso.","Rechazar",()->decide(id,"reject")));
+                    origin.label()+"\n\nAprueba solo si verificaste que hizo la solicitud. Al confirmar se crea su barbería y comienzan los 7 días.",
+                    "Aprobar",()->decide(id,"approve",x)));
+                command("Rechazar",false,()->ask("¿Rechazar esta solicitud?",email+" no recibirá un acceso.","Rechazar",()->decide(id,"reject",x)));
             }
         });
     }
-    private void decide(String id,String op){
+    private void decide(String id,String op,JSONObject row){
         request(fields("action",op,"id",id),true,data->{
             String msg=op.equals("reject")?"Solicitud rechazada.":data.optBoolean("notified")?
-                "Prueba activada. El proveedor aceptó el aviso.":"Prueba activada. No se pudo enviar el aviso. El barbero puede consultar el estado con su código.";
+                "Prueba activada. El proveedor aceptó el aviso.":row.optBoolean("linked")?
+                "Prueba activada. No se pudo enviar el aviso. Puede consultar el estado con su código.":
+                "Prueba activada. El barbero puede consultar el estado con su código.";
             show("ACCESOS","Solicitud revisada",msg,this::home);
+            if(op.equals("approve")){
+                RequestPlatform origin=RequestPlatform.from(or(val(data,"platform"),val(row,"platform")));
+                String name=val(row,"name"),member=val(data,"member");
+                LinearLayout box=pane(15);
+                platformBadge(box,origin);
+                field(box,"Barbero",name);
+                field(box,"Correo",val(row,"email"));
+                copyEmailButton(box,val(row,"email"));
+                String hint=origin==RequestPlatform.ANDROID?
+                    "Espera a que te escriba por WhatsApp para pasarle el enlace de instalación.":
+                    origin.web()?"Ya puedes escribirle por el chat privado de KAMAY.":
+                    "Confirma qué equipo usa antes de enviarle instrucciones.";
+                box.addView(text(hint,15,SOFT,false),lp(-1,-2,12));
+                if(origin.web()&&!member.isEmpty())
+                    command("Abrir chat privado   ›",false,()->new Conversation(member,name,this::inbox).open());
+            }
             command("Ver solicitudes",true,this::inbox);command("Ir a accesos",false,this::home);
         });
     }
@@ -740,6 +769,8 @@ public final class MainActivity extends Activity {
                     tile.addView(text(or(val(x,"shop"),"Mi barbería"),21,PAPER,true),lp(-1,-2,6));
                     tile.addView(text(val(x,"name"),15,SOFT,false),lp(-1,-2,4));
                     tile.addView(text(val(x,"email"),15,SOFT,false),lp(-1,-2,2));
+                    RequestPlatform origin=RequestPlatform.from(val(x,"platform"));
+                    if(origin!=RequestPlatform.UNKNOWN)platformBadge(tile,origin);
                     copyEmailButton(tile,val(x,"email"));
                     tile.addView(text("Ver ficha    ›",15,GOLD,true),lp(-1,-2,12));
                     tile.setOnClickListener(v->{if(!busy)detail(val(x,"id"),"");});
@@ -774,6 +805,9 @@ public final class MainActivity extends Activity {
             if(!message.isEmpty())notice(message,false);
             String now=val(x,"now");
             copyEmailButton(content,val(x,"email"));
+            LinearLayout requested=pane(12);
+            requested.addView(small("DISPOSITIVO DE SOLICITUD",SOFT));
+            platformBadge(requested,RequestPlatform.from(val(x,"platform")));
             LinearLayout summary=pane(16);
             summary.addView(text(plan(x)+"   /   "+status(x,now),19,MINT,true));
             field(summary,"Vigencia",val(x,"ends").isEmpty()?"Sin fecha límite registrada":date(val(x,"ends"),true));

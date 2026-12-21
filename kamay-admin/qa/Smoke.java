@@ -17,10 +17,14 @@ public final class Smoke extends Instrumentation {
             JSONObject row=fields("id","sample","shop_id","shop","shop","Estudio Central","name","Martín Pérez",
                 "email","martin@example.invalid","plan","free","status","trialing","clients","16","bookings","27",
                 "now","2026-12-17T15:00:00Z","ends","2026-12-23T15:00:00Z","joined","2026-12-16T15:00:00Z",
-                "services","6","days","2","code","ok");
+                "services","6","days","2","code","ok","platform","ios");
             if("list".equals(p.optString("action")))return fields("code","ok","now",row.getString("now"))
                 .put("rows",new JSONArray().put(row)).put("total",1);
-            if("inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray().put(row));
+            if("inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
+                .put(new JSONObject(row.toString()).put("platform","android"))
+                .put(fields("id","ios","name","Sara","email","sara@example.invalid","platform","ios"))
+                .put(fields("id","desk","name","Raúl","email","raul@example.invalid","platform","desktop"))
+                .put(fields("id","old","name","Carlos","email","carlos@example.invalid")));
             if("canal_inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
                 .put(fields("member","sample","name","Martín Pérez","shop","Estudio Central","preview","Hola, Arnel","unread","1","sent",row.getString("now"))));
             if("canal_thread".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
@@ -98,6 +102,10 @@ public final class Smoke extends Instrumentation {
             copyCheck();
             visit("Solicitudes de acceso   ›",v->v.performClick());
             visit("Aprobar · 7 días",v->{});
+            visit("Android · Esperar WhatsApp",v->{});
+            visit("iOS · Chat web",v->{});
+            visit("Computadora · Chat web",v->{});
+            visit("Sin identificar · Consultar al barbero",v->{});
             snapshot("request.png");
             copyCheck();
             visit("Aprobar · 7 días",v->a.onBackPressed());
@@ -120,6 +128,7 @@ public final class Smoke extends Instrumentation {
             visit("Abrir conversación   ›",v->a.onBackPressed());
             visit("Ver ficha    ›",v->((View)v.getParent()).performClick());
             visit("Crear imagen de acceso",v->{});
+            visit("iOS · Chat web",v->{});
             SystemClock.sleep(350);snapshot("detail.png");
             copyCheck();
             visit("Crear imagen de acceso",v->v.performClick());

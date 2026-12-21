@@ -37,8 +37,10 @@ public final class Alerts extends FirebaseMessagingService {
         int id=chat?45:44;
         channel(this);
         PendingIntent launch=PendingIntent.getActivity(this,id,new Intent(this,MainActivity.class).setAction(chat?"com.kamay.admin.CHANNEL":"com.kamay.admin.REQUESTS").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP|Intent.FLAG_ACTIVITY_SINGLE_TOP),PendingIntent.FLAG_UPDATE_CURRENT|PendingIntent.FLAG_IMMUTABLE);
+        RequestPlatform origin=RequestPlatform.from(message.getData().get("platform"));
+        String hint=origin==RequestPlatform.UNKNOWN?"Abre KAMAY Admin para revisarla.":origin.label();
         Notification n=new Notification.Builder(this,CHANNEL).setSmallIcon(R.drawable.notify_admin)
-            .setContentTitle(chat?"Nuevo mensaje privado":"Nueva solicitud de acceso").setContentText(chat?"Abre KAMAY Admin para leerlo.":"Abre KAMAY Admin para revisarla.")
+            .setContentTitle(chat?"Nuevo mensaje privado":"Nueva solicitud de acceso").setContentText(chat?"Abre KAMAY Admin para leerlo.":hint)
             .setAutoCancel(true).setContentIntent(launch).setVisibility(Notification.VISIBILITY_PRIVATE).build();
         getSystemService(NotificationManager.class).notify(id,n);
     }
