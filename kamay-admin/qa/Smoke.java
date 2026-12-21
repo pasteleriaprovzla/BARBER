@@ -17,7 +17,7 @@ public final class Smoke extends Instrumentation {
             JSONObject row=fields("id","sample","shop_id","shop","shop","Estudio Central","name","Martín Pérez",
                 "email","martin@example.invalid","plan","free","status","trialing","clients","16","bookings","27",
                 "now","2026-12-17T15:00:00Z","ends","2026-12-23T15:00:00Z","joined","2026-12-16T15:00:00Z",
-                "services","6","days","2","code","ok","platform","ios");
+                "services","6","days","2","code","ok","platform","android","contact","+12025550176");
             if("list".equals(p.optString("action")))return fields("code","ok","now",row.getString("now"))
                 .put("rows",new JSONArray().put(row)).put("total",1);
             if("inbox".equals(p.optString("action")))return fields("code","ok").put("rows",new JSONArray()
@@ -102,7 +102,10 @@ public final class Smoke extends Instrumentation {
             copyCheck();
             visit("Solicitudes de acceso   ›",v->v.performClick());
             visit("Aprobar · 7 días",v->{});
-            visit("Android · Esperar WhatsApp",v->{});
+            visit("Android · WhatsApp",v->{});
+            visit("Abrir WhatsApp",v->{});
+            visit("+12025550176",v->{});
+            visit("Pedir WhatsApp por correo",v->{});
             visit("iOS · Chat web",v->{});
             visit("Computadora · Chat web",v->{});
             visit("Sin identificar · Consultar al barbero",v->{});
@@ -128,7 +131,13 @@ public final class Smoke extends Instrumentation {
             visit("Abrir conversación   ›",v->a.onBackPressed());
             visit("Ver ficha    ›",v->((View)v.getParent()).performClick());
             visit("Crear imagen de acceso",v->{});
-            visit("iOS · Chat web",v->{});
+            visit("Android · WhatsApp",v->{});
+            visit("Abrir WhatsApp",v->{});
+            visit("Copiar número",v->{
+                v.performClick();
+                ClipData clip=a.getSystemService(android.content.ClipboardManager.class).getPrimaryClip();
+                if(clip==null||!"+12025550176".contentEquals(clip.getItemAt(0).getText()))throw new AssertionError("Número incorrecto");
+            });
             SystemClock.sleep(350);snapshot("detail.png");
             copyCheck();
             visit("Crear imagen de acceso",v->v.performClick());

@@ -8,6 +8,7 @@ import android.content.*;
 import android.content.res.*;
 import android.graphics.*;
 import android.graphics.drawable.*;
+import android.net.Uri;
 import android.os.*;
 import android.text.*;
 import android.text.method.*;
@@ -325,31 +326,68 @@ public final class MainActivity extends Activity {
         box.setPadding(dp(16),dp(15),dp(16),dp(15));box.setBackground(shape(CARD,LINE,17));add(box,gap);return box;
     }
     private void copyEmailButton(LinearLayout parent,String address){
-        final String mail=address==null?"":address.trim();
-        if(mail.isEmpty())return;
+        copyButton(parent,address,"correo","Correo copiado");
+    }
+    private void copyButton(LinearLayout parent,String value,String label,String done){
+        if(value==null||value.isEmpty())return;
         final int view=generation;
-        Button copy=button("Copiar correo",false,v->{
+        Button copy=button("Copiar "+label,false,v->{
             if(view!=generation||code==null||busy)return;
             try{
                 android.content.ClipboardManager clipboard=getSystemService(android.content.ClipboardManager.class);
                 if(clipboard==null)throw new IllegalStateException();
-                ClipData clip=ClipData.newPlainText("Correo de KAMAY",mail);
+                ClipData clip=ClipData.newPlainText("KAMAY",value);
                 PersistableBundle mark=new PersistableBundle();
                 mark.putBoolean("android.content.extra.IS_SENSITIVE",true);
                 clip.getDescription().setExtras(mark);
                 clipboard.setPrimaryClip(clip);
                 Button source=(Button)v;
-                source.setText("✓ Correo copiado");source.setTextColor(MINT);
-                source.announceForAccessibility("Correo copiado");
+                source.setText("✓ "+done);source.setTextColor(MINT);
+                source.announceForAccessibility(done);
                 source.postDelayed(()->{
-                    if(source.isAttachedToWindow()){source.setText("Copiar correo");source.setTextColor(GOLD);}
+                    if(source.isAttachedToWindow()){source.setText("Copiar "+label);source.setTextColor(GOLD);}
                 },1800);
-            }catch(RuntimeException e){Toast.makeText(this,"No se pudo copiar el correo.",Toast.LENGTH_SHORT).show();}
+            }catch(RuntimeException e){Toast.makeText(this,"No se pudo copiar.",Toast.LENGTH_SHORT).show();}
         });
         copy.setTextSize(14);copy.setMinHeight(dp(46));copy.setMinimumHeight(dp(46));
         copy.setBackground(new RippleDrawable(ColorStateList.valueOf(0x30edcb85),shape(0xff302b1e,0xff5d4d2d,13),null));
-        copy.setContentDescription("Copiar correo de "+mail);
+        copy.setContentDescription("Copiar "+label+" de "+value);
         parent.addView(copy,lp(-1,-2,9));
+    }
+    private static String privateNumber(JSONObject row){
+        String phone=val(row,"contact");
+        return phone.matches("[+][1-9][0-9]{7,14}")?phone:"";
+    }
+    private void contactActions(LinearLayout box,JSONObject row,RequestPlatform origin){
+        if(origin.web())return;
+        String phone=privateNumber(row),mail=val(row,"email");
+        boolean whatsapp=!phone.isEmpty();
+        if(!whatsapp&&!Patterns.EMAIL_ADDRESS.matcher(mail).matches())return;
+        if(whatsapp){
+            field(box,"WhatsApp privado",phone);
+            copyButton(box,phone,"número","Número copiado");
+        }
+        int view=generation;
+        Button open=button(whatsapp?"Abrir WhatsApp":"Pedir WhatsApp por correo",false,v->{
+            if(view!=generation||code==null||busy)return;
+            Intent intent;
+            if(whatsapp){
+                intent=new Intent(Intent.ACTION_VIEW,Uri.parse("https://wa.me/"+phone.substring(1)));
+            }else{
+                String body="Hola, soy Arnel Ospino, de KAMAY. Si usas Android, ¿me compartes tu WhatsApp con el código de país para coordinar el acceso a Google Play? Nunca te pediré tu contraseña ni códigos de verificación. Gracias.";
+                Uri draft=Uri.parse("mailto:"+Uri.encode(mail,"@")+"?subject="+Uri.encode("Tu acceso a KAMAY")+"&body="+Uri.encode(body));
+                intent=new Intent(Intent.ACTION_SENDTO,draft);
+            }
+            try{startActivity(intent);}
+            catch(ActivityNotFoundException|SecurityException e){
+                Toast.makeText(this,whatsapp?"Copia el número y ábrelo en WhatsApp.":"Copia el correo y usa tu aplicación de correo.",Toast.LENGTH_LONG).show();
+            }
+        });
+        if(whatsapp){
+            open.setTextColor(MINT);
+            open.setBackground(new RippleDrawable(ColorStateList.valueOf(0x40499075),shape(0xff20392d,0xff34664f,13),null));
+        }
+        box.addView(open,lp(-1,-2,9));
     }
     private void field(LinearLayout box,String label,String value){
         if(value.isEmpty())return;
@@ -678,6 +716,7 @@ public final class MainActivity extends Activity {
                 platformBadge(box,origin);
                 field(box,"Solicitante",val(x,"name"));field(box,"Correo",email);
                 copyEmailButton(box,email);
+                contactActions(box,x,origin);
                 field(box,"Recibida",date(val(x,"created_at"),true));
                 field(box,"Aviso de aprobación",x.optBoolean("linked")?"Activado":"Sin activar");
                 command("Aprobar · 7 días",true,()->ask("¿Activar prueba para "+email+"?",
@@ -702,8 +741,9 @@ public final class MainActivity extends Activity {
                 field(box,"Barbero",name);
                 field(box,"Correo",val(row,"email"));
                 copyEmailButton(box,val(row,"email"));
+                contactActions(box,row,origin);
                 String hint=origin==RequestPlatform.ANDROID?
-                    "Espera a que te escriba por WhatsApp para pasarle el enlace de instalación.":
+                    (privateNumber(row).isEmpty()?"Pídele su WhatsApp por correo para coordinar el acceso.":"Confirma el destinatario y envíale el enlace de Google Play por WhatsApp."):
                     origin.web()?"Ya puedes escribirle por el chat privado de KAMAY.":
                     "Confirma qué equipo usa antes de enviarle instrucciones.";
                 box.addView(text(hint,15,SOFT,false),lp(-1,-2,12));
@@ -807,7 +847,9 @@ public final class MainActivity extends Activity {
             copyEmailButton(content,val(x,"email"));
             LinearLayout requested=pane(12);
             requested.addView(small("DISPOSITIVO DE SOLICITUD",SOFT));
-            platformBadge(requested,RequestPlatform.from(val(x,"platform")));
+            RequestPlatform origin=RequestPlatform.from(val(x,"platform"));
+            platformBadge(requested,origin);
+            contactActions(requested,x,origin);
             LinearLayout summary=pane(16);
             summary.addView(text(plan(x)+"   /   "+status(x,now),19,MINT,true));
             field(summary,"Vigencia",val(x,"ends").isEmpty()?"Sin fecha límite registrada":date(val(x,"ends"),true));

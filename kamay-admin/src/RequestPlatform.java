@@ -2,7 +2,7 @@ package com.kamay.admin;
 
 /** Canal sugerido por el equipo que envió la solicitud. No acredita identidad ni permisos. */
 enum RequestPlatform {
-    ANDROID("Android", "Esperar WhatsApp"),
+    ANDROID("Android", "WhatsApp"),
     IOS("iOS", "Chat web"),
     DESKTOP("Computadora", "Chat web"),
     UNKNOWN("Sin identificar", "Consultar al barbero");
