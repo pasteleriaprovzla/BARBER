@@ -1262,6 +1262,19 @@ form label input,form label textarea,form label select{margin-top:8px}
 .privacy-links a{font:inherit;font-size:12px;font-weight:600;color:var(--accent);padding:7px 3px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .privacy-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
+<style>
+#stampOwner[hidden],#clientStamps[hidden],#clientStamps [hidden],#stampOwner [hidden]{display:none!important}
+#stampOwner summary{font-weight:700;cursor:pointer;padding:6px 0;list-style-position:inside}
+#stampOwner summary span{color:#c09552;font-size:20px}
+#stampOptions label{display:block;margin:14px 0 8px}
+#stampOptions input:not([type=checkbox]),#clientStamps input{display:block;width:100%;margin-top:6px}
+#stampOptions .refcheck{display:flex;align-items:center;gap:12px;font-weight:650;padding:6px 0;cursor:pointer}
+#stampOptions [type=checkbox]{flex:none;width:22px;height:22px;accent-color:#bc8a41;margin:0}
+#stampOptions .hint{margin:10px 0;line-height:1.45}
+#stampOptions .small-actions{margin-top:16px;display:flex;gap:8px;flex-wrap:wrap}
+#clientStamps p{font-weight:650;overflow-wrap:anywhere}
+#clientStamps small{display:block;margin:8px 0;opacity:.83}
+</style>
 </head>
 <body>
 
@@ -1700,6 +1713,10 @@ form label input,form label textarea,form label select{margin-top:8px}
         <p class="hint" id="publicLinkHint">El link se genera automáticamente. Si abres desde el APK, coloca tu dominio web público arriba para compartirlo.</p>
       </div>
 
+      <details id="stampOwner" class="chart-card" hidden>
+        <summary><span aria-hidden="true">✦</span> Sellos y recomendaciones</summary>
+        <div id="stampOptions"></div>
+      </details>
       <h3 class="section-title">Personalizar web pública</h3>
       <div class="chart-card">
         <div class="notif-toggle-row" style="padding-top:0">
@@ -3468,6 +3485,11 @@ function openClientDetail(id){
         <p>Historial de asistencia</p>
       </div>
     </div>
+    <div id="clientStamps" hidden class="detail-section">
+      <h4>Tarjeta de sellos</h4><p></p><small></small>
+      <button type="button" hidden class="topic-action">Copiar enlace de recomendación</button>
+      <input aria-label="Enlace para recomendar" type="text" hidden readonly>
+    </div>
     <div class="detail-section"><h4>Última conversación</h4>
       ${c.last_conversation_topic ? '<p>'+esc(c.last_conversation_topic)+'</p>' : ''}
       ${topicButton(c,true)}
@@ -3484,6 +3506,7 @@ function openClientDetail(id){
   `;
   $('#clientDetailModal').classList.remove('hidden');
   showClientPhotos($('#clientDetailBody'));
+  loadStampCard(id);
 }
 async function deleteClient(id){
   if(!confirm('¿Eliminar este cliente?')) return;
@@ -5518,7 +5541,79 @@ function refreshPublicLinkPreview(){
   }
 }
 
+// Programa privado de la barbería. El avance es distinto del historial de visitas.
+const stampApi=(p={})=>sb.rpc('kamay_stamp_program_v2',p);
+const stampCodeRE=/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
+function prepareStamps(){
+  const section=$('#stampOwner');
+  section.hidden=true;section.open=false;
+  if(state.profile?.role!=='owner'||state.profile.barbershop_id!==CURRENT_BARBERSHOP_ID)return;
+  section.hidden=false;
+  section.ontoggle=()=>{if(section.open)loadStampOptions()};
+}
+async function loadStampOptions(){
+  const shop=CURRENT_BARBERSHOP_ID, body=$('#stampOptions');
+  body.textContent='Consultando tu tarjeta…';
+  try{
+    const {data,error}=await stampApi();
+    if(shop!==CURRENT_BARBERSHOP_ID||!$('#stampOwner').open)return;
+    if(error||!data)throw Error();
+    showStampOptions(data);
+  }catch{body.textContent='No se pudieron leer los sellos. Cierra esta sección y vuelve a abrirla.'}
+}
+function showStampOptions(cfg){
+ const body=$('#stampOptions'),shop=CURRENT_BARBERSHOP_ID;
+ body.innerHTML='<p class="hint" id="stampTotals"></p>'+
+ '<label>Sellos por regalo<input id="stampGoal" type="number" min="2" max="50" inputmode="numeric" required></label>'+
+ '<label>Regalo<input id="stampGift" maxlength="72" placeholder="Ej. Perfilado de barba"></label>'+
+ '<label class="refcheck"><input type="checkbox" id="stampRefer"><span>Premiar recomendaciones</span></label>'+
+ '<p class="hint">El cliente gana un sello cuando un amigo nuevo reserva con su enlace y completa su primer servicio. Cada servicio propio también suma un sello.</p>'+
+ '<p class="hint">Los cambios de meta y regalo rigen para tarjetas nuevas. Al pausar, se conservan los sellos y se anulan las recomendaciones pendientes.</p>'+
+ '<div class="small-actions"><button id="stampSave" type="button" class="btn-primary"></button><button id="stampPause" type="button" class="btn-secondary">Pausar</button></div>';
+ $('#stampTotals').textContent=(cfg.active?'Activo':cfg.started?'En pausa':'Sin activar')+' · '+cfg.cards+' tarjetas en curso · '+cfg.referred+' recomendaciones válidas';
+ $('#stampGoal').value=cfg.goal||5;
+ $('#stampGift').value=cfg.gift||'';
+ $('#stampRefer').checked=cfg.referrals===true;
+ $('#stampSave').textContent=cfg.active?'Guardar cambios':cfg.started?'Reanudar programa':'Activar programa';
+ $('#stampPause').hidden=!cfg.active;
+ async function save(active){
+   if(shop!==CURRENT_BARBERSHOP_ID||state.profile?.role!=='owner')return;
+   const p_goal=$('#stampGoal').valueAsNumber,p_gift=$('#stampGift').value.trim(),p_referrals=$('#stampRefer').checked;
+   if(active&&(!Number.isInteger(p_goal)||p_goal<2||p_goal>50||p_gift.length<2||/https?:\/\/|www\./i.test(p_gift)))return showToast('Elige entre 2 y 50 sellos y escribe un regalo sin enlaces','error');
+   if(!confirm(active?'¿Entregar «'+p_gift+'» cada '+p_goal+' sellos? '+(p_referrals?'Cada recomendación válida suma un sello.':'Las recomendaciones quedarán desactivadas.'+(cfg.referrals?' Las pendientes ya no darán sello.':'')):'¿Pausar los sellos? Las recomendaciones pendientes dejarán de contar.'))return;
+   const controls=body.querySelectorAll('button,input');controls.forEach(el=>el.disabled=true);
+   try{
+     const {data,error}=await stampApi(active?{p_goal,p_gift,p_active:true,p_referrals}:{p_active:false});
+     if(error||!data)throw Error();
+     if(shop!==CURRENT_BARBERSHOP_ID)return;
+     showStampOptions(data);showToast(active?'Programa guardado':'Sellos en pausa','success');
+   }catch{showToast('No se pudo confirmar el cambio. Vuelve a abrir la sección.','error')}
+   finally{controls.forEach(el=>el.disabled=false)}
+ }
+ $('#stampSave').onclick=()=>save(true);$('#stampPause').onclick=()=>save(false);
+}
+async function loadStampCard(client){
+ const view=$('#clientStamps'),shop=CURRENT_BARBERSHOP_ID;
+ try{
+  const {data,error}=await sb.rpc('kamay_invite_card',{p_shop:shop,p_client:client});
+  if(!view.isConnected||error||!data||shop!==CURRENT_BARBERSHOP_ID||!Number.isInteger(data.n))return;
+  const slug=state.barbershop?.public_slug;
+  view.hidden=false;
+  view.querySelector('p').textContent=data.n+' de '+data.goal+' sellos · '+data.gift;
+  view.querySelector('small').textContent=data.referred+' recomendaciones válidas';
+  if(!data.active||!stampCodeRE.test(data.code)||!slug)return;
+  const link='https://kamay.pages.dev/'+encodeURIComponent(slug)+'?ref='+data.code;
+  const btn=view.querySelector('button');
+  btn.hidden=false;
+  btn.onclick=async()=>{
+    try{await navigator.clipboard.writeText(link);showToast('Enlace personal copiado','success')}
+    catch{const input=view.querySelector('input');input.hidden=false;input.value=link;input.select();showToast('Mantén pulsado el enlace para copiarlo')}
+  };
+ }catch{}
+}
+
 function fillSettingsForm(){
+  prepareStamps();
   const shop = state.barbershop;
   if(!shop) return;
   const pubCfg = (shop.notification_settings && shop.notification_settings.public_page) || {};
