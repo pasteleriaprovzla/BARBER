@@ -1,0 +1,170 @@
+name: KAMAY Prueba de fotos 163
+
+on:
+  push:
+    branches: [ codex/kamay-prueba-fotos-163 ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build standalone photo test APK
+    runs-on: ubuntu-latest
+
+    env:
+      ANDROID_HOME: /usr/local/lib/android/sdk
+      ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Install as a separate test app, without enrolling or removing push devices
+        run: |
+          node <<'EOF'
+            const fs = require('fs');
+            const config = JSON.parse(fs.readFileSync('capacitor.config.json','utf8'));
+            if (config.appId !== 'com.barberpanel.app' || fs.existsSync('android/app')) throw Error('Unexpected source');
+            config.appId = 'com.barberpanel.app.prueba';
+            config.appName = 'KAMAY Prueba';
+            fs.writeFileSync('capacitor.config.json', JSON.stringify(config));
+            const page = 'www/index.html';
+            let html = fs.readFileSync(page,'utf8');
+            for (const name of ['setupNativePush', 'removeDeviceToken']) {
+              const prefix = 'async function '+name+'() {';
+              if (html.split(prefix).length !== 2) throw Error(name);
+              html = html.replace(prefix, prefix + ' return;');
+            }
+            if (!html.includes('KamayCovers') || !fs.existsSync('www/fotos-servicio.js')) throw Error('Missing photo editor');
+            fs.writeFileSync(page, html);
+          EOF
+      - name: Add Android platform
+        run: |
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+
+      - name: Apply app icons, splash screens and notification icon
+        run: |
+          cp -r resources/android/res/. android/app/src/main/res/
+          node << 'EOF'
+            const fs = require('fs');
+            const p = 'android/app/src/main/AndroidManifest.xml';
+            let xml = fs.readFileSync(p, 'utf8');
+            if (!xml.includes('default_notification_icon')) {
+              const meta = [
+                '        <meta-data',
+                '            android:name="com.google.firebase.messaging.default_notification_icon"',
+                '            android:resource="@drawable/ic_stat_notification" />',
+                '        <meta-data',
+                '            android:name="com.google.firebase.messaging.default_notification_color"',
+                '            android:resource="@color/notification_accent" />',
+                '    </application>'
+              ].join('\n');
+              xml = xml.replace(/<\/application>/, meta);
+              fs.writeFileSync(p, xml, 'utf8');
+            }
+          EOF
+
+      - name: Enable Android edge-to-edge fullscreen in MainActivity
+        run: |
+          node << 'EOF'
+            const fs = require('fs');
+            const path = require('path');
+            function findMainActivity(dir) {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                const full = path.join(dir, entry.name);
+                if (entry.isDirectory()) {
+                  const found = findMainActivity(full);
+                  if (found) return found;
+                } else if (entry.name === 'MainActivity.java') {
+                  return full;
+                }
+              }
+              return null;
+            }
+            const mainPath = findMainActivity('android/app/src/main/java');
+            if (!mainPath) throw new Error('MainActivity.java not found');
+            const src = fs.readFileSync(mainPath, 'utf8');
+            const pkgMatch = src.match(/package\s+([^;]+);/);
+            const pkg = pkgMatch ? pkgMatch[1] : 'com.barberpanel.app';
+            const updated = [
+              `package ${pkg};`,
+              '',
+              'import android.graphics.Color;',
+              'import android.os.Build;',
+              'import android.os.Bundle;',
+              'import android.view.WindowManager;',
+              'import androidx.core.view.WindowCompat;',
+              'import androidx.core.view.WindowInsetsControllerCompat;',
+              'import com.getcapacitor.BridgeActivity;',
+              '',
+              'public class MainActivity extends BridgeActivity {',
+              '    @Override',
+              '    protected void onCreate(Bundle savedInstanceState) {',
+              '        super.onCreate(savedInstanceState);',
+              '        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);',
+              '        getWindow().setStatusBarColor(Color.TRANSPARENT);',
+              '        getWindow().setNavigationBarColor(Color.TRANSPARENT);',
+              '        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {',
+              '            WindowManager.LayoutParams lp = getWindow().getAttributes();',
+              '            lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;',
+              '            getWindow().setAttributes(lp);',
+              '        }',
+              '        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {',
+              '            getWindow().setStatusBarContrastEnforced(false);',
+              '            getWindow().setNavigationBarContrastEnforced(false);',
+              '        }',
+              '        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());',
+              '        controller.setAppearanceLightStatusBars(false);',
+              '        controller.setAppearanceLightNavigationBars(false);',
+              '    }',
+              '}',
+              ''
+            ].join('\n');
+            fs.writeFileSync(mainPath, updated, 'utf8');
+          EOF
+
+      - name: Sync web assets into Android
+        run: npx cap sync android
+
+      - name: Make gradlew executable
+        run: chmod +x android/gradlew
+
+      - name: Configure Android 16 and release version
+        working-directory: android
+        run: |
+          sed -i -E 's/(compileSdkVersion|targetSdkVersion) = [0-9]+/\1 = 36/g' variables.gradle
+          sed -i -E 's/com.android.tools.build:gradle:[0-9.]+/com.android.tools.build:gradle:8.10.1/' build.gradle
+          sed -i -E 's/gradle-[0-9.]+-(all|bin).zip/gradle-8.11.1-bin.zip/' gradle/wrapper/gradle-wrapper.properties
+          sed -i -E "s/versionCode [0-9]+/versionCode 163/;s/versionName \"[^\"]+\"/versionName \"1.0.63-prueba\"/" app/build.gradle
+          sed -i -E 's/minSdkVersion = [0-9]+/minSdkVersion = 24/' variables.gradle
+          grep 'minSdkVersion = 24' variables.gradle
+          grep 'targetSdkVersion = 36' variables.gradle
+          grep 'google-services' app/build.gradle
+          grep 'versionCode' app/build.gradle
+      - name: Build standalone APK
+        working-directory: android
+        run: ./gradlew :app:assembleRelease --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KAMAY-prueba-fotos-163
+          path: android/app/build/outputs/apk/release/*-unsigned.apk
+          if-no-files-found: error
+          retention-days: 3
