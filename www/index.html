@@ -1275,6 +1275,7 @@ form label input,form label textarea,form label select{margin-top:8px}
 #clientStamps p{font-weight:650;overflow-wrap:anywhere}
 #clientStamps small{display:block;margin:8px 0;opacity:.83}
 </style>
+<script defer src="fotos-servicio.js"></script>
 </head>
 <body>
 
@@ -1837,6 +1838,22 @@ form label input,form label textarea,form label select{margin-top:8px}
     </div>
     <form id="serviceForm">
       <input type="hidden" id="serviceId">
+      <div id="cutEditor" hidden>
+        <input id="cutInput" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif,image/avif" hidden>
+        <button id="cutImageBox" type="button" aria-label="Foto del servicio">
+          <svg id="cutPlaceholder" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h3l2-3h6l2 3h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="13" r="4"/></svg>
+          <img id="cutPreview" hidden alt="Vista previa del corte">
+        </button>
+        <div>
+          <strong>Foto del servicio</strong>
+          <p>Se verá en tu página de reservas. Usa fotos con permiso.</p>
+          <div class="cut-actions">
+            <button id="cutChoose" type="button">Añadir foto</button>
+            <button id="cutRemove" type="button" hidden>Quitar</button>
+          </div>
+        </div>
+        <p role="status" id="cutStatus" hidden></p>
+      </div>
       <label>Nombre<input type="text" id="serviceName" required></label>
       <label>Descripción<textarea id="serviceDescription" rows="2"></textarea></label>
       <div class="form-row">
@@ -2253,7 +2270,12 @@ function esc(s){
   if(s==null) return '';
   return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-function closeModal(id){ const el = $('#'+id); if(el) el.classList.add('hidden'); }
+function closeModal(id){
+  if(id==='serviceModal'){
+    if($('#serviceForm').dataset.saving) return;
+    window.KamayCovers?.clear();
+  }
+ const el = $('#'+id); if(el) el.classList.add('hidden'); }
 function isMissingDbObject(error){
   const msg = (error?.message || error?.details || String(error || '')).toLowerCase();
   return msg.includes('does not exist')
@@ -3155,6 +3177,7 @@ async function loadServices(){
     if(error){ showToast('Error cargando servicios','error'); console.error(error); return; }
     state.services = data || [];
     state.servicesMap = new Map(state.services.map(s => [s.id, s]));
+    window.KamayCovers?.reset();
     renderServices();
   } finally {
     state.loadingServices = false;
@@ -3162,13 +3185,14 @@ async function loadServices(){
 }
 function renderServices(){
   const list = $('#servicesList');
+  window.KamayCovers?.beforeRender(list);
   $('#servicesCount').textContent = `${state.services.length} ${state.services.length===1 ? 'servicio' : 'servicios'}`;
   if(!state.services.length){
     list.innerHTML = `<div class="empty-state">${icon('scissors', 56, 'opacity:.25')}<p>No hay servicios aún</p></div>`;
     return;
   }
   list.innerHTML = state.services.map(s => `
-    <div class="card" onclick="openServiceModal('${s.id}')">
+    <div class="card" data-cover-id="${s.id}" onclick="openServiceModal('${s.id}')">
       <div class="card-main">
         <h3 class="card-title">${esc(s.name)}</h3>
         ${s.description ? `<p class="card-desc">${esc(s.description)}</p>` : ''}
@@ -3179,6 +3203,7 @@ function renderServices(){
       </div>
     </div>
   `).join('');
+  window.KamayCovers?.render(list, CURRENT_BARBERSHOP_ID, false);
 }
 function openServiceModal(id=null){
   const isEdit = !!id;
@@ -3197,10 +3222,13 @@ function openServiceModal(id=null){
     $('#serviceDuration').value = 30;
     $('#servicePrice').value = 0;
   }
+  window.KamayCovers?.start(CURRENT_BARBERSHOP_ID,id,state.profile?.role==='owner' && state.profile.barbershop_id===CURRENT_BARBERSHOP_ID);
   $('#serviceModal').classList.remove('hidden');
 }
 async function saveService(e){
   e.preventDefault();
+  const form = $('#serviceForm'), photos = window.KamayCovers;
+  if(form.dataset.saving || photos?.busy) return;
   const id = $('#serviceId').value;
   const btn = $('#serviceSubmitBtn');
   const payload = {
@@ -3210,22 +3238,50 @@ async function saveService(e){
     duration_minutes: parseInt($('#serviceDuration').value),
     price: parseFloat($('#servicePrice').value)
   };
+  form.dataset.saving='1';
+  form.inert=true;
   setBtnLoading(btn, true, id ? 'Actualizando...' : 'Creando...');
   try {
-    let error;
-    if(id) ({ error } = await sb.from('services').update(payload).eq('id', id));
-    else   ({ error } = await sb.from('services').insert(payload));
+    let error, savedId = id;
+    if (photos?.changed) {
+      const table=sb.from('services');
+      const write=id ? table.update(payload).eq('id',id).eq('barbershop_id',payload.barbershop_id) : table.insert(payload);
+      const result=await write.select('id').single();
+      error=result.error;
+      savedId=result.data?.id;
+      if(!error && !savedId) { showToast('No se pudo confirmar el servicio. Revisa la lista.','error');return; }
+    } else if(id) ({ error } = await sb.from('services').update(payload).eq('id', id));
+    else ({ error } = await sb.from('services').insert(payload));
     if(error){
       if(handlePlanError(error)) return;
       showToast(friendlyDbError(error),'error');
       console.error(error);
       return;
     }
+    if (photos?.changed) {
+      // Un reintento actualiza el mismo servicio aunque la creación ya se haya guardado.
+      $('#serviceId').value=savedId;
+      $('#serviceModalTitle').textContent='Editar Servicio';
+      try {
+        await photos.persist(payload.barbershop_id,savedId);
+      } catch {
+        const notice=$('#cutStatus');
+        notice.hidden=false;
+        notice.textContent='El servicio se guardó. No se pudo guardar el cambio de foto. Pulsa Guardar para reintentar.';
+        showToast('Falta guardar la foto. Inténtalo de nuevo.','error');
+        await loadServices();
+        await loadPlanStatus();
+        return;
+      }
+    }
+    delete form.dataset.saving;
     closeModal('serviceModal');
     showToast(id ? 'Servicio actualizado' : 'Servicio creado','success');
     await loadServices();
     await loadPlanStatus();
   } finally {
+    delete form.dataset.saving;
+    form.inert=false;
     setBtnLoading(btn, false);
   }
 }

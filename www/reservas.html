@@ -1679,6 +1679,7 @@ body.mode-directory .side{display:none!important}
 .privacy-links a{font:inherit;font-size:12px;font-weight:600;color:var(--accent);padding:7px 3px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 .privacy-links a:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style>
+<script defer src="fotos-servicio.js"></script>
 </head>
 <body>
 
@@ -2951,6 +2952,7 @@ async function loadPublicCatalog(){
     sb.from('services').select('*').eq('barbershop_id', shopId).order('name'),
     sb.from('barbers').select('*').eq('barbershop_id', shopId).order('full_name')
   ]);
+  window.KamayCovers?.reset();
   pubState.services = (svcRes.data || []).filter(s => s.active !== false);
   pubState.barbers = (barbRes.data || []).filter(b => b.active !== false);
 
@@ -3955,11 +3957,12 @@ function renderBookingForm(){
   const currency = pubState.shop?.currency || '$';
   const moneyFmt = p => `${currency ? currency + ' ' : '$'}${Number(p || 0).toFixed(0)}`;
 
+  window.KamayCovers?.beforeRender($('#servicesContainer'));
   $('#servicesContainer').innerHTML = pubState.services.length
     ? pubState.services.map(s => {
       const sel = String(s.id) === String(pubState.selectedServiceId);
       return `
-        <button type="button" class="option-item ${sel?'selected':''}" onclick="selectService('${s.id}')">
+        <button type="button" class="option-item ${sel?'selected':''}" data-cover-id="${s.id}" onclick="selectService('${s.id}')">
           <div class="option-left">
             <span class="service-glyph">${icon('scissors')}</span>
             <div class="option-copy">
@@ -3975,6 +3978,7 @@ function renderBookingForm(){
       `;
     }).join('')
     : `<div class="empty-note">${icon('scissors')}<strong>Sin servicios por ahora</strong><span>Esta barbería todavía no publicó servicios para reservar.</span></div>`;
+  window.KamayCovers?.render($('#servicesContainer'),pubState.shop?.id,true);
 
   $('#nextFromServiceBtn').classList.toggle('hidden', !pubState.selectedServiceId);
   renderBarberOptions();
