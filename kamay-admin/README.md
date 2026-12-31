@@ -25,6 +25,8 @@ Instala `database/directory.sql` antes de desplegar la función actualizada. Sol
 
 El ajuste de vigencia establece un periodo manual nuevo desde ahora y conserva el plan. Solo se admiten periodos manuales sin proveedor externo. La fecha de fin de una prueba gratuita puede diferir del bloqueo efectivo que resuelve la aplicación de los barberos.
 
+En la ficha, «Activar plan Pro» pasa la barbería al plan superior con un periodo manual nuevo desde ahora y actualiza la suscripción. Solo se admite el destino Pro, requiere días válidos y respeta la misma restricción de proveedor externo. En instalaciones existentes aplica `supabase/migrations/20261231010000_kamay_admin_plan_pro.sql`; en instalaciones nuevas basta con `database/directory.sql`.
+
 ## Lector y generador de QR
 
 El acceso del escritorio utiliza el archivo privado de Windows `%USERPROFILE%\.kamay\admin\acceso.dpapi` de la cuenta que lo creó y el entorno Java de Android Studio. La clave entra por la entrada estándar. Nunca se guarda una imagen del código. Para reinstalar el visor, compila `src/AccessCode.java` y `pc/DesktopQr.java` con la biblioteca ZXing Core y coloca las clases compiladas con su estructura de paquetes y `zxing.jar` en `%USERPROFILE%\.kamay\admin\qr`. El comando de `pc` se copia al escritorio. La versión de ZXing y su SHA-256 se fijan en `build.sh`. La prueba `--sample` solo utiliza datos de ejemplo.

@@ -465,7 +465,7 @@ public final class MainActivity extends Activity {
             case "limit":return "Demasiados intentos. Vuelve a intentarlo en unos minutos.";
             case "profile":return "El alta quedó incompleta. Revisa la ficha antes de repetirla.";
             case "missing":case "stale":return "La cuenta cambió. Vuelve a abrir la ficha.";
-            case "provider":return "La vigencia se gestiona con un proveedor externo.";
+            case "provider":return "La vigencia o el plan se gestionan con un proveedor externo.";
             case "invalid":return "Revisa los datos e inténtalo de nuevo.";
             case "uncertain":return "No se pudo confirmar el cambio. Revisa la cuenta antes de repetirlo.";
             default:return "No se pudo conectar con KAMAY. Comprueba tu conexión y vuelve a intentarlo.";
@@ -884,6 +884,7 @@ public final class MainActivity extends Activity {
             command("Editar nombre y barbería",false,()->edit(x,"rename"));
             command("Cambiar correo",false,()->edit(x,"email"));
             command("Nueva contraseña",false,()->edit(x,"password"));
+            if(!val(x,"plan").equals("pro"))command("Activar plan Pro",false,()->edit(x,"plan"));
             command("Ajustar vigencia",false,()->edit(x,"period"));
             command("Volver a accesos",false,this::home);
         });
@@ -920,7 +921,7 @@ public final class MainActivity extends Activity {
     }
     private void edit(JSONObject x,String op){
         String id=val(x,"id"),mail=val(x,"email");
-        String title=op.equals("rename")?"Editar perfil":op.equals("period")?"Vigencia":op.equals("email")?"Cambiar correo":"Nueva contraseña";
+        String title=op.equals("rename")?"Editar perfil":op.equals("period")?"Vigencia":op.equals("plan")?"Plan Pro":op.equals("email")?"Cambiar correo":"Nueva contraseña";
         show("EDITAR ACCESO",title,val(x,"shop")+"\n"+mail,()->detail(id,""));
         JSONObject base=fields("action",op,"id",id,"shop_id",val(x,"shop_id"));
         if(op.equals("rename")){
@@ -945,6 +946,20 @@ public final class MainActivity extends Activity {
                     request(number(base,"days",count),true,r->detail(id,"Vigencia actualizada.")));
             });
             note("Plazo nuevo","Este número reemplaza los días que quedaban. En el plan gratuito, la fecha indica el fin de la prueba.");
+        }else if(op.equals("plan")){
+            note("Plan actual",plan(x)+"   ·   "+status(x,val(x,"now"))+"\n"+date(val(x,"ends"),true));
+            EditText limit=shortText("Días de Pro a partir de hoy","Por ejemplo, 30","");
+            limit.setInputType(InputType.TYPE_CLASS_NUMBER);
+            limit.setFilters(new InputFilter[]{new InputFilter.LengthFilter(4)});
+            command("Revisar plan Pro",true,()->{
+                int n;try{n=Integer.parseInt(limit.getText().toString());}catch(Exception e){n=0;}
+                if(n<1||n>3650){limit.setError("Usa entre 1 y 3650 días.");return;}
+                final int count=n;
+                String until=date(java.time.Instant.now().plusSeconds(count*86400L).toString(),false);
+                ask("¿Activar el plan Pro?",val(x,"shop")+"\nPlan "+plan(x)+" → Pro\n"+days(count)+" desde ahora, hasta el "+until+".\n\nSe reemplaza la fecha anterior, se activa el plan Pro y no se realiza ningún cobro.","Confirmar",()->
+                    request(number(fields("action","plan","id",id,"shop_id",val(x,"shop_id"),"plan","pro"),"days",count),true,r->detail(id,"Plan Pro activado.")));
+            });
+            note("Plan superior","El plan Pro reemplaza la vigencia anterior desde hoy. Para renovarlo después usa Ajustar vigencia.");
         }else if(op.equals("email")){
             email=input("Nuevo correo","nombre@correo.com",false,false);
             command("Cambiar correo",true,()->{

@@ -40,7 +40,7 @@ begin
     where p.id=uid and p.role='owner' and u.deleted_at is null;
   if sid is null then return '{"code":"missing"}';end if;
   if op='identify' then return jsonb_build_object('code','ok','email',addr,'shop_id',sid);end if;
-  if op in ('rename','period','setup') then
+  if op in ('rename','period','plan','setup') then
     perform 1 from public.profiles where id=uid and role='owner' and barbershop_id=sid for update;
     if not found or sid is distinct from (arg->>'shop_id')::uuid then return '{"code":"stale"}';end if;
     select * into strict shop from public.barbershops where id=sid for update;
@@ -51,22 +51,23 @@ begin
       update public.barbershops set name=btrim(arg->>'shop'),updated_at=now() where id=sid;
     else
       if coalesce((arg->>'days')::integer,0) not between 1 and 3650 then return '{"code":"invalid"}';end if;
+      if op='plan' and (arg->>'plan') is distinct from 'pro' then return '{"code":"invalid"}';end if;
       select * into sub from public.subscriptions where barbershop_id=sid order by created_at desc,id desc limit 1 for update;
       if sub.provider_subscription_id is not null or coalesce(sub.provider,'manual') <> 'manual' then
         return '{"code":"provider"}';
       end if;
       future := now()+make_interval(days=>(arg->>'days')::int);
-      new_state := case when shop.plan='free' then 'trialing' else 'active' end;
-      update public.barbershops set subscription_status=new_state,
+      new_state := case when op='plan' or shop.plan<>'free' then 'active' else 'trialing' end;
+      update public.barbershops set plan=case when op='plan' then 'pro' else plan end,subscription_status=new_state,
         subscription_ends_at=case when new_state='active' then future end,
         trial_ends_at=case when new_state='trialing' then future else trial_ends_at end,updated_at=now()
         where id=sid;
       if sub.id is null then
         insert into public.subscriptions(barbershop_id,plan,status,current_period_start,current_period_end,provider)
-        values(sid,shop.plan,new_state,now(),future,'manual');
+        values(sid,case when op='plan' then 'pro' else shop.plan end,new_state,now(),future,'manual');
       else
         update public.subscriptions set current_period_start=now(),current_period_end=future,
-          plan=shop.plan,status=new_state,canceled_at=null,updated_at=now() where id=sub.id;
+          plan=case when op='plan' then 'pro' else shop.plan end,status=new_state,canceled_at=null,updated_at=now() where id=sub.id;
       end if;
     end if;
     return '{"code":"saved"}';

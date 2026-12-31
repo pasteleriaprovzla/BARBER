@@ -44,9 +44,9 @@ export async function handle(req, env, call = fetch) {
   const op=data.action;
   const register=op==="register";
   if (op!=="create"&&!register) {
-    const write=["period","rename","password","email"].includes(op);
+    const write=["period","plan","rename","password","email"].includes(op);
     try {
-      if(!["list","detail","clients","bookings","rename","period","password","email"].includes(op))
+      if(!["list","detail","clients","bookings","rename","period","plan","password","email"].includes(op))
         return reply(400,"invalid");
       if(op!=="list"&&!uuid(data.id))return reply(400,"invalid");
       if(["list","clients","bookings"].includes(op)){
@@ -59,6 +59,8 @@ export async function handle(req, env, call = fetch) {
       if(op==="rename"&&(!required("action,id,name,shop,shop_id")||!namesOK(data)))return reply(400,"invalid");
       if(op==="period"&&(!required("action,days,id,shop_id")||!Number.isInteger(data.days)||
          data.days<1||data.days>3650))return reply(400,"invalid");
+      if(op==="plan"&&(!required("action,days,id,plan,shop_id")||data.plan!=="pro"||
+         !Number.isInteger(data.days)||data.days<1||data.days>3650))return reply(400,"invalid");
       if(op==="password"||op==="email"){
         if(!required(op==="email"?"action,email,expected,id,shop_id":"action,expected,id,password,shop_id"))
           return reply(400,"invalid");

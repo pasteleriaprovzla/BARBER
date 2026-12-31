@@ -36,6 +36,7 @@ public final class Smoke extends Instrumentation {
                 .put(fields("title","Agenda de pruebas","body","Una novedad para la barbería","cursor","2","sent",row.getString("now"))));
             if("canal_send".equals(p.optString("action"))||"canal_read".equals(p.optString("action")))return fields("code","saved");
             if("register".equals(p.optString("action")))return fields("code","created","id","sample");
+            if("plan".equals(p.optString("action")))return fields("code","saved");
             return row;
         }catch(Exception e){throw new AssertionError(e);}
     }
@@ -153,6 +154,9 @@ public final class Smoke extends Instrumentation {
                 if(find(a.getWindow().getDecorView(),"Incluir contraseña en la imagen")!=null)throw new AssertionError();
                 a.onBackPressed();
             });
+            visit("Activar plan Pro",v->v.performClick());
+            visit("Días de Pro a partir de hoy",v->{});
+            visit("Revisar plan Pro",v->a.onBackPressed());
             visit("Crear imagen de acceso",v->a.onBackPressed());
             visit("Ver ficha    ›",v->{});
             visit("＋   Nuevo usuario",v->v.performClick());
